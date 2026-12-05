@@ -21,7 +21,7 @@ interface AdminReplyEmailProps {
   postUrl: string;
 }
 
-export const AdminReplyNotificationEmail = ({
+const AdminReplyNotificationEmail = ({
   recipientName,
   replyContent,
   postUrl,

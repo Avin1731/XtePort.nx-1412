@@ -3,22 +3,7 @@
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
 import { guestbook } from "@/db/schema";
-import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
-
-// --- ADMIN: DELETE MESSAGE ---
-export async function deleteGuestbookEntry(id: string) {
-  const session = await auth();
-  
-  // Validasi berdasarkan EMAIL ADMIN yang ada di .env
-  if (session?.user?.email !== process.env.ADMIN_EMAIL) {
-    throw new Error("Unauthorized Access: Admin only.");
-  }
-
-  await db.delete(guestbook).where(eq(guestbook.id, id));
-  revalidatePath("/dashboard/guestbook");
-  revalidatePath("/guestbook");
-}
 
 // --- PUBLIC: CREATE MESSAGE ---
 export async function createGuestbookEntry(formData: FormData) {
