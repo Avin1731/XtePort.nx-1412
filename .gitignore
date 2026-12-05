@@ -43,3 +43,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+AUDIT-PROJECT-A1412.md
+src/db/migrations/

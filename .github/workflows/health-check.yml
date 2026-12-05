@@ -23,7 +23,7 @@ jobs:
             --exclude "127\.0\.0\.1"
             --exclude "example\.com"
             --exclude "file:///"
-            README.md Rekap.md
+            README.md
           fail: false
 
   production-uptime:

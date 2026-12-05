@@ -70,7 +70,7 @@ Goal: Kontrol penuh Admin terhadap fitur sosial baru & Interaksi Official.
 - [x] **Official Reply:** Admin reply via Dashboard -> Mengirim email "Official Response" ke user.
 - [x] **UX Polish:** Hide Chatbot di Dashboard & Perbaikan layout email templates.
 
-### 📝 Phase 8: Dynamic Content Engine (Feature-Based) (Current Focus)
+### 📝 Phase 8: Dynamic Content Engine (Feature-Based) (Completed)
 Branch: feat/dynamic-content Goal: Migrasi konten statis menjadi dinamis (Database) secara bertahap per fitur.
 
 #### A. The Blog Engine (First Priority)
@@ -102,21 +102,21 @@ Fokus: Menjadikan pencarian lintas konten sebagai fitur resmi sebelum masuk ke t
 - [x] **Search UX:** Result count, empty-state, clear filter, dan persist query pada pagination sudah berjalan.
 - [x] **Final Check:** Hasil pencarian lintas konten sudah konsisten, URL shareable, dan type-check aman.
 
-### ✨ Phase 9: Polish & SEO
+### ✨ Phase 9: Polish & SEO (Completed)
 Branch: feat/polish-seo Goal: Finishing touches, SEO, dan performa sebelum rilis.
 - [x] SEO Meta: Setup Metadata API (Title, Desc, OpenGraph/Twitter Cards, `sitemap.xml`, `robots.txt`) dinamis per halaman.
 - [x] Loading States: Skeleton Loading untuk UX lebih halus saat fetch data (About/Projects/Blog/Guestbook).
 - [x] Error Handling: Custom 404 (Not Found) dan Global Error (`500`) pages yang konsisten.
 - [x] Mobile Check: Final verification responsiveness lintas rute publik (`390x844` via Playwright).
-- [ ] Final Release: Merge semua ke main dan production deploy (`v1.0.0`).
+- [x] Final Release: Merge semua ke `main` dan production deploy (`v0.4.0`).
 
 ### 🔮 Phase 10: Future Expansion
 Branch: feat/future-expansion Goal: Upgrade kecerdasan (AI), Integrasi API Pihak Ketiga, & Skalabilitas.
-[ ] AI RAG Chatbot: Ganti FAQ statis dengan AI (OpenAI/Gemini).
-[ ] Spotify/GitHub Widget: Widget real-time "Now Playing" & "Recent Commits".
-[ ] Internationalization (i18n): Dukungan dua bahasa (ID/EN).
-[ ] Testing Suite: Unit Testing (Jest) atau E2E (Playwright).
-[ ] PWA: Installable Web App.
+- [ ] AI RAG Chatbot: Ganti FAQ statis dengan AI (OpenAI/Gemini).
+- [ ] Spotify/GitHub Widget: Widget real-time "Now Playing" & "Recent Commits".
+- [ ] Internationalization (i18n): Dukungan dua bahasa (ID/EN).
+- [x] Testing Suite: E2E Testing (Playwright) terintegrasi di CI dengan Postgres terisolasi.
+- [ ] PWA: Installable Web App.
 
 ## 🛠️ Tech Stack
 * **Framework:** Next.js 16 (App Router)
@@ -126,20 +126,26 @@ Branch: feat/future-expansion Goal: Upgrade kecerdasan (AI), Integrasi API Pihak
 * **Animation:** Framer Motion
 * **Database:** PostgreSQL (Neon) + Drizzle ORM
 * **Auth:** Auth.js (NextAuth v5)
-* **Email:** Resend API + React Email
-* **Utils:** Date-fns, Recharts (Stats)
+* **Email & Media:** Resend API + React Email, Cloudinary
+* **Testing & CI/CD:** Playwright, Knip, GitHub Actions, Release Please, Renovate
+* **Utils:** Date-fns
 
 ## 📂 Folder Structure
-* `src/app` - Pages & Routes (App Router).
+* `.github/workflows` - CI Quality Gate, Playwright E2E, Lighthouse CI, Semantic PR, Release Please, & Health Check.
+* `docs` - Arsip dokumentasi historis (`docs/Rekap.md`).
+* `scripts` - Database seeding script untuk E2E & Lighthouse (`seed-test.ts`).
+* `tests/e2e` - Suite Playwright E2E test (`auth-and-admin`, `public-routes`).
+* `src/app` - Pages & Routes (App Router, SEO `sitemap.ts`/`robots.ts`, `error.tsx`, `not-found.tsx`).
 * `src/actions` - Server Actions (Backend Logic).
-* `src/components/ui` - Shadcn atomic components.
+* `src/components/ui` - Shadcn atomic components, skeleton loaders, & status view.
 * `src/components/layout` - Navbar, Footer, Sidebar.
 * `src/components/dashboard` - Admin specific components (Forms, Tables).
 * `src/components/emails` - React Email templates.
 * `src/components/home` - Landing page sections.
 * `src/components/animation` - Reusable motion wrappers.
-* `src/lib` - Utilities, DB config & Auth setup.
-* `src/db` - Drizzle schema & migrations.
+* `src/lib` - Utilities, DB config, Mail helper (`mail.ts`), & Site config (`site.ts`).
+* `src/db` - Drizzle schema (`schema.ts`).
+* `src/proxy.ts` - Route guard `/dashboard` (Next.js 16 proxy convention).
 
 ## 🚀 Getting Started
 
@@ -175,6 +181,10 @@ RESEND_API_KEY="re_123..."
 # NEXT_PUBLIC_APP_URL="https://..."
 # atau saat local
 NEXT_PUBLIC_APP_URL="http://localhost:3000"
+
+# Cloudinary (Upload Gambar Blog)
+NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME="your_cloud_name"
+NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET="your_unsigned_preset"
 
 ```
 
