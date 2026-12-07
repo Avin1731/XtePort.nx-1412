@@ -52,9 +52,9 @@ Rencana dibagi menjadi **5 langkah independen**. Setiap langkah dapat diverifika
 - **Target:** `src/app/api/chat/route.ts`
 - **Commit:** `feat(api): add /api/chat endpoint with validation, rate limiting, and fallback`
 - **Checklist:**
-  - [ ] Validasi body sesuai `openapi.yaml` (`message` `1..350` char, `history` maks `4` turn).
-  - [ ] Jalankan rate limiter + quota check → kembalikan `429` dengan `{ error, suggestContact: true }` bila terlampaui.
-  - [ ] Panggil `askPortfolioAssistant()` dan kembalikan `200` (`reply`, `references`, `suggestContact`, `offTopic`) atau `503` jika `GEMINI_API_KEY` tidak tersedia/error upstream.
+  - [x] Validasi body sesuai `openapi.yaml` (`message` `1..350` char, `history` maks `4` turn).
+  - [x] Jalankan rate limiter + quota check → kembalikan `429` dengan `{ error, suggestContact: true }` bila terlampaui.
+  - [x] Panggil `askPortfolioAssistant()` dan kembalikan `200` (`reply`, `references`, `suggestContact`, `offTopic`) atau `503` jika `GEMINI_API_KEY` tidak tersedia/error upstream.
 - **Selesai / Gagal:** Endpoint lulus `tsc --noEmit` & `eslint` dan merespons sesuai kontrak `openapi.yaml`.
 
 ---
