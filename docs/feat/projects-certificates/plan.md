@@ -13,11 +13,11 @@ Rencana dibagi menjadi **5 langkah independen** per fase. Setiap langkah dapat d
 - **Target:** `src/db/schema.ts`, `scripts/seed-test.ts`
 - **Commit:** `feat(db): add semesters, project periods/repos, certificates, and post link`
 - **Checklist:**
-  - [ ] Tambah tabel `semesters` (`number` unique, `label`, `startDate`, `endDate >= startDate`).
-  - [ ] Tambah `category`, `featuredOrder`, `sortDate` + index pada `projects`.
-  - [ ] Tambah `project_semesters`, `project_periods` (`endDate` nullable, `>= startDate`), dan `project_repos` (`label`, `url`).
-  - [ ] Tambah `projectId` (`ON DELETE SET NULL`) pada `posts` serta tabel baru `certificates`.
-  - [ ] Perbarui `scripts/seed-test.ts` dengan sample semester, proyek multi-semester/multi-repo (contoh PAD Semester 3 & 4), sertifikat, dan artikel terkait.
+  - [x] Tambah tabel `semesters` (`number` unique, `label`, `startDate`, `endDate >= startDate`).
+  - [x] Tambah `category`, `featuredOrder`, `sortDate` + index pada `projects`.
+  - [x] Tambah `project_semesters`, `project_periods` (`endDate` nullable, `>= startDate`), dan `project_repos` (`label`, `url`).
+  - [x] Tambah `projectId` (`ON DELETE SET NULL`) pada `posts` serta tabel baru `certificates`.
+  - [x] Perbarui `scripts/seed-test.ts` dengan sample semester, proyek multi-semester/multi-repo (contoh PAD Semester 3 & 4), sertifikat, dan artikel terkait.
 - **Selesai / Gagal:** `pnpm exec drizzle-kit check` dan `pnpm exec tsc --noEmit` lulus tanpa menyentuh UI.
 
 ---
