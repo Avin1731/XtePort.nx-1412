@@ -70,7 +70,9 @@ test.describe("AI RAG Portfolio Chatbot", () => {
     ).toBeVisible();
 
     await page.getByRole("button", { name: "Featured projects?" }).click();
-    await expect(page.getByRole("link", { name: /Projects/i })).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "Explore Projects" })
+    ).toBeVisible();
 
     const input = page.getByPlaceholder(/Ask about Avin's work/i);
     await input.fill("Need custom freelance timeline details");
