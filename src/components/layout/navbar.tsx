@@ -20,9 +20,14 @@ export async function Navbar() { // 👈 Ubah jadi async
 
         {/* Desktop Menu */}
         <nav className="hidden md:flex items-center gap-6 text-sm font-medium">
-          <Link href="/" className="flex items-center gap-1 transition-colors hover:text-primary">
+          <Link
+            href="/"
+            aria-label="Home"
+            title="Home"
+            className="flex items-center transition-colors hover:text-primary"
+          >
             <Home className="h-4 w-4" />
-            Home
+            <span className="sr-only">Home</span>
           </Link>
           
           <Link href="/about" className="transition-colors hover:text-primary">
