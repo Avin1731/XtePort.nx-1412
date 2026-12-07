@@ -2,7 +2,7 @@
 
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
-import { posts, postLikes } from "@/db/schema";
+import { posts, postLikes, projects } from "@/db/schema";
 import { and, count, desc, eq, ilike, or } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
@@ -42,6 +42,7 @@ export async function createPost(formData: {
     content: string;
     images: string[];
     tags?: string;
+    projectId?: string | null;
     isPublished?: boolean;
 }) {
     const session = await auth();
@@ -67,11 +68,13 @@ export async function createPost(formData: {
         content: formData.content,
         images: formData.images,
         tags: formData.tags,
+        projectId: formData.projectId || null,
         isPublished: formData.isPublished || false,
     });
 
     revalidatePath("/blog");
     revalidatePath("/dashboard/blog");
+    revalidatePath("/projects");
 }
 
 export async function updatePost(
@@ -82,6 +85,7 @@ export async function updatePost(
         content: string;
         images: string[];
         tags?: string;
+        projectId?: string | null;
         isPublished?: boolean;
     }
 ) {
@@ -96,6 +100,7 @@ export async function updatePost(
             content: formData.content,
             images: formData.images,
             tags: formData.tags,
+            projectId: formData.projectId === undefined ? undefined : formData.projectId || null,
             isPublished: formData.isPublished,
             updatedAt: new Date(),
         })
@@ -103,6 +108,40 @@ export async function updatePost(
 
     revalidatePath("/blog");
     revalidatePath("/dashboard/blog");
+    revalidatePath("/projects");
+}
+
+export async function linkPostToProjectRecord(postId: string, projectId: string | null) {
+    const existingPost = await db.query.posts.findFirst({
+        where: eq(posts.id, postId),
+        columns: { id: true, slug: true },
+    });
+    if (!existingPost) {
+        return { error: "Post not found" as const, status: 404 as const };
+    }
+
+    if (projectId) {
+        const existingProject = await db.query.projects.findFirst({
+            where: eq(projects.id, projectId),
+            columns: { id: true },
+        });
+        if (!existingProject) {
+            return { error: "Project not found" as const, status: 404 as const };
+        }
+    }
+
+    const [updated] = await db
+        .update(posts)
+        .set({ projectId: projectId || null, updatedAt: new Date() })
+        .where(eq(posts.id, postId))
+        .returning({ id: posts.id, projectId: posts.projectId });
+
+    revalidatePath("/blog");
+    revalidatePath(`/blog/${existingPost.slug}`);
+    revalidatePath("/projects");
+    revalidatePath("/dashboard/blog");
+
+    return { data: updated, status: 200 as const };
 }
 
 export async function deletePost(id: string) {
@@ -190,6 +229,11 @@ export async function getPostBySlug(slug: string) {
         where: eq(posts.slug, slug),
         with: {
             likes: true,
+            project: {
+                with: {
+                    repos: true,
+                },
+            },
         },
     });
 

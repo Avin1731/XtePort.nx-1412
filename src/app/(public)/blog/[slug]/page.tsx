@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import { getPostBySlug, getLikeStatus } from "@/actions/blog";
 import { notFound } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
-import { Calendar, Clock, Eye, ChevronLeft } from "lucide-react";
+import { Calendar, Clock, Eye, ChevronLeft, ExternalLink, FolderOpen } from "lucide-react";
 import Link from "next/link";
+import { GithubIcon } from "@/components/icons/brand-icons";
 import { Button } from "@/components/ui/button";
 import { PostCarousel } from "@/components/dashboard/PostCarousel"; 
 import ReactMarkdown from "react-markdown";
@@ -123,6 +124,52 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
       <div className="prose prose-lg dark:prose-invert max-w-none">
         <ReactMarkdown remarkPlugins={[remarkGfm]}>{post.content}</ReactMarkdown>
       </div>
+
+      {post.project && (
+        <section className="mt-12 rounded-2xl border bg-card p-6 shadow-sm">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-primary">
+              <FolderOpen className="h-3.5 w-3.5" />
+              Related Project
+            </span>
+            <Badge variant="secondary">{post.project.category}</Badge>
+          </div>
+          <h2 className="text-xl font-bold">{post.project.title}</h2>
+          <p className="mt-2 text-sm text-muted-foreground">
+            {post.project.description}
+          </p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            {post.project.demoUrl && (
+              <Button asChild size="sm">
+                <Link
+                  href={post.project.demoUrl}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                >
+                  Live Demo <ExternalLink className="ml-1.5 h-3.5 w-3.5" />
+                </Link>
+              </Button>
+            )}
+            {(post.project.repos.length > 0
+              ? post.project.repos
+              : post.project.repoUrl
+                ? [{ label: "Repository", url: post.project.repoUrl }]
+                : []
+            ).map((repo, idx) => (
+              <Button
+                key={`${post.project?.id}-repo-${idx}`}
+                asChild
+                variant="outline"
+                size="sm"
+              >
+                <Link href={repo.url} target="_blank" rel="noreferrer noopener">
+                  {repo.label} <GithubIcon className="ml-1.5 h-3.5 w-3.5" />
+                </Link>
+              </Button>
+            ))}
+          </div>
+        </section>
+      )}
 
     </article>
   );

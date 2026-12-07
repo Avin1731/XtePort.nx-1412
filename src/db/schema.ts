@@ -1,5 +1,7 @@
 import {
   boolean,
+  check,
+  index,
   timestamp,
   pgTable,
   text,
@@ -10,7 +12,7 @@ import {
   uuid,
   json
 } from "drizzle-orm/pg-core"
-import { relations } from "drizzle-orm"
+import { relations, sql } from "drizzle-orm"
 import type { AdapterAccountType } from "next-auth/adapters"
 
 // =========================================
@@ -65,17 +67,93 @@ export const guestbook = pgTable("guestbook", {
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 })
 
-export const projects = pgTable("projects", {
-  id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
-  title: text("title").notNull(),
-  description: text("description").notNull(),
-  imageUrl: text("image_url"),
-  demoUrl: text("demo_url"),
-  repoUrl: text("repo_url"),
-  techStack: text("tech_stack"),
-  isFeatured: boolean("is_featured").default(false),
-  createdAt: timestamp("created_at").defaultNow(),
-})
+export const semesters = pgTable(
+  "semesters",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    number: integer("number").notNull().unique(),
+    label: text("label").notNull(),
+    startDate: timestamp("start_date", { mode: "date" }).notNull(),
+    endDate: timestamp("end_date", { mode: "date" }).notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (t) => [
+    check("semesters_number_check", sql`${t.number} >= 1`),
+    check("semesters_date_range_check", sql`${t.endDate} >= ${t.startDate}`),
+  ]
+)
+
+export const projects = pgTable(
+  "projects",
+  {
+    id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
+    title: text("title").notNull(),
+    description: text("description").notNull(),
+    category: text("category").default("Eksperimen").notNull(),
+    imageUrl: text("image_url"),
+    demoUrl: text("demo_url"),
+    repoUrl: text("repo_url"),
+    techStack: text("tech_stack"),
+    isFeatured: boolean("is_featured").default(false),
+    featuredOrder: integer("featured_order"),
+    sortDate: timestamp("sort_date", { mode: "date" }).defaultNow().notNull(),
+    createdAt: timestamp("created_at").defaultNow(),
+  },
+  (t) => [
+    check(
+      "projects_category_check",
+      sql`${t.category} IN ('Kampus', 'Eksperimen', 'Lomba', 'Fork')`
+    ),
+    index("projects_category_sort_idx").on(t.category, t.sortDate),
+  ]
+)
+
+export const projectSemesters = pgTable(
+  "project_semesters",
+  {
+    projectId: text("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    semesterId: uuid("semester_id")
+      .notNull()
+      .references(() => semesters.id, { onDelete: "cascade" }),
+  },
+  (t) => [primaryKey({ columns: [t.projectId, t.semesterId] })]
+)
+
+export const projectPeriods = pgTable(
+  "project_periods",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    projectId: text("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    startDate: timestamp("start_date", { mode: "date" }).notNull(),
+    endDate: timestamp("end_date", { mode: "date" }),
+    sortOrder: integer("sort_order").default(0).notNull(),
+  },
+  (t) => [
+    check(
+      "project_periods_date_range_check",
+      sql`${t.endDate} IS NULL OR ${t.endDate} >= ${t.startDate}`
+    ),
+    index("project_periods_project_idx").on(t.projectId),
+  ]
+)
+
+export const projectRepos = pgTable(
+  "project_repos",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    projectId: text("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    label: text("label").notNull(),
+    url: text("url").notNull(),
+    sortOrder: integer("sort_order").default(0).notNull(),
+  },
+  (t) => [index("project_repos_project_idx").on(t.projectId)]
+)
 
 export const profile = pgTable("profile", {
   id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
@@ -159,19 +237,56 @@ export const notifications = pgTable("notifications", {
 });
 
 // 👇 BLOG POSTS SCHEMA
-export const posts = pgTable("posts", {
-  id: uuid("id").defaultRandom().primaryKey(),
-  title: text("title").notNull(),
-  slug: text("slug").notNull().unique(), 
-  excerpt: text("excerpt").notNull(), 
-  content: text("content").notNull(), 
-  images: json("images").$type<string[]>().default([]),
-  tags: text("tags"), 
-  isPublished: boolean("is_published").default(false), 
-  viewCount: integer("view_count").default(0),
-  createdAt: timestamp("created_at").defaultNow().notNull(),
-  updatedAt: timestamp("updated_at").defaultNow().notNull(),
-});
+export const posts = pgTable(
+  "posts",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    title: text("title").notNull(),
+    slug: text("slug").notNull().unique(),
+    excerpt: text("excerpt").notNull(),
+    content: text("content").notNull(),
+    images: json("images").$type<string[]>().default([]),
+    tags: text("tags"),
+    projectId: text("project_id").references(() => projects.id, {
+      onDelete: "set null",
+    }),
+    isPublished: boolean("is_published").default(false),
+    viewCount: integer("view_count").default(0),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  },
+  (t) => [index("posts_project_id_idx").on(t.projectId)]
+);
+
+export const certificates = pgTable(
+  "certificates",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    title: text("title").notNull(),
+    issuer: text("issuer").notNull(),
+    category: text("category").notNull(),
+    issuedAt: timestamp("issued_at", { mode: "date" }).notNull(),
+    imageUrl: text("image_url"),
+    credentialUrl: text("credential_url"),
+    isFeatured: boolean("is_featured").default(false).notNull(),
+    featuredOrder: integer("featured_order"),
+    projectId: text("project_id").references(() => projects.id, {
+      onDelete: "set null",
+    }),
+    postId: uuid("post_id").references(() => posts.id, {
+      onDelete: "set null",
+    }),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (t) => [
+    check(
+      "certificates_category_check",
+      sql`${t.category} IN ('Lomba', 'Sertifikasi', 'Penghargaan')`
+    ),
+    index("certificates_issued_at_idx").on(t.issuedAt),
+    index("certificates_project_id_idx").on(t.projectId),
+  ]
+);
 
 // 👇 BLOG LIKES SCHEMA
 export const postLikes = pgTable(
@@ -269,9 +384,65 @@ export const notificationsRelations = relations(notifications, ({ one }) => ({
   }),
 }));
 
-// BLOG RELATIONS
-export const postsRelations = relations(posts, ({ many }) => ({
+// BLOG & PROJECT RELATIONS
+export const semestersRelations = relations(semesters, ({ many }) => ({
+  projectSemesters: many(projectSemesters),
+}));
+
+export const projectsRelations = relations(projects, ({ many }) => ({
+  projectSemesters: many(projectSemesters),
+  periods: many(projectPeriods),
+  repos: many(projectRepos),
+  posts: many(posts),
+  certificates: many(certificates),
+}));
+
+export const projectSemestersRelations = relations(
+  projectSemesters,
+  ({ one }) => ({
+    project: one(projects, {
+      fields: [projectSemesters.projectId],
+      references: [projects.id],
+    }),
+    semester: one(semesters, {
+      fields: [projectSemesters.semesterId],
+      references: [semesters.id],
+    }),
+  })
+);
+
+export const projectPeriodsRelations = relations(projectPeriods, ({ one }) => ({
+  project: one(projects, {
+    fields: [projectPeriods.projectId],
+    references: [projects.id],
+  }),
+}));
+
+export const projectReposRelations = relations(projectRepos, ({ one }) => ({
+  project: one(projects, {
+    fields: [projectRepos.projectId],
+    references: [projects.id],
+  }),
+}));
+
+export const postsRelations = relations(posts, ({ one, many }) => ({
   likes: many(postLikes),
+  project: one(projects, {
+    fields: [posts.projectId],
+    references: [projects.id],
+  }),
+  certificates: many(certificates),
+}));
+
+export const certificatesRelations = relations(certificates, ({ one }) => ({
+  project: one(projects, {
+    fields: [certificates.projectId],
+    references: [projects.id],
+  }),
+  post: one(posts, {
+    fields: [certificates.postId],
+    references: [posts.id],
+  }),
 }));
 
 export const postLikesRelations = relations(postLikes, ({ one }) => ({
