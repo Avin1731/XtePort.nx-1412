@@ -51,13 +51,13 @@ export function AdaptiveNavbarShell({
   return (
     <header
       className={cn(
-        "sticky top-0 z-50 w-full transition-all duration-300 ease-out flex justify-center",
+        "sticky top-0 z-50 w-full transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] flex justify-center",
         isScrolled ? "pt-3 px-4" : "pt-0 px-0"
       )}
     >
       <div
         className={cn(
-          "w-full transition-all duration-300 ease-out flex items-center justify-between",
+          "w-full transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] flex items-center justify-between",
           isScrolled
             ? "max-w-5xl rounded-full bg-background/85 backdrop-blur-md border border-border/80 px-5 py-2 shadow-xl shadow-black/15 dark:shadow-black/50"
             : "container mx-auto h-16 px-4 bg-background/95 backdrop-blur border-b border-border/60"
