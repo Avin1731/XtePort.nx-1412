@@ -8,6 +8,7 @@ import {
   guestbookReplyLikes 
 } from "@/db/schema";
 import { desc, eq, asc } from "drizzle-orm";
+import { FadeIn } from "@/components/animation/fade-in";
 import { GuestbookForm } from "@/components/guestbook/guestbook-form";
 import { GuestbookEntry } from "@/components/guestbook/guestbook-entry"; 
 import { Metadata } from "next";
@@ -154,18 +155,22 @@ export default async function GuestbookPage({ searchParams }: Props) {
   return (
     <div className="max-w-7xl mx-auto py-8 px-4">
       {/* HEADER */}
+      <FadeIn immediate>
       <div className="mb-8">
         <h1 className="text-3xl font-bold mb-2">{t.guestbook.title}</h1>
         <p className="text-muted-foreground">
           {t.guestbook.subtitle}
         </p>
       </div>
+      </FadeIn>
 
       <div className="flex flex-col lg:flex-row gap-8">
         {/* MAIN CONTENT (KIRI) */}
         <div className="lg:w-3/4">
+          <FadeIn immediate delay={0.05}>
           {/* GUESTBOOK FORM */}
           <GuestbookForm user={session?.user} />
+          </FadeIn>
 
           {/* GUESTBOOK ENTRIES */}
           <div className="space-y-0">

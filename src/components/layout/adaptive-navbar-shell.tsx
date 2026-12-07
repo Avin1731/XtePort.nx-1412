@@ -26,7 +26,12 @@ export function AdaptiveNavbarShell({
     let ticking = false;
 
     const updateScrolled = () => {
-      setIsScrolled(window.scrollY > 40);
+      // Hysteresis prevents header flicker when stopping near the threshold
+      if (window.scrollY > 48) {
+        setIsScrolled(true);
+      } else if (window.scrollY < 16) {
+        setIsScrolled(false);
+      }
       ticking = false;
     };
 
