@@ -25,7 +25,7 @@ paths:
             type: integer
             minimum: 1
             maximum: 10
-            default: 5
+            default: 6
       responses:
         "200":
           description: Data aktivitas GitHub berhasil diambil
@@ -74,7 +74,7 @@ components:
 
     GitHubAccountSummary:
       type: object
-      required: [username, label, profileUrl, publicRepos, followers, contributionWeeks]
+      required: [username, label, profileUrl, publicRepos, followers, contributionWeeks, updatedRepos]
       properties:
         username:
           type: string
@@ -99,6 +99,10 @@ components:
                 type: array
                 items:
                   $ref: "#/components/schemas/GitHubContributionDay"
+        updatedRepos:
+          type: array
+          items:
+            $ref: "#/components/schemas/GitHubUpdatedRepo"
 
     GitHubUpdatedRepo:
       type: object
@@ -115,6 +119,10 @@ components:
           type: ["string", "null"]
         language:
           type: ["string", "null"]
+        languages:
+          type: array
+          items:
+            type: string
         stars:
           type: integer
         url:
