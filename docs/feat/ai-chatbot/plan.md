@@ -65,8 +65,8 @@ Rencana dibagi menjadi **5 langkah independen**. Setiap langkah dapat diverifika
 - **Target:** `src/components/chat/chat-widget.tsx`
 - **Commit:** `feat(chat): upgrade ChatWidget with AI RAG responses, internal references, and admin forwarding`
 - **Checklist:**
-  - [ ] Sesuaikan template pertanyaan cepat (`FAQ_DATA`) agar mencakup karya terbaru, lomba/sertifikat, tech stack, dan ketersediaan kerja.
-  - [ ] Hubungkan input chat ke `POST /api/chat` (dengan mode E2E/fallback aman bila AI unavailable), tampilkan badge link referensi internal (`/projects`, `/blog/...`, `/about#certificates`) yang bisa diklik.
-  - [ ] Sediakan tombol **"Send directly to Avin"** saat `suggestContact: true` atau kapan saja user ingin meneruskan pesan ke `sendMessage()` (Admin Inbox + Email alert).
-  - [ ] Verifikasi `tsc --noEmit`, `eslint`, `knip`, `pnpm build`, dan Playwright test **HIJAU**.
+  - [x] Sesuaikan template pertanyaan cepat (`FAQ_DATA`) agar mencakup karya terbaru, lomba/sertifikat, tech stack, dan ketersediaan kerja.
+  - [x] Hubungkan input chat ke `POST /api/chat` (dengan mode E2E/fallback aman bila AI unavailable), tampilkan badge link referensi internal (`/projects`, `/blog/...`, `/about#certificates`) yang bisa diklik.
+  - [x] Sediakan tombol **"Send directly to Avin"** saat `suggestContact: true` atau kapan saja user ingin meneruskan pesan ke `sendMessage()` (Admin Inbox + Email alert).
+  - [ ] Verifikasi `tsc --noEmit`, `eslint`, `knip`, `pnpm build`, dan Playwright test **HIJAU** (`tsc`, `eslint`, `drizzle-kit push`, dan cek live API lokal `/api/chat` sudah lulus; full browser Playwright & `pnpm build` akan berjalan di CI).
 - **Selesai / Gagal:** Seluruh checklist terverifikasi lulus tanpa mengubah assertion test Langkah 2.

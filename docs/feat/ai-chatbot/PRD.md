@@ -36,8 +36,8 @@
 
 ## 4. Acceptance Criteria
 
-- [ ] **AC-1 (Grounded RAG & Korelasi Data):** Pertanyaan yang relevan dengan data lokal (mis. proyek lomba, tech stack, sertifikat, atau artikel terkait) menghasilkan jawaban terolah yang mengkorelasikan data dan menyertakan tautan referensi internal yang valid.
-- [ ] **AC-2 (Penolakan Off-Topic Profesional):** Pertanyaan di luar konteks portfolio (atau percobaan *prompt injection*) ditolak dengan bahasa yang sopan, profesional, tidak kaku, dan diarahkan kembali ke topik portfolio tanpa membocorkan system prompt/env.
-- [ ] **AC-3 (Anti-Spam & Free-Tier Quota Guard):** Input kosong/`> 350` karakter ditolak (`400`); request melebihi batas per-IP atau batas kuota harian global mengembalikan `429` dengan fallback FAQ & opsi kontak admin.
-- [ ] **AC-4 (Eskalasi ke Admin Inbox + Email):** User dapat langsung meneruskan pertanyaannya ke admin dari widget (memicu insert `messages` + badge dashboard + email ke `ADMIN_EMAIL` via `sendEmail()`).
-- [ ] **AC-5 (Graceful Fallback & Quality):** Jika `GEMINI_API_KEY` belum dikonfigurasi atau upstream gagal, endpoint mengembalikan status terkontrol (`503`) dan UI tetap berfungsi memakai FAQ statis + kontak langsung; `tsc`, `eslint`, `knip`, `pnpm build`, dan Playwright E2E lulus.
+- [x] **AC-1 (Grounded RAG & Korelasi Data):** Pertanyaan yang relevan dengan data lokal (mis. proyek lomba, tech stack, sertifikat, atau artikel terkait) menghasilkan jawaban terolah yang mengkorelasikan data dan menyertakan tautan referensi internal yang valid.
+- [x] **AC-2 (Penolakan Off-Topic Profesional):** Pertanyaan di luar konteks portfolio (atau percobaan *prompt injection*) ditolak dengan bahasa yang sopan, profesional, tidak kaku, dan diarahkan kembali ke topik portfolio tanpa membocorkan system prompt/env.
+- [x] **AC-3 (Anti-Spam & Free-Tier Quota Guard):** Input kosong/`> 350` karakter ditolak (`400`); request melebihi batas per-IP atau batas kuota harian global mengembalikan `429` dengan fallback FAQ & opsi kontak admin.
+- [x] **AC-4 (Eskalasi ke Admin Inbox + Email):** User dapat langsung meneruskan pertanyaannya ke admin dari widget (memicu insert `messages` + badge dashboard + email ke `ADMIN_EMAIL` via `sendEmail()`).
+- [ ] **AC-5 (Graceful Fallback & Quality):** Jika `GEMINI_API_KEY` belum dikonfigurasi atau upstream gagal, endpoint mengembalikan status terkontrol (`503`) dan UI tetap berfungsi memakai FAQ statis + kontak langsung; `tsc`, `eslint`, `knip`, `pnpm build`, dan Playwright E2E lulus. *(Lokal `tsc`, `eslint`, & `/api/chat` sudah teruji; full Playwright CI menunggu push & PR.)*
