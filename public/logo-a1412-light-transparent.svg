@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 606 130" width="606" height="130">
+  <defs>
+    <linearGradient id="obsidianFace" x1="40" y1="0" x2="115" y2="265" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E2436"/>
+      <stop offset="55%" stop-color="#111521"/>
+      <stop offset="100%" stop-color="#0B0D14"/>
+    </linearGradient>
+    <linearGradient id="slateFaceLight" x1="135" y1="50" x2="215" y2="265" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7684A8"/>
+      <stop offset="55%" stop-color="#616E91"/>
+      <stop offset="100%" stop-color="#4F5B7A"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Exact Monogram 'A' (Light Theme Palette) -->
+  <g transform="translate(6, 6) scale(0.445)">
+    <polygon points="149.7,51.6 240.0,265.0 229.7,258.2 149.5,68.6" fill="#8E9BB8"/>
+    <polygon points="240.0,265.0 180.5,265.0 185.2,258.2 229.7,258.2" fill="#3E4863"/>
+    <polygon points="180.5,265.0 143.6,167.0 149.9,164.4 185.2,258.2" fill="#353E57"/>
+    <polygon points="143.6,167.0 121.0,115.0 128.4,115.1 149.9,164.4" fill="#414B66"/>
+    <polygon points="121.0,115.0 149.7,51.6 149.5,68.6 128.4,115.1" fill="#96A3C2"/>
+    <polygon points="149.5,68.6 229.7,258.2 185.2,258.2 149.9,164.4 128.4,115.1" fill="url(#slateFaceLight)"/>
+    <polygon points="145.5,206.7 169.2,206.7 173.5,216.5 149.2,216.5" fill="#0B0D14" fill-opacity="0.32"/>
+    <polygon points="111.3,0.0 137.4,57.7 129.9,57.7 111.5,17.0" fill="#363F59"/>
+    <polygon points="137.4,57.7 87.2,167.0 76.6,173.8 129.9,57.7" fill="#06080D"/>
+    <polygon points="87.2,167.0 169.2,167.0 162.4,173.8 76.6,173.8" fill="#475273"/>
+    <polygon points="169.2,167.0 169.2,206.7 162.4,199.9 162.4,173.8" fill="#1C2130"/>
+    <polygon points="169.2,206.7 74.4,206.7 69.5,199.9 162.4,199.9" fill="#05060A"/>
+    <polygon points="74.4,206.7 54.9,265.0 50.0,258.2 69.5,199.9" fill="#07090F"/>
+    <polygon points="54.9,265.0 0.0,265.0 10.2,258.2 50.0,258.2" fill="#151926"/>
+    <polygon points="0.0,265.0 111.3,0.0 111.5,17.0 10.2,258.2" fill="#434E6E"/>
+    <polygon points="111.5,17.0 129.9,57.7 76.6,173.8 162.4,173.8 162.4,199.9 69.5,199.9 50.0,258.2 10.2,258.2" fill="url(#obsidianFace)"/>
+  </g>
+
+  <!-- Pure Vector "-1412.dev" -->
+  <!-- '-' -->
+  <rect x="128" y="76" width="28" height="13" rx="1.5" fill="#0B0D14"/>
+  <!-- '1' -->
+  <path d="M 172 55 L 188 44 H 201 V 118 H 186 V 60 L 172 69 Z" fill="#0B0D14"/>
+  <!-- '4' -->
+  <path d="M 248 44 H 263 V 91 H 273 V 104 H 263 V 118 H 248 V 104 H 215 V 92 L 248 44 Z M 248 64 L 230 91 H 248 V 64 Z" fill="#0B0D14"/>
+  <!-- '1' -->
+  <path d="M 284 55 L 300 44 H 313 V 118 H 298 V 60 L 284 69 Z" fill="#0B0D14"/>
+  <!-- '2' -->
+  <path d="M 330 65 C 330 51 340 43 356 43 C 372 43 382 51 382 65 C 382 75 376 82 364 91 L 348 104 H 383 V 118 H 329 V 106 L 354 84 C 363 76 367 71 367 65 C 367 58 362 55 356 55 C 349 55 344 59 344 66 H 330 Z" fill="#0B0D14"/>
+  <!-- '.' -->
+  <rect x="396" y="103" width="15" height="15" rx="1.5" fill="#5D698A"/>
+  <!-- 'd' -->
+  <path d="M 464 42 H 478 V 118 H 464 V 110 C 460 116 453 119 445 119 C 430 119 420 107 420 90 C 420 73 430 61 445 61 C 453 61 460 64 464 70 V 42 Z M 449 73 C 439 73 434 80 434 90 C 434 100 439 107 449 107 C 459 107 464 100 464 90 C 464 80 459 73 449 73 Z" fill="#5D698A"/>
+  <!-- 'e' -->
+  <path d="M 516 61 C 533 61 543 72 543 89 V 94 H 503 C 504 103 510 108 519 108 C 525 108 530 105 532 101 L 543 107 C 538 115 529 119 518 119 C 500 119 489 107 489 90 C 489 73 500 61 516 61 Z M 503 84 H 529 C 528 76 523 72 516 72 C 509 72 504 76 503 84 Z" fill="#5D698A"/>
+  <!-- 'v' -->
+  <path d="M 548 62 H 563 L 575 101 L 587 62 H 600 L 581 118 H 568 L 548 62 Z" fill="#5D698A"/>
+</svg>

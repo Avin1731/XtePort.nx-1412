@@ -10,13 +10,16 @@ import { SocialLinks } from "@/components/layout/social-links";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { getGitHubActivity } from "@/lib/github";
+import { getDictionary } from "@/lib/i18n";
+import { getServerLocale } from "@/lib/i18n-server";
+import { translateBatch } from "@/lib/translate";
 
 export const dynamic = "force-dynamic";
 
-function formatMonthYear(dateValue: Date | null) {
-  if (!dateValue) return "Present";
+function formatMonthYear(dateValue: Date | null, locale: "en" | "id") {
+  if (!dateValue) return getDictionary(locale).about.present;
 
-  return new Intl.DateTimeFormat("en-US", {
+  return new Intl.DateTimeFormat(locale === "id" ? "id-ID" : "en-US", {
     month: "short",
     year: "numeric",
   }).format(dateValue);
@@ -46,18 +49,58 @@ export default async function AboutPage({
 }: {
   searchParams: Promise<{ certCategory?: string }>;
 }) {
-  const [data, certificates, githubActivity, params] = await Promise.all([
+  const [data, rawCertificates, rawGithubActivity, params, locale] = await Promise.all([
     getPublicProfileData(),
     getCertificates(),
     getGitHubActivity(6),
     searchParams,
+    getServerLocale(),
   ]);
+  const t = getDictionary(locale);
 
   const displayName = data.profile?.fullName || "A-1412";
-  const headline = data.profile?.headline || "Building web experiences with reliable architecture.";
-  const bio =
+  const rawHeadline =
+    data.profile?.headline ||
+    "Building web experiences with reliable architecture.";
+  const rawBio =
     data.profile?.bio ||
     "This profile is being prepared. Please check back soon for full timeline and career details.";
+
+  const batchInputs = [
+    rawHeadline,
+    rawBio,
+    ...data.experiences.flatMap((exp) => [exp.role, exp.description ?? ""]),
+    ...rawCertificates.map((cert) => cert.title),
+    ...rawGithubActivity.accounts.flatMap((acc) =>
+      acc.updatedRepos.map((repo) => repo.description ?? "")
+    ),
+  ];
+  const translated = await translateBatch(batchInputs, locale);
+  let cursor = 0;
+  const headline = translated[cursor++] || rawHeadline;
+  const bio = translated[cursor++] || rawBio;
+  const experiences = data.experiences.map((exp) => ({
+    ...exp,
+    role: translated[cursor++] || exp.role,
+    description: (translated[cursor++] || exp.description) ?? null,
+  }));
+  const certificates = rawCertificates.map((cert) => ({
+    ...cert,
+    title: translated[cursor++] || cert.title,
+  }));
+  const githubActivity = {
+    ...rawGithubActivity,
+    accounts: rawGithubActivity.accounts.map((acc) => ({
+      ...acc,
+      updatedRepos: acc.updatedRepos.map((repo) => {
+        const desc = translated[cursor++];
+        return {
+          ...repo,
+          description: repo.description ? desc || repo.description : null,
+        };
+      }),
+    })),
+  };
 
   return (
     <div className="container mx-auto max-w-5xl space-y-10 px-4 py-12">
@@ -106,16 +149,18 @@ export default async function AboutPage({
       <section className="space-y-5">
         <div className="flex items-center gap-2">
           <BriefcaseBusiness className="h-5 w-5 text-primary" />
-          <h2 className="text-2xl font-semibold tracking-tight">Experience Timeline</h2>
+          <h2 className="text-2xl font-semibold tracking-tight">
+            {t.about.experienceTitle}
+          </h2>
         </div>
 
-        {data.experiences.length === 0 ? (
+        {experiences.length === 0 ? (
           <div className="rounded-xl border border-dashed bg-muted/20 p-8 text-center">
-            <p className="text-muted-foreground">Experience timeline has not been published yet.</p>
+            <p className="text-muted-foreground">{t.about.experienceEmpty}</p>
           </div>
         ) : (
           <div className="space-y-4">
-            {data.experiences.map((item) => (
+            {experiences.map((item) => (
               <article key={item.id} className="rounded-xl border bg-card p-5 shadow-sm">
                 <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
                   <div className="space-y-1">
@@ -126,7 +171,10 @@ export default async function AboutPage({
                   <div className="flex items-center gap-2">
                     {item.isCurrent && <Badge>Current</Badge>}
                     <Badge variant="outline">
-                      {formatMonthYear(item.startDate)} - {item.isCurrent ? "Present" : formatMonthYear(item.endDate)}
+                      {formatMonthYear(item.startDate, locale)} -{" "}
+                      {item.isCurrent
+                        ? t.about.present
+                        : formatMonthYear(item.endDate, locale)}
                     </Badge>
                   </div>
                 </div>

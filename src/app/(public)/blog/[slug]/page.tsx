@@ -12,6 +12,9 @@ import remarkGfm from "remark-gfm";
 import { auth } from "@/auth";
 import { ViewCounter } from "@/components/dashboard/view-counter";
 import { LikeButton } from "@/components/dashboard/like-button";
+import { getDictionary, translateProjectCategory } from "@/lib/i18n";
+import { getServerLocale } from "@/lib/i18n-server";
+import { translateBatch } from "@/lib/translate";
 
 export async function generateMetadata({
   params,
@@ -44,16 +47,25 @@ export async function generateMetadata({
 
 export default async function BlogPostPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const session = await auth();
-  
-  const post = await getPostBySlug(slug);
+  const [session, post, locale] = await Promise.all([
+    auth(),
+    getPostBySlug(slug),
+    getServerLocale(),
+  ]);
+  const t = getDictionary(locale);
 
   if (!post) {
     notFound();
   }
 
-  // Ambil status Like user
-  const { hasLiked, likesCount } = await getLikeStatus(post.id);
+  // Ambil status Like user & terjemahkan konten dinamis jika perlu
+  const [{ hasLiked, likesCount }, translated] = await Promise.all([
+    getLikeStatus(post.id),
+    translateBatch([post.title, post.content, post.tags ?? ""], locale),
+  ]);
+  const localizedTitle = translated[0] || post.title;
+  const localizedContent = translated[1] || post.content;
+  const localizedTags = translated[2] || post.tags;
 
   return (
     <article className="container mx-auto px-4 py-10 max-w-4xl">
@@ -63,7 +75,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
       <div className="mb-6">
         <Link href="/blog">
           <Button variant="ghost" size="sm" className="-ml-4 text-muted-foreground">
-            <ChevronLeft className="w-4 h-4 mr-1" /> Back to Blog
+            <ChevronLeft className="w-4 h-4 mr-1" /> {t.blog.backToBlog}
           </Button>
         </Link>
       </div>
@@ -71,17 +83,20 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
       <div className="space-y-4 mb-8">
         <div className="flex flex-wrap gap-2">
             {/* 👇 Loop tags jadi Link agar bisa difilter */}
-            {post.tags?.split(',').map((tag, i) => (
-                <Link key={i} href={`/blog?tag=${tag.trim()}`}>
+            {localizedTags?.split(',').map((tag, i) => {
+                const rawTag = post.tags?.split(',')[i]?.trim() || tag.trim();
+                return (
+                <Link key={i} href={`/blog?tag=${rawTag}`}>
                     <Badge variant="secondary" className="hover:bg-secondary/80 cursor-pointer transition-colors">
                         {tag.trim()}
                     </Badge>
                 </Link>
-            ))}
+                );
+            })}
         </div>
         
         <h1 className="text-3xl md:text-5xl font-bold tracking-tight text-foreground">
-            {post.title}
+            {localizedTitle}
         </h1>
 
         <div className="flex flex-wrap items-center justify-between gap-4 border-b pb-8">
@@ -122,7 +137,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
 
       {/* CONTENT BODY */}
       <div className="prose prose-lg dark:prose-invert max-w-none">
-        <ReactMarkdown remarkPlugins={[remarkGfm]}>{post.content}</ReactMarkdown>
+        <ReactMarkdown remarkPlugins={[remarkGfm]}>{localizedContent}</ReactMarkdown>
       </div>
 
       {post.project && (
@@ -130,9 +145,11 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-primary">
               <FolderOpen className="h-3.5 w-3.5" />
-              Related Project
+              {t.blog.relatedProject}
             </span>
-            <Badge variant="secondary">{post.project.category}</Badge>
+            <Badge variant="secondary">
+              {translateProjectCategory(post.project.category, locale)}
+            </Badge>
           </div>
           <h2 className="text-xl font-bold">{post.project.title}</h2>
           <p className="mt-2 text-sm text-muted-foreground">

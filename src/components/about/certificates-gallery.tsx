@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Award, BookOpen, ExternalLink, FolderOpen } from "lucide-react";
+import { useLanguage } from "@/components/i18n/language-provider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -12,6 +13,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { translateCertificateCategory } from "@/lib/i18n";
 
 export interface CertificateItem {
   id: string;
@@ -41,6 +43,7 @@ export function CertificatesGallery({
   certificates: CertificateItem[];
   initialCategory?: string;
 }) {
+  const { locale, t } = useLanguage();
   const [selectedCategory, setSelectedCategory] = useState<string>(
     FILTER_TABS.includes(initialCategory as (typeof FILTER_TABS)[number])
       ? initialCategory
@@ -59,7 +62,7 @@ export function CertificatesGallery({
         <div className="flex items-center gap-2">
           <Award className="h-5 w-5 text-primary" />
           <h2 className="text-2xl font-semibold tracking-tight">
-            Certificates &amp; Awards
+            {t.about.certificatesTitle}
           </h2>
         </div>
 
@@ -72,7 +75,11 @@ export function CertificatesGallery({
               variant={selectedCategory === tab ? "default" : "outline"}
               onClick={() => setSelectedCategory(tab)}
             >
-              {tab}
+              {tab === "All"
+                ? locale === "id"
+                  ? "Semua"
+                  : "All"
+                : translateCertificateCategory(tab, locale)}
             </Button>
           ))}
         </div>

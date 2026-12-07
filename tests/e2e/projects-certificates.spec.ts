@@ -121,12 +121,12 @@ test.describe("Projects multi-semester, multi-repo, certificates & blog links", 
     await expect(page.getByText("FE Web")).toBeVisible();
     await expect(page.getByText("BE API")).toBeVisible();
 
-    await page.getByRole("link", { name: "Kampus" }).click();
+    await page.getByRole("link", { name: /^(Campus|Kampus)$/i }).click();
     await expect(page).toHaveURL(/\/projects\?.*category=Kampus/);
     await expect(page.getByText("PAD Multi-Semester Platform")).toBeVisible();
     await expect(page.getByText("CLI Starter Kit")).toHaveCount(0);
 
-    await page.getByRole("link", { name: "Lomba" }).click();
+    await page.getByRole("link", { name: /^(Competition|Lomba)$/i }).click();
     await expect(page).toHaveURL(/\/projects\?.*category=Lomba/);
     await expect(page.getByText("Hackathon AI Civic")).toBeVisible();
     await expect(page.getByRole("link", { name: /Read Story/i })).toBeVisible();

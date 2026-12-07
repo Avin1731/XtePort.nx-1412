@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Clock, ExternalLink, FolderGit2, RefreshCw, Star } from "lucide-react";
+import { useLanguage } from "@/components/i18n/language-provider";
 import { GithubIcon } from "@/components/icons/brand-icons";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -69,6 +70,7 @@ export function GitHubActivityWidget({
 }: {
   initialData: GitHubActivityPayload;
 }) {
+  const { t } = useLanguage();
   const [data, setData] = useState<GitHubActivityPayload>(initialData);
   const [selectedUser, setSelectedUser] = useState<string>(
     initialData.accounts[0]?.username ?? "Avin1731"
@@ -103,7 +105,7 @@ export function GitHubActivityWidget({
         <div className="flex items-center gap-2">
           <GithubIcon className="h-5 w-5 text-primary" />
           <h2 className="text-2xl font-semibold tracking-tight">
-            GitHub Activity
+            {t.about.githubTitle}
           </h2>
         </div>
 
@@ -118,7 +120,7 @@ export function GitHubActivityWidget({
           <RefreshCw
             className={cn("h-3.5 w-3.5", refreshing && "animate-spin")}
           />
-          {refreshing ? "Refreshing..." : "Refresh"}
+          {refreshing ? t.about.githubRefreshing : t.about.githubRefresh}
         </Button>
       </div>
 
@@ -160,7 +162,8 @@ export function GitHubActivityWidget({
                     </Badge>
                     {data.available && (
                       <span className="pointer-events-none select-none text-xs text-muted-foreground">
-                        {acc.publicRepos} repos • {acc.followers} followers
+                        {acc.publicRepos} {t.about.githubReposLabel} • {acc.followers}{" "}
+                        {t.about.githubFollowersLabel}
                       </span>
                     )}
                   </button>
@@ -185,18 +188,18 @@ export function GitHubActivityWidget({
           <div className="min-w-0 space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
               <span>
-                {activeAccount.totalContributions ?? 0} contributions in the last
-                year (@{activeAccount.username})
+                {activeAccount.totalContributions ?? 0} {t.about.githubContribSummary}{" "}
+                (@{activeAccount.username})
               </span>
               <div className="flex items-center gap-1">
-                <span>Less</span>
+                <span>{t.about.githubLess}</span>
                 {([0, 1, 2, 3, 4] as const).map((lvl) => (
                   <span
                     key={lvl}
                     className={cn("h-2.5 w-2.5 rounded-[2px]", LEVEL_CLASSES[lvl])}
                   />
                 ))}
-                <span>More</span>
+                <span>{t.about.githubMore}</span>
               </div>
             </div>
 
@@ -221,8 +224,7 @@ export function GitHubActivityWidget({
           </div>
         ) : (
           <div className="rounded-lg border border-dashed bg-muted/20 px-4 py-3 text-xs text-muted-foreground">
-            Contribution calendar activates automatically when{" "}
-            <code>GITHUB_TOKEN</code> is configured.
+            {t.about.githubTokenHint}
           </div>
         )}
 
@@ -231,7 +233,7 @@ export function GitHubActivityWidget({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2 text-sm font-semibold">
               <FolderGit2 className="h-4 w-4 text-primary" />
-              <span>Recently Updated Repositories</span>
+              <span>{t.about.githubRecentRepos}</span>
             </div>
             {activeAccount && (
               <span className="text-xs text-muted-foreground">
@@ -242,7 +244,7 @@ export function GitHubActivityWidget({
 
           {!data.available || displayedRepos.length === 0 ? (
             <div className="rounded-lg border border-dashed bg-muted/20 p-5 text-center text-sm text-muted-foreground">
-              Live repository feed is temporarily unavailable. Visit{" "}
+              {t.about.githubUnavailable}{" "}
               <Link
                 href="https://github.com/Avin1731"
                 target="_blank"
@@ -251,7 +253,7 @@ export function GitHubActivityWidget({
               >
                 @Avin1731
               </Link>{" "}
-              or{" "}
+              {t.about.githubOr}{" "}
               <Link
                 href="https://github.com/Xte-1412"
                 target="_blank"
@@ -260,7 +262,7 @@ export function GitHubActivityWidget({
               >
                 @Xte-1412
               </Link>{" "}
-              on GitHub.
+              {t.about.githubOnGithub}
             </div>
           ) : (
             <div className="grid min-w-0 gap-3 md:grid-cols-2">

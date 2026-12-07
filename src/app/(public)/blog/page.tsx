@@ -8,6 +8,9 @@ import { Button } from "@/components/ui/button";
 import { auth } from "@/auth"; 
 import { LikeButton } from "@/components/dashboard/like-button"; 
 import { ContentSearchForm } from "@/components/search/content-search-form";
+import { getDictionary } from "@/lib/i18n";
+import { getServerLocale } from "@/lib/i18n-server";
+import { translateBatch } from "@/lib/translate";
 
 export const metadata: Metadata = {
   title: "Blog",
@@ -58,12 +61,25 @@ export default async function BlogListPage({
   const currentQuery = params.q?.trim() ?? "";
   const limit = 6; 
 
-  const session = await auth(); 
+  const [session, locale] = await Promise.all([auth(), getServerLocale()]);
+  const t = getDictionary(locale);
 
   const {
-    data: posts,
+    data: rawPosts,
     metadata: pagination,
   } = await getPublishedPosts(currentPage, limit, currentTag, currentQuery || undefined);
+
+  const translated = await translateBatch(
+    rawPosts.flatMap((p) => [p.title, p.excerpt ?? "", p.tags ?? ""]),
+    locale
+  );
+  let cursor = 0;
+  const posts = rawPosts.map((p) => {
+    const title = translated[cursor++] || p.title;
+    const excerpt = translated[cursor++] || p.excerpt;
+    const tags = translated[cursor++] || p.tags;
+    return { ...p, title, excerpt, tags };
+  });
 
   const activeFilters = [
     currentTag ? `tag "${currentTag}"` : null,
@@ -75,16 +91,16 @@ export default async function BlogListPage({
   return (
     <div className="container mx-auto px-4 py-12 max-w-6xl">
       <div className="flex flex-col items-center text-center mb-12 space-y-4">
-        <h1 className="text-4xl md:text-5xl font-bold tracking-tight">Our Blog</h1>
+        <h1 className="text-4xl md:text-5xl font-bold tracking-tight">{t.blog.title}</h1>
         <p className="text-muted-foreground max-w-2xl text-lg">
-          Insights, tutorials, and updates from our team.
+          {t.blog.subtitle}
         </p>
 
         <div className="w-full max-w-2xl pt-2">
           <ContentSearchForm
             actionPath="/blog"
             query={currentQuery}
-            placeholder="Search by title, excerpt, content, or tags..."
+            placeholder={t.blog.searchPlaceholder}
             hiddenParams={{ tag: currentTag }}
             clearHref={buildBlogHref({ tag: currentTag })}
           />
@@ -92,7 +108,7 @@ export default async function BlogListPage({
         
         {isFiltered && (
             <div className="flex flex-wrap items-center justify-center gap-2 mt-4 animate-in fade-in zoom-in duration-300">
-                <span className="text-sm text-muted-foreground">Filtered by:</span>
+                <span className="text-sm text-muted-foreground">{t.blog.filteredBy}</span>
 
                 {currentTag && (
                   <Badge variant="secondary" className="pl-3 pr-1 py-1 text-sm gap-2 hover:bg-secondary flex items-center">
