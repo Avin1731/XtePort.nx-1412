@@ -120,8 +120,8 @@ Branch: `feat/projects-certificates` Goal: Kurasi Home Showcase, proyek multi-se
 
 ### 🔮 Phase 10: Future Expansion
 Branch: feat/future-expansion Goal: Upgrade kecerdasan (AI), Integrasi API Pihak Ketiga, & Skalabilitas.
-- [ ] **AI RAG Chatbot:** Upgrade `ChatWidget` dengan Gemini Free Tier berbasis data lokal portfolio, rate-limit/anti-eksploitasi, link referensi otomatis, dan eskalasi ke Admin Inbox + Email.
-- [ ] **GitHub Live Widget:** Widget real-time recent commits & aktivitas GitHub.
+- [x] **AI RAG Chatbot:** Upgrade `ChatWidget` dengan Gemini Free Tier berbasis data lokal portfolio, rate-limit/anti-eksploitasi, link referensi otomatis, dan eskalasi ke Admin Inbox + Email.
+- [x] **GitHub Live Widget:** Multi-account realtime GitHub activity (`Avin1731` & `Xte-1412`), 1-year contribution heatmap, recently updated repositories (`owner/repo`), dan unified social links.
 - [ ] **Internationalization (i18n):** Dukungan dua bahasa (EN/ID).
 - [x] **Testing Suite:** E2E Testing (Playwright) terintegrasi di CI dengan Postgres terisolasi.
 
@@ -147,7 +147,7 @@ Goal: Penyempurnaan visual, tipografi, animasi, micro-interactions, responsivita
 * `.github/workflows` - CI Quality Gate, Playwright E2E, Lighthouse CI, Semantic PR, Release Please, & Health Check.
 * `docs` - Arsip dokumentasi historis (`docs/Rekap.md`) & dokumen perencanaan fitur (`docs/feat/*`).
 * `scripts` - Database seeding script untuk E2E & Lighthouse (`seed-test.ts`).
-* `tests/e2e` - Suite Playwright E2E test (`auth-and-admin`, `public-routes`, `projects-certificates`).
+* `tests/e2e` - Suite Playwright E2E test (`auth-and-admin`, `public-routes`, `projects-certificates`, `ai-chatbot`, `github-widget`).
 * `src/app` - Pages, App Router, REST API (`/api/*`), SEO (`sitemap.ts`/`robots.ts`), `error.tsx`, `not-found.tsx`.
 * `src/actions` - Server Actions (Backend Logic).
 * `src/components/ui` - Shadcn atomic components, skeleton loaders, & status view.
@@ -198,6 +198,15 @@ NEXT_PUBLIC_APP_URL="http://localhost:3000"
 # Cloudinary (Upload Gambar Blog)
 NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME="your_cloud_name"
 NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET="your_unsigned_preset"
+
+# AI RAG Chatbot (Gemini Free Tier - Optional)
+GEMINI_API_KEY="AIza..."
+GEMINI_MODEL="gemini-3.5-flash-lite"
+AI_DAILY_QUOTA_LIMIT="250"
+
+# GitHub Live Widget (Optional - GraphQL Heatmap + 5000 req/hr)
+GITHUB_USERNAMES="Avin1731,Xte-1412"
+GITHUB_TOKEN=""
 
 ```
 

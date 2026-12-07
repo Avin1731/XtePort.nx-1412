@@ -1,0 +1,158 @@
+openapi: 3.1.0
+info:
+  title: A-1412 Portfolio — Multi-Account GitHub Activity API
+  version: 1.2.0
+  description: >
+    Kontrak endpoint realtime untuk mengambil ringkasan profil & contribution heatmap
+    untuk akun Avin1731 & Xte-1412 serta daftar recently updated repos (termasuk organisasi)
+    dalam format standar owner/repo.
+
+servers:
+  - url: https://avin1731.xteonlyone.my.id
+    description: Production
+  - url: http://127.0.0.1:3000
+    description: Local / CI E2E
+
+paths:
+  /api/github/activity:
+    get:
+      summary: Ambil profil multi-akun, contribution heatmap, dan recently updated repos secara realtime
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 10
+            default: 6
+      responses:
+        "200":
+          description: Data aktivitas GitHub berhasil diambil
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                example: no-store
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GitHubActivityPayload"
+        "400":
+          description: Parameter limit tidak valid (harus integer 1..10)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "503":
+          description: GitHub API tidak terjangkau atau rate-limited
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: Kesalahan internal server
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+components:
+  schemas:
+    GitHubContributionDay:
+      type: object
+      required: [date, count, level]
+      properties:
+        date:
+          type: string
+        count:
+          type: integer
+        level:
+          type: integer
+          minimum: 0
+          maximum: 4
+
+    GitHubAccountSummary:
+      type: object
+      required: [username, label, profileUrl, publicRepos, followers, contributionWeeks, updatedRepos]
+      properties:
+        username:
+          type: string
+        label:
+          type: string
+        profileUrl:
+          type: string
+          format: uri
+        publicRepos:
+          type: integer
+        followers:
+          type: integer
+        totalContributions:
+          type: ["integer", "null"]
+        contributionWeeks:
+          type: array
+          items:
+            type: object
+            required: [days]
+            properties:
+              days:
+                type: array
+                items:
+                  $ref: "#/components/schemas/GitHubContributionDay"
+        updatedRepos:
+          type: array
+          items:
+            $ref: "#/components/schemas/GitHubUpdatedRepo"
+
+    GitHubUpdatedRepo:
+      type: object
+      required: [name, fullName, owner, url, pushedAt, stars]
+      properties:
+        name:
+          type: string
+        fullName:
+          type: string
+          example: AcademyCity-RND/AC-MyLaprak
+        owner:
+          type: string
+        description:
+          type: ["string", "null"]
+        language:
+          type: ["string", "null"]
+        languages:
+          type: array
+          items:
+            type: string
+        stars:
+          type: integer
+        url:
+          type: string
+          format: uri
+        pushedAt:
+          type: string
+          format: date-time
+
+    GitHubActivityPayload:
+      type: object
+      required: [available, accounts, updatedRepos, fetchedAt]
+      properties:
+        available:
+          type: boolean
+        accounts:
+          type: array
+          items:
+            $ref: "#/components/schemas/GitHubAccountSummary"
+        updatedRepos:
+          type: array
+          items:
+            $ref: "#/components/schemas/GitHubUpdatedRepo"
+        fetchedAt:
+          type: string
+          format: date-time
+
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string

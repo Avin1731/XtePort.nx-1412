@@ -2,6 +2,7 @@ import { FileDown, Mail } from "lucide-react"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { FadeIn } from "@/components/animation/fade-in"
+import { PUBLIC_EMAIL } from "@/lib/socials"
 
 export function CtaSection() {
   return (
@@ -34,7 +35,7 @@ export function CtaSection() {
             </Button>
             
             <Button asChild size="lg" variant="outline" className="h-14 min-w-[160px] bg-transparent text-primary-foreground border-primary-foreground/20 hover:bg-primary-foreground/10 text-base">
-              <Link href="mailto:avin@example.com">
+              <Link href={`mailto:${PUBLIC_EMAIL}`}>
                 <Mail className="mr-2 h-5 w-5" />
                 Email Me
               </Link>
