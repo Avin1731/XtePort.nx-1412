@@ -12,6 +12,7 @@ import remarkGfm from "remark-gfm";
 import { auth } from "@/auth";
 import { ViewCounter } from "@/components/dashboard/view-counter";
 import { LikeButton } from "@/components/dashboard/like-button";
+import { FadeIn } from "@/components/animation/fade-in";
 import { getDictionary, translateProjectCategory } from "@/lib/i18n";
 import { getServerLocale } from "@/lib/i18n-server";
 import { translateBatch } from "@/lib/translate";
@@ -72,6 +73,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
       {/* TRIGGER VIEW COUNT (Invisible & Smart Cookie Check) */}
       <ViewCounter slug={slug} />
 
+      <FadeIn immediate>
       <div className="mb-6">
         <Link href="/blog">
           <Button variant="ghost" size="sm" className="-ml-4 text-muted-foreground">
@@ -134,13 +136,17 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
             </p>
         </div>
       )}
+      </FadeIn>
 
       {/* CONTENT BODY */}
+      <FadeIn>
       <div className="prose prose-lg dark:prose-invert max-w-none">
         <ReactMarkdown remarkPlugins={[remarkGfm]}>{localizedContent}</ReactMarkdown>
       </div>
+      </FadeIn>
 
       {post.project && (
+        <FadeIn>
         <section className="mt-12 rounded-2xl border bg-card p-6 shadow-sm">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-primary">
@@ -186,6 +192,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
             ))}
           </div>
         </section>
+        </FadeIn>
       )}
 
     </article>

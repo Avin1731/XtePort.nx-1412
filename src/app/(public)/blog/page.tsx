@@ -7,6 +7,7 @@ import { PostCarousel } from "@/components/dashboard/PostCarousel";
 import { Button } from "@/components/ui/button";
 import { auth } from "@/auth"; 
 import { LikeButton } from "@/components/dashboard/like-button"; 
+import { FadeIn } from "@/components/animation/fade-in";
 import { ContentSearchForm } from "@/components/search/content-search-form";
 import { getDictionary } from "@/lib/i18n";
 import { getServerLocale } from "@/lib/i18n-server";
@@ -90,6 +91,7 @@ export default async function BlogListPage({
 
   return (
     <div className="container mx-auto px-4 py-12 max-w-6xl">
+      <FadeIn immediate>
       <div className="flex flex-col items-center text-center mb-12 space-y-4">
         <h1 className="text-4xl md:text-5xl font-bold tracking-tight">{t.blog.title}</h1>
         <p className="text-muted-foreground max-w-2xl text-lg">
@@ -136,6 +138,7 @@ export default async function BlogListPage({
             </div>
         )}
       </div>
+      </FadeIn>
 
       {posts.length > 0 && (
         <div className="mb-6 text-sm text-muted-foreground">
@@ -146,6 +149,7 @@ export default async function BlogListPage({
       )}
 
       {posts.length === 0 ? (
+        <FadeIn>
         <div className="text-center py-20 bg-muted/30 rounded-xl border border-dashed">
           <p className="text-muted-foreground text-lg">
             {isFiltered ? `No posts found for ${activeFilters.join(" and ")}.` : "No posts published yet."}
@@ -156,7 +160,9 @@ export default async function BlogListPage({
              </Link>
           )}
         </div>
+        </FadeIn>
       ) : (
+        <FadeIn>
         <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
           {posts.map((post) => {
             const likesCount = post.likes.length;
@@ -237,6 +243,7 @@ export default async function BlogListPage({
             );
           })}
         </div>
+        </FadeIn>
       )}
 
         {/* PAGINATION (PRESERVE TAG + QUERY) */}
