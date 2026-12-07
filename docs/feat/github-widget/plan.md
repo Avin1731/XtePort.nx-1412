@@ -22,10 +22,10 @@ Rencana dibagi menjadi **4 langkah independen** per fase (1 langkah = 1 commit),
 - **Target:** `src/lib/github.ts`, `src/lib/socials.ts`, `src/components/icons/brand-icons.tsx`, `.env.example`
 - **Commit:** `feat(github): add multi-account GitHub GraphQL/REST service and unified social icons`
 - **Checklist:**
-  - [ ] Implementasikan `getGitHubActivity(limit)` dengan `cache: "no-store"` untuk `GITHUB_USERNAMES` (`Avin1731,Xte-1412`), termasuk repo organisasi (`ownerAffiliations: [OWNER, ORGANIZATION_MEMBER, COLLABORATOR]`) dalam format `owner/repo`.
-  - [ ] Gunakan REST fallback otomatis bila `GITHUB_TOKEN` tidak tersedia.
-  - [ ] Buat `src/lib/socials.ts` (2 GitHub, LinkedIn, Threads, Instagram, Discord, `avinpaliling2004@gmail.com`) dan lengkapi ikon SVG outline seragam (`ThreadsIcon`, `InstagramIcon`, `DiscordIcon`) di `brand-icons.tsx`.
-  - [ ] Update `.env.example` dengan `GITHUB_USERNAMES` & `GITHUB_TOKEN`.
+  - [x] Implementasikan `getGitHubActivity(limit)` dengan `cache: "no-store"` untuk `GITHUB_USERNAMES` (`Avin1731,Xte-1412`), termasuk repo organisasi (`ownerAffiliations: [OWNER, ORGANIZATION_MEMBER, COLLABORATOR]`) dalam format `owner/repo`.
+  - [x] Gunakan REST fallback otomatis bila `GITHUB_TOKEN` tidak tersedia.
+  - [x] Buat `src/lib/socials.ts` (2 GitHub, LinkedIn, Threads, Instagram, Discord, `avinpaliling2004@gmail.com`) dan lengkapi ikon SVG outline seragam (`ThreadsIcon`, `InstagramIcon`, `DiscordIcon`) di `brand-icons.tsx`.
+  - [x] Update `.env.example` dengan `GITHUB_USERNAMES` & `GITHUB_TOKEN`.
 
 ---
 
