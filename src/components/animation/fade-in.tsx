@@ -8,22 +8,25 @@ interface FadeInProps {
   className?: string
   delay?: number
   direction?: "up" | "down" | "left" | "right"
+  immediate?: boolean
 }
 
 export function FadeIn({ 
   children, 
   className = "", 
   delay = 0, 
-  direction = "up" 
+  direction = "up",
+  immediate = false,
 }: FadeInProps) {
   const ref = useRef(null)
-  const isInView = useInView(ref, { once: true, margin: "-50px" })
+  const isInView = useInView(ref, { once: true, amount: 0.05 })
+  const shouldAnimate = immediate || isInView
 
   const directionOffset = {
-    up: { y: 40, x: 0 },
-    down: { y: -40, x: 0 },
-    left: { x: 40, y: 0 },
-    right: { x: -40, y: 0 },
+    up: { y: 18, x: 0 },
+    down: { y: -18, x: 0 },
+    left: { x: 18, y: 0 },
+    right: { x: -18, y: 0 },
   }
 
   return (
@@ -34,11 +37,11 @@ export function FadeIn({
         x: directionOffset[direction].x, 
         y: directionOffset[direction].y 
       }}
-      animate={isInView ? { opacity: 1, x: 0, y: 0 } : {}}
+      animate={shouldAnimate ? { opacity: 1, x: 0, y: 0 } : undefined}
       transition={{
-        duration: 0.5,
+        duration: 0.4,
         delay: delay,
-        ease: [0.21, 0.47, 0.32, 0.98], // Custom spring-like easing
+        ease: [0.22, 1, 0.36, 1],
       }}
       className={className}
     >

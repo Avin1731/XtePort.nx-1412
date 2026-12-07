@@ -52,7 +52,7 @@ export function SocialLinks({
             rel={item.external ? "noreferrer noopener" : undefined}
             aria-label={item.label}
             title={item.label}
-            className="inline-flex min-h-9 min-w-9 items-center justify-center rounded-md p-1.5 transition-colors hover:text-primary"
+            className="inline-flex min-h-9 min-w-9 items-center justify-center rounded-md p-1.5 transition-all duration-200 hover:-translate-y-0.5 hover:scale-105 hover:text-primary active:scale-95"
           >
             {renderSocialIcon(item.platform, iconClass)}
             <span className="sr-only">{item.label}</span>

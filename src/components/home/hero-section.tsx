@@ -15,14 +15,15 @@ export async function HeroSection() {
       <div className="container relative z-10 flex flex-col items-center gap-6 px-4">
         
         {/* Badge / Label Kecil */}
-        <FadeIn direction="down" delay={0.1}>
-          <div className="rounded-full border bg-muted/50 px-4 py-1.5 text-sm font-medium text-muted-foreground backdrop-blur">
-            🚀 {t.home.heroBadge}
+        <FadeIn direction="down" delay={0} immediate>
+          <div className="inline-flex items-center gap-2 rounded-full border bg-muted/60 px-4 py-1.5 text-sm font-medium text-muted-foreground backdrop-blur shadow-inner">
+            <span className="flex h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
+            <span>{t.home.heroBadge}</span>
           </div>
         </FadeIn>
 
         {/* Judul Besar */}
-        <FadeIn delay={0.2}>
+        <FadeIn delay={0.08} immediate>
           <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl md:text-7xl">
             {t.home.heroGreeting} <span className="text-primary">Avin</span>
             <br />
@@ -33,26 +34,35 @@ export async function HeroSection() {
         </FadeIn>
 
         {/* Deskripsi */}
-        <FadeIn delay={0.4}>
+        <FadeIn delay={0.16} immediate>
           <p className="max-w-[600px] text-lg text-muted-foreground md:text-xl">
             {t.home.heroSubtitle}
           </p>
         </FadeIn>
 
         {/* Tombol CTA */}
-        <FadeIn delay={0.6} className="flex flex-col gap-3 sm:flex-row">
-          <Button asChild size="lg" className="h-12 px-8 text-base">
+        <FadeIn delay={0.24} immediate className="flex flex-col gap-3 sm:flex-row">
+          <Button
+            asChild
+            size="lg"
+            className="h-12 px-8 text-base shadow-md transition-all duration-200 hover:scale-[1.02] active:scale-[0.98]"
+          >
             <Link href="/projects">
               {t.home.heroPrimaryCta} <ArrowRight className="ml-2 h-4 w-4" />
             </Link>
           </Button>
-          <Button asChild variant="outline" size="lg" className="h-12 px-8 text-base">
+          <Button
+            asChild
+            variant="outline"
+            size="lg"
+            className="h-12 px-8 text-base transition-all duration-200 hover:scale-[1.02] active:scale-[0.98]"
+          >
             <Link href="/about">{t.home.heroSecondaryCta}</Link>
           </Button>
         </FadeIn>
 
         {/* Social Links */}
-        <FadeIn delay={0.8} className="mt-8">
+        <FadeIn delay={0.32} immediate className="mt-8">
           <SocialLinks className="justify-center" />
         </FadeIn>
 
