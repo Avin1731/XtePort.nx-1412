@@ -26,9 +26,9 @@ Rencana dibagi menjadi **5 langkah independen**. Setiap langkah dapat diverifika
 - **Target:** `tests/e2e/ai-chatbot.spec.ts`
 - **Commit:** `test(e2e): add failing tests for AI chatbot validation, rate limit, RAG, and admin escalation`
 - **Checklist:**
-  - [ ] Tulis test API untuk: `400` pada input kosong/`> 350` karakter, `429` saat melebihi rate limit/kuota, respons terstruktur `200` (atau `503` terukur saat key placeholder) dengan `references` & `suggestContact`.
-  - [ ] Tulis test UI `ChatWidget` untuk template pertanyaan baru, input bebas, tampilan opsi **"Send directly to Avin"**, dan masuknya pesan ke tabel `messages`.
-  - [ ] Jalankan test sebelum implementasi dan konfirmasi status **MERAH**.
+  - [x] Tulis test API untuk: `400` pada input kosong/`> 350` karakter, `429` saat melebihi rate limit/kuota, respons terstruktur `200` (atau `503` terukur saat key placeholder) dengan `references` & `suggestContact`.
+  - [x] Tulis test UI `ChatWidget` untuk template pertanyaan baru, input bebas, tampilan opsi **"Send directly to Avin"**, dan masuknya pesan ke tabel `messages`.
+  - [x] Jalankan test sebelum implementasi dan konfirmasi status **MERAH** (`POST /api/chat` mengembalikan `404` sebelum endpoint dibuat).
 - **Selesai / Gagal:** Test tercommit dalam kondisi gagal yang jelas.
 
 ---
