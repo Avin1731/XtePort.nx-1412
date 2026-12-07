@@ -1,4 +1,4 @@
-# Bentuk Data & Arsitektur Cache — GitHub Live Widget
+# Bentuk Data & Arsitektur Fetch — GitHub Live Widget
 
 **Branch:** `feat/github-widget`
 
@@ -6,23 +6,28 @@
 
 ## 1. Keputusan Skema Database
 
-Fitur **GitHub Live Widget** bersifat **read-only external API aggregation** dari GitHub REST API (`https://api.github.com/users/{username}` dan `/users/{username}/events/public`).
-
-- **Tidak ada perubahan / penambahan tabel PostgreSQL** (`src/db/schema.ts` tidak perlu dimodifikasi maupun dimigrasi).
-- Data di-cache di layer server Next.js (`fetch(..., { next: { revalidate: 300 } })` + in-memory stale cache fallback selama proses server hidup) sehingga bebas dari tambahan query DB maupun beban migrasi.
+- **Tidak ada perubahan / penambahan tabel PostgreSQL** (`src/db/schema.ts` tidak berubah).
+- Pengambilan data dilakukan secara **realtime (`cache: "no-store"`)** langsung ke GitHub GraphQL API (dengan `GITHUB_TOKEN`) atau GitHub REST API publik sebagai fallback tanpa `GITHUB_TOKEN`.
 
 ---
 
 ## 2. Bentuk Data Internal (`GitHubActivityPayload`)
 
 ```ts
-export interface GitHubCommitItem {
-  sha: string;          // 7-char short SHA
-  message: string;      // First line of commit message (max 100 chars)
-  repo: string;         // owner/repo
-  repoUrl: string;      // https://github.com/owner/repo
-  commitUrl: string;    // https://github.com/owner/repo/commit/<sha>
-  createdAt: string;    // ISO-8601 timestamp
+export interface GitHubContributionDay {
+  date: string;           // YYYY-MM-DD
+  count: number;
+  level: 0 | 1 | 2 | 3 | 4;
+}
+
+export interface GitHubUpdatedRepo {
+  name: string;           // e.g. XtePort.nx-1412
+  fullName: string;       // e.g. Avin1731/XtePort.nx-1412
+  description: string | null;
+  language: string | null;
+  stars: number;
+  url: string;
+  pushedAt: string;       // ISO-8601 timestamp
 }
 
 export interface GitHubActivityPayload {
@@ -31,8 +36,10 @@ export interface GitHubActivityPayload {
   profileUrl: string;
   publicRepos: number;
   followers: number;
-  commits: GitHubCommitItem[];
-  fetchedAt: string;    // ISO-8601 timestamp
+  totalContributions: number | null;
+  contributionWeeks: Array<{ days: GitHubContributionDay[] }>;
+  updatedRepos: GitHubUpdatedRepo[];
+  fetchedAt: string;
 }
 ```
 
@@ -41,4 +48,4 @@ export interface GitHubActivityPayload {
 ## 3. Environment Variables
 
 - `GITHUB_USERNAME`: Opsional, default `"Avin1731"`.
-- `GITHUB_TOKEN`: Opsional (Personal Access Token read-only public scope) untuk menaikkan rate limit dari 60 req/jam ke 5.000 req/jam.
+- `GITHUB_TOKEN`: Sangat disarankan untuk produksi (Personal Access Token read-only `read:user`), dibutuhkan untuk **GitHub GraphQL Contribution Calendar** dan menaikkan batas realtime ke **5.000 req/jam**.

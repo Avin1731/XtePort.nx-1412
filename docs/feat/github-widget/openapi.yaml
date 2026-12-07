@@ -1,10 +1,10 @@
 openapi: 3.1.0
 info:
   title: A-1412 Portfolio — GitHub Live Activity API
-  version: 1.0.0
+  version: 1.1.0
   description: >
-    Kontrak endpoint publik untuk mengambil ringkasan profil dan recent commits
-    dari aktivitas GitHub publik dengan caching server-side.
+    Kontrak endpoint publik realtime untuk mengambil ringkasan profil,
+    Contribution Calendar 1 tahun, dan daftar repository yang baru diperbarui.
 
 servers:
   - url: https://avin1731.xteonlyone.my.id
@@ -15,7 +15,7 @@ servers:
 paths:
   /api/github/activity:
     get:
-      summary: Ambil recent public commits & ringkasan profil GitHub
+      summary: Ambil profil ringkas, contribution heatmap, dan recently updated repos secara realtime
       parameters:
         - name: limit
           in: query
@@ -27,7 +27,12 @@ paths:
             default: 5
       responses:
         "200":
-          description: Data aktivitas GitHub berhasil diambil (atau fallback cache jika upstream lambat)
+          description: Data aktivitas GitHub berhasil diambil
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                example: no-store
           content:
             application/json:
               schema:
@@ -39,7 +44,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "503":
-          description: GitHub API tidak terjangkau dan belum ada cache tersedia
+          description: GitHub API tidak terjangkau atau rate-limited
           content:
             application/json:
               schema:
@@ -53,29 +58,43 @@ paths:
 
 components:
   schemas:
-    GitHubCommitItem:
+    GitHubContributionDay:
       type: object
-      required: [sha, message, repo, repoUrl, commitUrl, createdAt]
+      required: [date, count, level]
       properties:
-        sha:
+        date:
           type: string
-        message:
+        count:
+          type: integer
+        level:
+          type: integer
+          minimum: 0
+          maximum: 4
+
+    GitHubUpdatedRepo:
+      type: object
+      required: [name, fullName, url, pushedAt, stars]
+      properties:
+        name:
           type: string
-        repo:
+        fullName:
           type: string
-        repoUrl:
+        description:
+          type: ["string", "null"]
+        language:
+          type: ["string", "null"]
+        stars:
+          type: integer
+        url:
           type: string
           format: uri
-        commitUrl:
-          type: string
-          format: uri
-        createdAt:
+        pushedAt:
           type: string
           format: date-time
 
     GitHubActivityPayload:
       type: object
-      required: [available, username, profileUrl, publicRepos, followers, commits, fetchedAt]
+      required: [available, username, profileUrl, publicRepos, followers, contributionWeeks, updatedRepos, fetchedAt]
       properties:
         available:
           type: boolean
@@ -88,10 +107,22 @@ components:
           type: integer
         followers:
           type: integer
-        commits:
+        totalContributions:
+          type: ["integer", "null"]
+        contributionWeeks:
           type: array
           items:
-            $ref: "#/components/schemas/GitHubCommitItem"
+            type: object
+            required: [days]
+            properties:
+              days:
+                type: array
+                items:
+                  $ref: "#/components/schemas/GitHubContributionDay"
+        updatedRepos:
+          type: array
+          items:
+            $ref: "#/components/schemas/GitHubUpdatedRepo"
         fetchedAt:
           type: string
           format: date-time
