@@ -17,6 +17,38 @@ const LEVEL_CLASSES: Record<0 | 1 | 2 | 3 | 4, string> = {
   4: "bg-emerald-500",
 };
 
+const LANGUAGE_COLORS: Record<string, string> = {
+  TypeScript: "#3178c6",
+  JavaScript: "#f1e05a",
+  Python: "#3572A5",
+  CSS: "#663399",
+  HTML: "#e34c26",
+  "Jupyter Notebook": "#DA5B0B",
+  PLpgSQL: "#336790",
+  Go: "#00ADD8",
+  Rust: "#dea584",
+  Java: "#b07219",
+  "C++": "#f34b7d",
+  "C#": "#178600",
+  C: "#555555",
+  PHP: "#4F5D95",
+  Ruby: "#701516",
+  Shell: "#89e051",
+  Kotlin: "#A97BFF",
+  Swift: "#F05138",
+  Dart: "#00B4AB",
+  Vue: "#41b883",
+  Svelte: "#ff3e00",
+  SCSS: "#c6538c",
+  SQL: "#e38c00",
+  TeX: "#3D6117",
+  Dockerfile: "#384d54",
+};
+
+function getLanguageColor(language: string) {
+  return LANGUAGE_COLORS[language] ?? "#8b949e";
+}
+
 function formatRelativeOrDate(iso: string) {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return iso;
@@ -272,8 +304,13 @@ export function GitHubActivityWidget({
                               <Badge
                                 key={`${repo.fullName}-${tag}`}
                                 variant="secondary"
-                                className="text-[10px]"
+                                className="inline-flex items-center gap-1.5 text-[10px]"
                               >
+                                <span
+                                  aria-hidden="true"
+                                  className="h-2 w-2 shrink-0 rounded-full"
+                                  style={{ backgroundColor: getLanguageColor(tag) }}
+                                />
                                 {tag}
                               </Badge>
                             ))}
