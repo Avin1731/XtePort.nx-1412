@@ -43,20 +43,22 @@ export function SocialLinks({
         className
       )}
     >
-      {SOCIAL_LINKS.map((item) => (
-        <Link
-          key={item.id}
-          href={item.href}
-          target={item.external ? "_blank" : undefined}
-          rel={item.external ? "noreferrer noopener" : undefined}
-          aria-label={item.label}
-          title={item.label}
-          className="inline-flex items-center justify-center rounded-md p-1 transition-colors hover:text-primary"
-        >
-          {renderSocialIcon(item.platform, iconClass)}
-          <span className="sr-only">{item.label}</span>
-        </Link>
-      ))}
+      {SOCIAL_LINKS.filter((item) => item.id !== "github-secondary").map(
+        (item) => (
+          <Link
+            key={item.id}
+            href={item.href}
+            target={item.external ? "_blank" : undefined}
+            rel={item.external ? "noreferrer noopener" : undefined}
+            aria-label={item.label}
+            title={item.label}
+            className="inline-flex min-h-9 min-w-9 items-center justify-center rounded-md p-1.5 transition-colors hover:text-primary"
+          >
+            {renderSocialIcon(item.platform, iconClass)}
+            <span className="sr-only">{item.label}</span>
+          </Link>
+        )
+      )}
     </div>
   );
 }

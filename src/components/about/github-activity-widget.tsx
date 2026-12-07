@@ -80,7 +80,7 @@ export function GitHubActivityWidget({
           variant="outline"
           disabled={refreshing}
           onClick={handleRefresh}
-          className="h-8 gap-1.5 text-xs"
+          className="h-9 cursor-pointer gap-1.5 px-3 text-xs active:scale-[0.98]"
         >
           <RefreshCw
             className={cn("h-3.5 w-3.5", refreshing && "animate-spin")}
@@ -91,41 +91,52 @@ export function GitHubActivityWidget({
 
       <div className="space-y-6 rounded-2xl border bg-card p-5 shadow-sm md:p-6">
         {/* Accounts Summary & Redirect Links */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b pb-4">
-          <div className="flex flex-wrap gap-2">
+        <div className="border-b pb-4">
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
             {data.accounts.map((acc) => {
               const isActive = acc.username === activeAccount?.username;
               return (
                 <div
                   key={acc.username}
                   className={cn(
-                    "flex items-center gap-2 rounded-lg border px-3 py-1.5 text-sm transition",
-                    isActive ? "border-primary/50 bg-primary/5" : "bg-muted/30"
+                    "flex items-center justify-between gap-2 rounded-xl border transition-colors",
+                    isActive
+                      ? "border-primary/60 bg-primary/5 shadow-xs"
+                      : "bg-muted/30 hover:border-primary/30 hover:bg-muted/50"
                   )}
                 >
                   <button
                     type="button"
                     onClick={() => setSelectedUser(acc.username)}
-                    className="font-semibold hover:text-primary"
+                    aria-pressed={isActive}
+                    className="flex min-h-11 flex-1 cursor-pointer flex-wrap items-center gap-x-2 gap-y-1 px-3.5 py-2.5 text-left text-sm active:scale-[0.99]"
                   >
-                    @{acc.username}
-                  </button>
-                  <Badge variant="outline" className="text-[10px]">
-                    {acc.label}
-                  </Badge>
-                  {data.available && (
-                    <span className="text-xs text-muted-foreground">
-                      {acc.publicRepos} repos • {acc.followers} followers
+                    <span
+                      className={cn(
+                        "font-semibold transition-colors",
+                        isActive ? "text-primary" : "text-foreground"
+                      )}
+                    >
+                      @{acc.username}
                     </span>
-                  )}
+                    <Badge variant="outline" className="text-[10px]">
+                      {acc.label}
+                    </Badge>
+                    {data.available && (
+                      <span className="text-xs text-muted-foreground">
+                        {acc.publicRepos} repos • {acc.followers} followers
+                      </span>
+                    )}
+                  </button>
                   <Link
                     href={acc.profileUrl}
                     target="_blank"
                     rel="noreferrer noopener"
                     aria-label={`Open ${acc.username} on GitHub`}
-                    className="text-muted-foreground hover:text-primary"
+                    title={`Open @${acc.username} on GitHub`}
+                    className="mr-1.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-primary"
                   >
-                    <ExternalLink className="h-3.5 w-3.5" />
+                    <ExternalLink className="h-4 w-4" />
                   </Link>
                 </div>
               );
