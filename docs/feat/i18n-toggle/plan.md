@@ -10,8 +10,8 @@ Dokumen ini menjadi acuan pengerjaan bertahap (TDD) pada branch `feat/i18n-toggl
 - **Target:** `tests/e2e/i18n-toggle.spec.ts`
 - **Commit:** `test(e2e): add EN/ID language toggle and persistence spec (RED)`
 - **Checklist:**
-  - [ ] Verifikasi default bahasa Inggris (`lang="en"`) di `/`, `/about`, `/projects`, `/blog`, `/guestbook`.
-  - [ ] Verifikasi klik toggle bahasa di Navbar mengganti UI ke Bahasa Indonesia, bertahan setelah `page.reload()`, dan bisa dikembalikan ke English tanpa horizontal overflow di `390x844`.
+  - [x] Verifikasi default bahasa Inggris (`lang="en"`) di `/`, `/about`, `/projects`, `/blog`, `/guestbook`.
+  - [x] Verifikasi klik toggle bahasa di Navbar mengganti UI ke Bahasa Indonesia, bertahan setelah `page.reload()`, dan bisa dikembalikan ke English tanpa horizontal overflow di `390x844`.
 
 ---
 
