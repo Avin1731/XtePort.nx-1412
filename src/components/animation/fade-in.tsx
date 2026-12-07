@@ -19,7 +19,7 @@ export function FadeIn({
   immediate = false,
 }: FadeInProps) {
   const ref = useRef(null)
-  const isInView = useInView(ref, { once: true, amount: 0.05 })
+  const isInView = useInView(ref, { once: false, amount: 0.1 })
   const shouldAnimate = immediate || isInView
 
   const directionOffset = {
@@ -37,7 +37,15 @@ export function FadeIn({
         x: directionOffset[direction].x, 
         y: directionOffset[direction].y 
       }}
-      animate={shouldAnimate ? { opacity: 1, x: 0, y: 0 } : undefined}
+      animate={
+        shouldAnimate
+          ? { opacity: 1, x: 0, y: 0 }
+          : {
+              opacity: 0,
+              x: directionOffset[direction].x,
+              y: directionOffset[direction].y,
+            }
+      }
       transition={{
         duration: 0.4,
         delay: delay,

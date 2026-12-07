@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight, Award, Trophy } from "lucide-react";
 import { getCertificates } from "@/actions/certificates";
 import { getPublicProjects } from "@/actions/projects";
+import { FadeIn } from "@/components/animation/fade-in";
 import { ProjectCard } from "@/components/projects/project-card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -85,33 +86,36 @@ export async function ShowcaseSection() {
   return (
     <div className="container mx-auto space-y-16 px-4 py-16">
       {featuredProjects.length > 0 && (
-        <section className="space-y-6">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <h2 className="text-3xl font-bold tracking-tight">
-                {t.home.showcaseProjectsTitle}
-              </h2>
-              <p className="mt-1 text-muted-foreground">
-                {t.home.showcaseSubtitle}
-              </p>
+        <FadeIn>
+          <section className="space-y-6">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <h2 className="text-3xl font-bold tracking-tight">
+                  {t.home.showcaseProjectsTitle}
+                </h2>
+                <p className="mt-1 text-muted-foreground">
+                  {t.home.showcaseSubtitle}
+                </p>
+              </div>
+              <Button asChild variant="outline" size="sm">
+                <Link href="/projects">
+                  {t.home.showcaseViewAllProjects} <ArrowRight className="ml-1.5 h-4 w-4" />
+                </Link>
+              </Button>
             </div>
-            <Button asChild variant="outline" size="sm">
-              <Link href="/projects">
-                {t.home.showcaseViewAllProjects} <ArrowRight className="ml-1.5 h-4 w-4" />
-              </Link>
-            </Button>
-          </div>
 
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {featuredProjects.map((project) => (
-              <ProjectCard key={project.id} project={project} featured />
-            ))}
-          </div>
-        </section>
+            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {featuredProjects.map((project) => (
+                <ProjectCard key={project.id} project={project} featured />
+              ))}
+            </div>
+          </section>
+        </FadeIn>
       )}
 
       {(certifications.length > 0 || competitions.length > 0) && (
-        <div className="grid gap-10 lg:grid-cols-2">
+        <FadeIn delay={0.08}>
+          <div className="grid gap-10 lg:grid-cols-2">
           {certifications.length > 0 && (
             <section className="space-y-4">
               <div className="flex items-center justify-between gap-3">
@@ -187,7 +191,8 @@ export async function ShowcaseSection() {
               </div>
             </section>
           )}
-        </div>
+          </div>
+        </FadeIn>
       )}
     </div>
   );
