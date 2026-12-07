@@ -45,18 +45,18 @@ export const SOCIAL_LINKS: SocialLinkItem[] = [
     external: true,
   },
   {
-    id: "instagram",
-    platform: "instagram",
-    label: "Instagram (@vinx177)",
-    href: "https://www.instagram.com/vinx177/",
-    external: true,
-  },
-  {
     id: "email",
     platform: "email",
     label: `Email (${PUBLIC_EMAIL})`,
     href: `mailto:${PUBLIC_EMAIL}`,
     external: false,
+  },
+  {
+    id: "instagram",
+    platform: "instagram",
+    label: "Instagram (@vinx177)",
+    href: "https://www.instagram.com/vinx177/",
+    external: true,
   },
   {
     id: "threads",

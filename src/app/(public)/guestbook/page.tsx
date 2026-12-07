@@ -13,8 +13,9 @@ import { GuestbookEntry } from "@/components/guestbook/guestbook-entry";
 import { Metadata } from "next";
 import { MessageCircle } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"; // ✅ Tambahkan ini jika ada
-import { getDictionary } from "@/lib/i18n";
+import { getDictionary, translateGuestbookTopic } from "@/lib/i18n";
 import { getServerLocale } from "@/lib/i18n-server";
+import { translateBatch } from "@/lib/translate";
 
 export const metadata: Metadata = {
   title: "Guestbook",
@@ -135,6 +136,21 @@ export default async function GuestbookPage({ searchParams }: Props) {
   const locale = await getServerLocale();
   const t = getDictionary(locale);
 
+  const guestbookTexts = entriesWithRelations.flatMap((entry) => [
+    entry.message,
+    ...entry.replies.map((reply) => reply.content),
+  ]);
+  const translatedTexts = await translateBatch(guestbookTexts, locale);
+  let textCursor = 0;
+  const localizedEntries = entriesWithRelations.map((entry) => ({
+    ...entry,
+    message: translatedTexts[textCursor++] || entry.message,
+    replies: entry.replies.map((reply) => ({
+      ...reply,
+      content: translatedTexts[textCursor++] || reply.content,
+    })),
+  }));
+
   return (
     <div className="max-w-7xl mx-auto py-8 px-4">
       {/* HEADER */}
@@ -153,16 +169,16 @@ export default async function GuestbookPage({ searchParams }: Props) {
 
           {/* GUESTBOOK ENTRIES */}
           <div className="space-y-0">
-            {entriesWithRelations.length === 0 ? (
+            {localizedEntries.length === 0 ? (
               <div className="text-center py-12">
                 <div className="bg-secondary/20 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-3">
                   <MessageCircle className="w-6 h-6 text-muted-foreground/50" />
                 </div>
-                <p className="text-muted-foreground font-medium">No messages found yet.</p>
-                <p className="text-xs text-muted-foreground mt-1">Be the first to start the conversation!</p>
+                <p className="text-muted-foreground font-medium">{t.guestbook.emptyTitle}</p>
+                <p className="text-xs text-muted-foreground mt-1">{t.guestbook.emptySubtitle}</p>
               </div>
             ) : (
-              entriesWithRelations.map((entry) => (
+              localizedEntries.map((entry) => (
                 <GuestbookEntry 
                   key={entry.id} 
                   entry={entry} 
@@ -181,7 +197,7 @@ export default async function GuestbookPage({ searchParams }: Props) {
               <CardHeader className="pb-3">
                 <CardTitle className="text-sm font-semibold flex items-center gap-2">
                   <MessageCircle className="w-4 h-4" />
-                  Topics
+                  {t.guestbook.topicsTitle}
                 </CardTitle>
               </CardHeader>
               <CardContent className="pb-4">
@@ -197,7 +213,7 @@ export default async function GuestbookPage({ searchParams }: Props) {
                           : "hover:bg-secondary/50 text-secondary-foreground"}
                       `}
                     >
-                      {item.name}
+                      {translateGuestbookTopic(item.name, locale)}
                     </a>
                   ))}
                 </div>

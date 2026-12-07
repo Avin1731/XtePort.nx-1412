@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button"
 import { FadeIn } from "@/components/animation/fade-in"
 import { getDictionary } from "@/lib/i18n"
 import { getServerLocale } from "@/lib/i18n-server"
+import { translateBatch } from "@/lib/translate"
 
 function trimBio(bio: string | null | undefined) {
   if (!bio) return "";
@@ -20,10 +21,13 @@ export async function AboutSection() {
   ]);
   const t = getDictionary(locale);
 
-  const heading = data.profile?.headline || t.home.aboutTitle;
-  const summary =
-    trimBio(data.profile?.bio) ||
-    t.home.heroSubtitle;
+  const [translatedHeadline, translatedBio] = await translateBatch(
+    [data.profile?.headline, trimBio(data.profile?.bio)],
+    locale
+  );
+
+  const heading = translatedHeadline || data.profile?.headline || t.home.aboutTitle;
+  const summary = translatedBio || trimBio(data.profile?.bio) || t.home.heroSubtitle;
 
   return (
     <section className="overflow-x-hidden bg-muted/30 py-20">

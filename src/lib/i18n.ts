@@ -76,12 +76,24 @@ export const DICTIONARY = {
       subtitle:
         "A curated collection of web applications, experiments, and collaborative builds.",
       empty: "No projects matched your filter.",
+      searchPlaceholder: "Search by project name, description, or stack...",
+      allCategories: "All Categories",
+      allSemesters: "All Semesters",
+      featuredTitle: "Featured Projects",
+      allTitle: "All Projects",
+      filteredTitle: "Filtered Projects",
+      featuredBadge: "Featured",
+      liveDemo: "Live Demo",
+      readStory: "Read Story",
+      clearFilters: "Clear Filters",
     },
     blog: {
       title: "Blog",
       subtitle:
         "Engineering notes, project stories, and lessons learned along the way.",
       empty: "No articles published yet.",
+      searchPlaceholder: "Search by title, excerpt, content, or tags...",
+      filteredBy: "Filtered by:",
       readMore: "Read Article",
       backToBlog: "Back to Blog",
       relatedProject: "Related Project",
@@ -90,6 +102,9 @@ export const DICTIONARY = {
       title: "Guestbook",
       subtitle:
         "Leave a message, question, or feedback. Sign in with Google to join the conversation.",
+      topicsTitle: "Topics",
+      emptyTitle: "No messages found yet.",
+      emptySubtitle: "Be the first to start the conversation!",
     },
   },
   id: {
@@ -160,12 +175,24 @@ export const DICTIONARY = {
       subtitle:
         "Kumpulan aplikasi web, eksperimen, dan proyek kolaborasi pilihan.",
       empty: "Belum ada proyek yang sesuai filter.",
+      searchPlaceholder: "Cari nama proyek, deskripsi, atau tech stack...",
+      allCategories: "Semua Kategori",
+      allSemesters: "Semua Semester",
+      featuredTitle: "Proyek Unggulan",
+      allTitle: "Semua Proyek",
+      filteredTitle: "Hasil Filter Proyek",
+      featuredBadge: "Unggulan",
+      liveDemo: "Demo",
+      readStory: "Baca Cerita",
+      clearFilters: "Reset Filter",
     },
     blog: {
       title: "Blog",
       subtitle:
         "Catatan rekayasa perangkat lunak, cerita di balik proyek, dan pembelajaran.",
       empty: "Belum ada artikel yang dipublikasikan.",
+      searchPlaceholder: "Cari judul, ringkasan, isi, atau tag...",
+      filteredBy: "Difilter oleh:",
       readMore: "Baca Artikel",
       backToBlog: "Kembali ke Blog",
       relatedProject: "Proyek Terkait",
@@ -174,6 +201,9 @@ export const DICTIONARY = {
       title: "Buku Tamu",
       subtitle:
         "Tinggalkan pesan, pertanyaan, atau masukan. Masuk dengan Google untuk ikut berdiskusi.",
+      topicsTitle: "Topik",
+      emptyTitle: "Belum ada pesan.",
+      emptySubtitle: "Jadilah yang pertama memulai percakapan!",
     },
   },
 } as const;
@@ -182,4 +212,42 @@ export type Dictionary = (typeof DICTIONARY)[Locale];
 
 export function getDictionary(locale: Locale): Dictionary {
   return DICTIONARY[locale];
+}
+
+const PROJECT_CATEGORY_LABELS: Record<string, { en: string; id: string }> = {
+  Kampus: { en: "Campus", id: "Kampus" },
+  Eksperimen: { en: "Experiment", id: "Eksperimen" },
+  Lomba: { en: "Competition", id: "Lomba" },
+  Fork: { en: "Fork", id: "Fork" },
+};
+
+const CERTIFICATE_CATEGORY_LABELS: Record<string, { en: string; id: string }> =
+  {
+    Lomba: { en: "Competition", id: "Lomba" },
+    Sertifikasi: { en: "Certification", id: "Sertifikasi" },
+    Penghargaan: { en: "Award", id: "Penghargaan" },
+  };
+
+const GUESTBOOK_TOPIC_LABELS: Record<string, { en: string; id: string }> = {
+  "All Topics": { en: "All Topics", id: "Semua Topik" },
+  General: { en: "General", id: "Umum" },
+  "Tech Talk": { en: "Tech Talk", id: "Tech Talk" },
+  Feedback: { en: "Feedback", id: "Masukan" },
+  "Bug Report": { en: "Bug Report", id: "Laporan Bug" },
+  "Hire Me": { en: "Hire Me", id: "Hire Me" },
+};
+
+export function translateProjectCategory(category: string, locale: Locale) {
+  return PROJECT_CATEGORY_LABELS[category]?.[locale] ?? category;
+}
+
+export function translateCertificateCategory(
+  category: string,
+  locale: Locale
+) {
+  return CERTIFICATE_CATEGORY_LABELS[category]?.[locale] ?? category;
+}
+
+export function translateGuestbookTopic(topic: string, locale: Locale) {
+  return GUESTBOOK_TOPIC_LABELS[topic]?.[locale] ?? topic;
 }

@@ -5,8 +5,9 @@ import { getPublicProjects } from "@/actions/projects";
 import { ProjectCard } from "@/components/projects/project-card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { getDictionary } from "@/lib/i18n";
+import { getDictionary, translateCertificateCategory } from "@/lib/i18n";
 import { getServerLocale } from "@/lib/i18n-server";
+import { translateBatch } from "@/lib/translate";
 
 function formatShortDate(date: Date, locale: "en" | "id") {
   return new Date(date).toLocaleDateString(locale === "id" ? "id-ID" : "en-US", {
@@ -16,7 +17,7 @@ function formatShortDate(date: Date, locale: "en" | "id") {
 }
 
 export async function ShowcaseSection() {
-  const [featuredProjects, certifications, competitions, locale] = await Promise.all([
+  const [rawProjects, rawCerts, rawComps, locale] = await Promise.all([
     getPublicProjects({ featuredOnly: true, limit: 3 }),
     getCertificates({
       category: "Sertifikasi",
@@ -31,6 +32,27 @@ export async function ShowcaseSection() {
     getServerLocale(),
   ]);
   const t = getDictionary(locale);
+
+  const textsToTranslate = [
+    ...rawProjects.flatMap((p) => [p.title, p.description]),
+    ...rawCerts.map((c) => c.title),
+    ...rawComps.map((c) => c.title),
+  ];
+  const translated = await translateBatch(textsToTranslate, locale);
+  let cursor = 0;
+  const featuredProjects = rawProjects.map((p) => ({
+    ...p,
+    title: translated[cursor++] || p.title,
+    description: translated[cursor++] || p.description,
+  }));
+  const certifications = rawCerts.map((c) => ({
+    ...c,
+    title: translated[cursor++] || c.title,
+  }));
+  const competitions = rawComps.map((c) => ({
+    ...c,
+    title: translated[cursor++] || c.title,
+  }));
 
   const hasAnyShowcase =
     featuredProjects.length > 0 ||
@@ -119,7 +141,9 @@ export async function ShowcaseSection() {
                         {cert.issuer} • {formatShortDate(cert.issuedAt, locale)}
                       </p>
                     </div>
-                    <Badge variant="secondary">{cert.category}</Badge>
+                    <Badge variant="secondary">
+                      {translateCertificateCategory(cert.category, locale)}
+                    </Badge>
                   </Link>
                 ))}
               </div>
@@ -155,7 +179,9 @@ export async function ShowcaseSection() {
                         {cert.issuer} • {formatShortDate(cert.issuedAt, locale)}
                       </p>
                     </div>
-                    <Badge variant="secondary">{cert.category}</Badge>
+                    <Badge variant="secondary">
+                      {translateCertificateCategory(cert.category, locale)}
+                    </Badge>
                   </Link>
                 ))}
               </div>

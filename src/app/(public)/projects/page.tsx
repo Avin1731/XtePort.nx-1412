@@ -11,8 +11,9 @@ import {
   PROJECT_CATEGORIES,
   isProjectCategory,
 } from "@/lib/portfolio-validation";
-import { getDictionary } from "@/lib/i18n";
+import { getDictionary, translateProjectCategory } from "@/lib/i18n";
 import { getServerLocale } from "@/lib/i18n-server";
+import { translateBatch } from "@/lib/translate";
 
 export const metadata: Metadata = {
   title: "Projects",
@@ -55,7 +56,7 @@ export default async function ProjectsPage({
       : undefined;
   const currentQuery = params.q?.trim() ?? "";
 
-  const [projects, semesters, locale] = await Promise.all([
+  const [rawProjects, semesters, locale] = await Promise.all([
     getPublicProjects({
       category: currentCategory,
       semester: currentSemester,
@@ -65,6 +66,17 @@ export default async function ProjectsPage({
     getServerLocale(),
   ]);
   const t = getDictionary(locale);
+
+  const translated = await translateBatch(
+    rawProjects.flatMap((p) => [p.title, p.description]),
+    locale
+  );
+  let cursor = 0;
+  const projects = rawProjects.map((p) => ({
+    ...p,
+    title: translated[cursor++] || p.title,
+    description: translated[cursor++] || p.description,
+  }));
 
   const hasFilters = Boolean(currentCategory || currentSemester || currentQuery);
   const featuredProjects = hasFilters
@@ -88,7 +100,7 @@ export default async function ProjectsPage({
           <ContentSearchForm
             actionPath="/projects"
             query={currentQuery}
-            placeholder="Search by project name, description, or stack..."
+            placeholder={t.projects.searchPlaceholder}
             hiddenParams={{
               category: currentCategory,
               semester: currentSemester ? String(currentSemester) : undefined,
@@ -113,7 +125,7 @@ export default async function ProjectsPage({
                 q: currentQuery || undefined,
               })}
             >
-              All
+              {t.projects.allCategories}
             </Link>
           </Button>
           {PROJECT_CATEGORIES.map((category) => (
@@ -130,7 +142,7 @@ export default async function ProjectsPage({
                   q: currentQuery || undefined,
                 })}
               >
-                {category}
+                {translateProjectCategory(category, locale)}
               </Link>
             </Button>
           ))}
@@ -150,7 +162,7 @@ export default async function ProjectsPage({
                   q: currentQuery || undefined,
                 })}
               >
-                All Semesters
+                {t.projects.allSemesters}
               </Link>
             </Button>
             {semesters.map((sem) => (
