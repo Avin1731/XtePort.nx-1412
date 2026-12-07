@@ -21,9 +21,9 @@ Dokumen ini menjadi acuan pengerjaan bertahap (TDD) pada branch `feat/i18n-toggl
 - **Target:** `src/lib/i18n.ts`, `src/lib/i18n-server.ts`, `src/components/i18n/language-provider.tsx`, `src/components/layout/language-toggle.tsx`, `src/app/layout.tsx`, `src/components/layout/navbar.tsx`
 - **Commit:** `feat(i18n): add EN/ID dictionary, cookie state, provider, and navbar toggle`
 - **Checklist:**
-  - [ ] Buat tipe `Locale = "en" | "id"`, `DEFAULT_LOCALE = "en"`, dan kamus `DICTIONARY` lengkap untuk publik UI.
-  - [ ] Buat `getServerLocale()` membaca cookie `a1412-locale` (default `"en"`).
-  - [ ] Buat `LanguageProvider` + `useLanguage()` dan `<LanguageToggle />` di `Navbar` + `<html lang={locale}>` di `RootLayout`.
+  - [x] Buat tipe `Locale = "en" | "id"`, `DEFAULT_LOCALE = "en"`, dan kamus `DICTIONARY` lengkap untuk publik UI.
+  - [x] Buat `getServerLocale()` membaca cookie `a1412-locale` (default `"en"`).
+  - [x] Buat `LanguageProvider` + `useLanguage()` dan `<LanguageToggle />` di `Navbar` + `<html lang={locale}>` di `RootLayout`.
 
 ---
 
