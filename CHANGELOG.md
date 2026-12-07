@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.8.1](https://github.com/Avin1731/XtePort.nx-1412/compare/a-1412-v0.8.0...a-1412-v0.8.1) (2026-12-07)
+
+
+### Bug Fixes
+
+* **ci:** switch Semantic PR Check trigger from pull_request_target to pull_request ([edfa328](https://github.com/Avin1731/XtePort.nx-1412/commit/edfa32856d6ed4cccfe0379a50f2317a13c80cf4))
+* **ci:** switch Semantic PR Check trigger to pull_request ([e72fdca](https://github.com/Avin1731/XtePort.nx-1412/commit/e72fdcae34e8237b10dfc0b027b5f0158b3e8ccd))
+
 ## [0.8.0](https://github.com/Avin1731/XtePort.nx-1412/compare/a-1412-v0.7.0...a-1412-v0.8.0) (2026-12-07)
 
 
