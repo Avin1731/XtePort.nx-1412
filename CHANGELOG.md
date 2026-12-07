@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.5.0](https://github.com/Avin1731/XtePort.nx-1412/compare/a-1412-v0.4.1...a-1412-v0.5.0) (2026-12-07)
+
+
+### Features
+
+* **api:** implement semesters, multi-period/repo projects, certificates, and post link APIs ([bebfaab](https://github.com/Avin1731/XtePort.nx-1412/commit/bebfaabbb3e747ba0c69b14f76599c3aa1591c96))
+* **dashboard:** add edit mode for existing projects ([74324ef](https://github.com/Avin1731/XtePort.nx-1412/commit/74324eff4d233209cb8e1982dd61d4e33511661e))
+* **dashboard:** add semester manager, multi-period/repo project form, certificates CMS, and blog link ([71f6909](https://github.com/Avin1731/XtePort.nx-1412/commit/71f69098f64dea96656c601cc7a6215326b048f7))
+* **db:** add semesters, project periods/repos, certificates, and post link ([7102e22](https://github.com/Avin1731/XtePort.nx-1412/commit/7102e22b611189e9d221e9d8fdcfb314457e3ec5))
+* **notifications:** send email alert to admin on new messages and guestbook posts ([8a5c1fa](https://github.com/Avin1731/XtePort.nx-1412/commit/8a5c1faa9ac0ca15b87c363309f455cb4f1084ac))
+* **ui:** update home showcase, multi-repo/period projects UI, certificates gallery, and story links ([9689785](https://github.com/Avin1731/XtePort.nx-1412/commit/968978534be083cfde7d391c2912da4a11767344))
+
 ## [0.4.1](https://github.com/Avin1731/XtePort.nx-1412/compare/a-1412-v0.4.0...a-1412-v0.4.1) (2026-11-19)
 
 
