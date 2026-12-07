@@ -143,7 +143,7 @@ Goal: Final visual, typography, motion, responsiveness, and UX/UI audit.
 
 ## 📂 Folder Structure
 * `.github/workflows` - CI Quality Gate, Playwright E2E, Lighthouse CI, Semantic PR, Release Please, & Health Check.
-* `docs` - Historical documentation archive (`docs/Rekap.md`) & feature specs (`docs/feat/*`).
+* `docs` - Local-only documentation archive & feature specs (gitignored, not tracked in repo).
 * `scripts` - Database seeding script for E2E & Lighthouse (`seed-test.ts`).
 * `tests/e2e` - Playwright E2E test suite (`auth-and-admin`, `public-routes`, `projects-certificates`, `ai-chatbot`, `github-widget`, `i18n-toggle`).
 * `src/app` - Pages, App Router, REST API (`/api/*`), SEO (`sitemap.ts`/`robots.ts`), `error.tsx`, `not-found.tsx`.

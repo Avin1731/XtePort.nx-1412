@@ -44,5 +44,5 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-AUDIT-PROJECT-A1412.md
+/docs/
 src/db/migrations/

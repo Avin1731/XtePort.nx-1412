@@ -143,7 +143,7 @@ Goal: Penyempurnaan visual, tipografi, animasi, micro-interactions, responsivita
 
 ## 📂 Struktur Folder
 * `.github/workflows` - CI Quality Gate, Playwright E2E, Lighthouse CI, Semantic PR, Release Please, & Health Check.
-* `docs` - Arsip dokumentasi historis (`docs/Rekap.md`) & dokumen perencanaan fitur (`docs/feat/*`).
+* `docs` - Arsip dokumentasi & spesifikasi fitur lokal (di-ignore di Git, tidak di-track di repo).
 * `scripts` - Database seeding script untuk E2E & Lighthouse (`seed-test.ts`).
 * `tests/e2e` - Suite Playwright E2E test (`auth-and-admin`, `public-routes`, `projects-certificates`, `ai-chatbot`, `github-widget`, `i18n-toggle`).
 * `src/app` - Pages, App Router, REST API (`/api/*`), SEO (`sitemap.ts`/`robots.ts`), `error.tsx`, `not-found.tsx`.
