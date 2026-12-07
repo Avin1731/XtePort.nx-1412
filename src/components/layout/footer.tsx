@@ -22,8 +22,23 @@ export async function Footer() {
         {/* Top Row: Brand, Navigation, Socials */}
         <div className="flex flex-col justify-between gap-8 md:flex-row md:items-start">
           <div className="max-w-sm space-y-2">
-            <Link href="/" className="inline-block text-lg font-bold tracking-tight">
-              A-1412<span className="text-primary">.dev</span>
+            <Link
+              href="/"
+              aria-label="A-1412.dev"
+              className="inline-flex items-center"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/logo-a1412-light-transparent.svg"
+                alt="A-1412.dev"
+                className="block h-7 w-auto dark:hidden"
+              />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/logo-a1412-exact-transparent.svg"
+                alt="A-1412.dev"
+                className="hidden h-7 w-auto dark:block"
+              />
             </Link>
             <p className="text-sm text-muted-foreground">{t.footer.tagline}</p>
           </div>

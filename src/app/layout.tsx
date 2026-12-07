@@ -32,6 +32,11 @@ export const metadata: Metadata = {
     template: `%s | ${SITE_NAME}`,
   },
   description: SITE_DESCRIPTION,
+  icons: {
+    icon: "/favicon-a1412-clean.svg",
+    shortcut: "/favicon-a1412-clean.svg",
+    apple: "/favicon-a1412-clean.svg",
+  },
   openGraph: {
     type: "website",
     siteName: SITE_NAME,

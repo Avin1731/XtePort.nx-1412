@@ -1,222 +1,157 @@
-# A-1412 Project
+<p align="center">
+  <img src="public/logo-a1412-exact-dark.svg" alt="Logo A-1412.dev" width="420" />
+</p>
 
-> 🌐 **Bahasa:** [English](./README.md) | **Bahasa Indonesia**
+# A-1412.dev (XtePort.nx-1412)
 
-Sistem Portofolio Interaktif Dinamis.  
-Dibangun dengan Next.js 16, Tailwind v4, dan Shadcn UI.
+[![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=next.js&logoColor=white)](https://nextjs.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Neon-4169E1?logo=postgresql&logoColor=white)](https://neon.tech/)
+[![Drizzle ORM](https://img.shields.io/badge/Drizzle-ORM-C5F74F?logo=drizzle&logoColor=black)](https://orm.drizzle.team/)
+[![Auth.js](https://img.shields.io/badge/Auth.js-v5-7C3AED)](https://authjs.dev/)
+[![Playwright](https://img.shields.io/badge/Playwright-E2E-2EAD33?logo=playwright&logoColor=white)](https://playwright.dev/)
 
-## 🗺️ Progres Roadmap
+> **Bahasa:** [English](./README.md) | **Bahasa Indonesia**  
+> **Production:** [avin1731.xteonlyone.my.id](https://avin1731.xteonlyone.my.id)  
+> **Penulis:** HC. Avin Paliling ([Avin1731](https://github.com/Avin1731) / [Xte-1412](https://github.com/Xte-1412))
 
-### 📦 Phase 0: Init Setup (Completed)
-Goal: Pondasi project, repo ready, deployment sukses.
-- [x] **Init Project:** Create Next.js app, setup TypeScript, ESLint.
-- [x] **UI Base:** Install Tailwind CSS v4, utility, setup Shadcn/UI.
-- [x] **Assets & Fonts:** Setup folder `public`, import font (Geist).
-- [x] **Deployment:** Push ke GitHub & Connect ke Vercel (Production Ready).
+---
 
-### 🎨 Phase 1: UI & Animation (Completed)
-Goal: Tampilan visual, layouting, dark mode, dan animasi "PPT".
-- [x] **Theme System:** Dark/Light mode toggle (`next-themes`).
-- [x] **Global Layout:** Responsive Navbar (Sticky) & Footer.
-- [x] **Animation Engine:** Framer Motion setup & `FadeIn` wrapper.
-- [x] **Landing Page:** Hero Section with text reveal animation.
-- [x] **Highlights:** Scrollable Tech Stack & About sections.
-- [x] **CTA:** Download CV & Contact section.
+## Gambaran Umum
 
-### 🧠 Phase 2: Auth & Database (Completed)
-Goal: Otak backend, koneksi database, sistem login, dan CMS Schema.
-- [x] **DB Setup:** Setup Neon (PostgreSQL) & Connection String.
-- [x] **ORM Config:** Install Drizzle ORM & Schema setup (Projects, Tech, Profile).
-- [x] **Auth:** Setup Auth.js (v5) dengan Google OAuth.
-- [x] **Migrations:** Push schema database pertama & Login UI.
+**A-1412.dev** (`XtePort.nx-1412`) adalah platform portofolio interaktif full-stack, blog teknik, dan ruang komunitas yang dibangun menggunakan Next.js 16 (App Router), PostgreSQL (Neon), Drizzle ORM, dan Tailwind CSS v4. Aplikasi ini berfungsi sebagai etalase publik untuk proyek perangkat lunak, sertifikasi, dan tulisan teknis, sekaligus dilengkapi CMS mandiri, notifikasi email otomatis, widget aktivitas GitHub multi-akun realtime, asisten AI berbasis portofolio, serta dukungan dwibahasa Inggris/Indonesia.
 
-### 🛡️ Phase 3: Dashboard & Content Control (Completed)
-Goal: Dashboard admin, CMS Portfolio, dan Tracking Pengunjung.
-- [x] **Role Setup:** Set role 'admin' manual di database (Drizzle Studio).
-- [x] **Middleware:** Proteksi route `/dashboard` (Hanya email owner yang boleh akses).
-- [x] **Admin Layout:** Buat Sidebar dan Layout khusus Dashboard admin (No Scrollbars).
-- [x] **Visitor Tracking:** Server action untuk catat IP dan User Agent saat page load.
-- [x] **Dashboard Stats:** UI kartu statistik (Total Visitors, Total Projects) & Tabel Visitor Log.
-- [x] **CMS Project:** CRUD tabel `projects` (Tambah/Edit portfolio dari UI).
-- [x] **CMS Tech Stack:** CRUD tabel `tech_stack` (Manage skill icon).
+---
 
-### 💬 Phase 4: Interactive & Community (Completed)
-Goal: Chatbot widget, Guestbook, dan Message System.
-- [x] **Guestbook:** Fitur komentar publik sederhana (Buku Tamu) dengan auth.
-- [x] **Admin Guestbook:** Moderasi pesan masuk (Hapus pesan spam/kasar).
-- [x] **Chat Widget UI:** Floating Action Button, Animations, & Glassmorphism UI.
-- [x] **FAQ Logic:** Logic chatbot sederhana (pilih pertanyaan -> muncul jawaban).
-- [x] **Message System:** Server Action untuk User post pesan privat ke database.
-- [x] **Admin Inbox:** Dashboard UI untuk membaca dan menghapus pesan masuk.
+## Tampilan Antarmuka
 
-### 🔔 Phase 5: Advanced Features & Engagement (Completed)
-Goal: Upgrade Guestbook jadi Forum (Sidebar), Notifikasi, dan Email.
-- [x] **Guestbook V2 (Forum UI):** Implementasi Topic Tags, Filtering, dan Sidebar Kanan.
-- [x] **Admin Notif System:** Lonceng Header & Sidebar Badges (Inbox & Guestbook).
-- [x] **Navigation UX:** Home link & Smart Admin Trigger di Navbar.
-- [x] **Email Setup:** Setup Resend SDK & Domain verification.
-- [x] **Reply System:** Admin balas pesan inbox -> Masuk email user (via Resend).
+<p align="center">
+  <img src="public/screenshots/hero-preview.jpg" alt="Pratinjau Hero dan Navigasi A-1412.dev" width="840" />
+</p>
 
-### 🚀 Phase 6: Guestbook V3 (Social Style) (Completed)
-Goal: Interaksi 2 Arah, Like, Threaded Replies, & User Notifications.
-- [x] **Database Upgrade:** Buat tabel `GuestbookReplies`, `GuestbookLikes`, & `UserNotifications`.
-- [x] **Social UI (Frontend):** Tombol Like (Optimistic), Reply (Nested), & Thread View.
-- [x] **User Notification Center:** Lonceng Notifikasi di Navbar User & Realtime updates.
-- [x] **Email Loop:** Notifikasi email saat user lain membalas komentar (Fixed via Manual Query).
+*Halaman utama dengan logo adaptif tema, tautan sosial terpadu, toggle bahasa EN/ID, pengubah tema gelap/terang, dan asisten AI mengambang.*
 
-### 🛡️ Phase 7: Admin Social Management (Completed)
-Goal: Kontrol penuh Admin terhadap fitur sosial baru & Interaksi Official.
-- [x] **Admin Dashboard Integration:** Integrasi tab khusus & Thread Sheet UI dengan Post Highlight.
-- [x] **Moderation:** Admin bisa menghapus balasan toxic tanpa menghapus induk postingan.
-- [x] **Thread View:** Admin bisa melihat konteks percakapan penuh (Parent Post + Replies).
-- [x] **Official Reply:** Admin reply via Dashboard -> Mengirim email "Official Response" ke user.
-- [x] **UX Polish:** Hide Chatbot di Dashboard & Perbaikan layout email templates.
+---
 
-### 📝 Phase 8: Dynamic Content Engine (Feature-Based) (Completed)
-Branch: `feat/dynamic-content` | Goal: Migrasi konten statis menjadi dinamis (Database) secara bertahap per fitur.
+## Fitur Utama
 
-#### A. The Blog Engine (First Priority)
-- [x] **DB Schema:** Membuat tabel `posts` (Title, Slug, Content, Tags, Published Status).
-- [x] **Server Actions:** Membuat `src/actions/blog.ts` untuk Create, Read, Update, Delete artikel.
-- [x] **Admin CMS:** Membuat halaman Dashboard `/dashboard/blog` (List) dan `/dashboard/blog/new` (Editor).
-- [x] **Public Page (List):** Membuat halaman `/blog` untuk menampilkan daftar artikel terbaru dari DB.
-- [x] **Public Page (Detail):** Membuat halaman `/blog/[slug]` untuk membaca artikel full.
+| Modul | Deskripsi |
+| :--- | :--- |
+| **Portofolio Publik & Showcase** | Kurasi karya unggulan di beranda, profil & linimasa pengalaman dinamis di `/about`, daftar proyek `/projects` dengan filter semester/kategori/kata kunci, galeri sertifikat `/about#certificates`, serta relasi Blog <-> Project. |
+| **GitHub Live Widget Multi-Akun** | Feed realtime (`no-store`) yang menggabungkan akun utama (`Avin1731`) dan kedua (`Xte-1412`) melalui GitHub GraphQL + fallback REST, heatmap kontribusi 53 minggu, daftar repositori berbasis kontribusi commit/PR dalam format `owner/repo`, serta tag bahasa dengan warna standar. |
+| **AI RAG Portfolio Assistant** | Widget chat berbasis Gemini (`gemini-3.5-flash-lite`) yang terhubung ke data portofolio lokal, menyertakan tautan rute referensi otomatis, proteksi kuota/rate-limit harian, dan eskalasi langsung ke Admin Inbox + email Resend. |
+| **Forum Guestbook Komunitas** | Papan diskusi publik terautentikasi dengan filter topik, tombol like optimistik, balasan berjenjang, pusat notifikasi pengguna, dan balasan resmi admin melalui email. |
+| **Dukungan Dwibahasa (EN/ID)** | Bahasa Inggris sebagai default dengan toggle EN/ID persisten berbasis cookie (`a1412-locale`) di header, mencakup label UI, tag kategori non-teknis, serta translasi konten dinamis dengan cache pada proyek, artikel blog, profil, dan guestbook. |
+| **Admin CMS & Analitik** | Halaman `/dashboard` terproteksi untuk mengelola Proyek, Semester, Sertifikat, Artikel Blog (upload Cloudinary), Profil/Pengalaman, moderasi Inbox/Guestbook, dan log kunjungan. |
+| **Quality Gate CI/CD** | Pemeriksaan otomatis TypeScript, ESLint, analisis dead-code Knip, build produksi Next.js, suite Playwright E2E dengan PostgreSQL terisolasi, Lighthouse CI, dan Release Please. |
 
-#### B. The Profile & About Engine (Second Priority)
-- [x] **DB Schema:** Tabel `profile` (Bio, Avatar, Headline, dll) dan `experience` (Work History) sudah ditambahkan.
-- [x] **Server Actions:** `src/actions/profile.ts` sudah tersedia untuk update profile dan CRUD Experience.
-- [x] **Admin CMS:** Halaman Dashboard `/dashboard/profile` sudah tersedia untuk form profile dan timeline manager.
-- [x] **Public Page:** Halaman `/about` sudah merender data profile + timeline dari database.
+---
 
-#### C. Projects Dynamic Integration (Third Priority)
-- [x] **Refactor Frontend:** Implementasi halaman publik Projects di `src/app/(public)/projects/page.tsx` tanpa data statis.
-- [x] **Data Fetching:** Render data memakai server action `getPublicProjects()` dengan `db.query.projects.findMany()`.
-- [x] **Final Check:** Card project, fallback image, dan link demo/repo sudah tampil dari database.
+## Tech Stack
 
-#### D. Global Search Engine (Fourth Priority)
-- [x] **Search Contract:** Query parameter `q` sudah distandarkan pada halaman `/blog` dan `/projects`.
-- [x] **Server Actions:** Keyword search di `src/actions/blog.ts` dan `src/actions/projects.ts` sudah aktif berbasis `ilike`.
-- [x] **Public UI:** Search Bar reusable sudah terintegrasi pada halaman publik Blog dan Projects.
-- [x] **Search UX:** Result count, empty-state, clear filter, dan persist query pada pagination sudah berjalan.
-- [x] **Final Check:** Hasil pencarian lintas konten sudah konsisten, URL shareable, dan type-check aman.
+| Lapisan | Teknologi |
+| :--- | :--- |
+| **Framework & Bahasa** | Next.js 16 (App Router), React 19, TypeScript |
+| **Styling & UI** | Tailwind CSS v4, shadcn/ui, Lucide Icons, Framer Motion, Sonner |
+| **Database & ORM** | Neon Serverless PostgreSQL, Drizzle ORM |
+| **Autentikasi** | Auth.js v5 (Google OAuth) |
+| **AI, Email & Media** | Gemini API (`gemini-3.5-flash-lite`), Resend + React Email, Cloudinary |
+| **Pengujian & Otomasi** | Playwright, Knip, GitHub Actions, Release Please, Renovate |
 
-### ✨ Phase 9: Polish & SEO (Completed)
-Branch: `feat/polish-seo` | Goal: Finishing touches, SEO, dan performa sebelum rilis.
-- [x] **SEO Meta:** Setup Metadata API (Title, Desc, OpenGraph/Twitter Cards, `sitemap.xml`, `robots.txt`) dinamis per halaman.
-- [x] **Loading States:** Skeleton Loading untuk UX lebih halus saat fetch data (About/Projects/Blog/Guestbook).
-- [x] **Error Handling:** Custom 404 (Not Found) dan Global Error (`500`) pages yang konsisten.
-- [x] **Mobile Check:** Final verification responsiveness lintas rute publik (`390x844` via Playwright).
-- [x] **Final Release:** Merge semua ke `main` dan production deploy (`v0.4.0`).
+---
 
-### ✨ Phase 9.5: Showcase, Multi-Semester Projects, Certificates & Email Alerts
-Branch: `feat/projects-certificates` | Goal: Kurasi Home Showcase, proyek multi-semester/multi-repo, galeri sertifikat, relasi Blog ↔ Project, dan alert email admin.
-- [x] **Master Semesters:** Tabel `semesters` + CRUD di `/dashboard/projects` agar tanggal semester aktual dapat dikelola dari dashboard.
-- [x] **Projects Fleksibel:** Kategori (`Kampus`, `Eksperimen`, `Lomba`, `Fork`), multi-semester, multi-periode (`startDate` / rentang), multi-repo berlabel (`FE Web`, `BE API`, dll.), mode **Edit Project**, dan filter URL di `/projects`.
-- [x] **Certificates & Story Link:** Tabel `certificates` (`Lomba`, `Sertifikasi`, `Penghargaan`), CRUD `/dashboard/certificates`, modal preview di `/about#certificates`, dan relasi Blog ↔ Project (`"Read Story"` ↔ `"Related Project"`).
-- [x] **Home Showcase:** Curated Top 3 Featured Projects, Certifications, dan Competitions beserta tombol redirect ke halaman penuh.
-- [x] **Admin Email Alerts:** Notifikasi email otomatis ke `ADMIN_EMAIL` via Resend saat ada pesan ChatWidget atau entri Guestbook baru.
+## Struktur Folder
 
-### 🔮 Phase 10: Future Expansion
-Goal: Upgrade kecerdasan (AI), Integrasi API Pihak Ketiga, Internationalization, & Skalabilitas.
-- [x] **AI RAG Chatbot:** Upgrade `ChatWidget` dengan Gemini Free Tier berbasis data lokal portfolio, rate-limit/anti-eksploitasi, link referensi otomatis, dan eskalasi ke Admin Inbox + Email.
-- [x] **GitHub Live Widget:** Multi-account realtime GitHub activity (`Avin1731` & `Xte-1412`), 1-year contribution heatmap, recently updated repositories (`owner/repo`), dan unified social links.
-- [x] **Internationalization (i18n):** Dukungan dua bahasa (**English** default / **Bahasa Indonesia**) dengan toggle persisten di Navbar dan README bilingual.
-- [x] **Testing Suite:** E2E Testing (Playwright) terintegrasi di CI dengan Postgres terisolasi.
+* `.github/workflows` - Workflow CI quality gate, Playwright E2E, Lighthouse CI, Semantic PR, Release Please, dan health check.
+* `scripts` - Script seeding database untuk E2E dan Lighthouse (`seed-test.ts`).
+* `tests/e2e` - Suite pengujian Playwright E2E (`auth-and-admin`, `public-routes`, `projects-certificates`, `ai-chatbot`, `github-widget`, `i18n-toggle`).
+* `src/app` - Halaman App Router (`(public)` dan `dashboard`), endpoint REST API (`/api/*`), SEO (`sitemap.ts`, `robots.ts`), `error.tsx`, dan `not-found.tsx`.
+* `src/actions` - Server Actions untuk proyek, semester, sertifikat, blog, profil, dan moderasi.
+* `src/components` - Komponen UI (`ui`), tata letak (`Navbar`, `Footer`, `LanguageToggle`, `ThemeToggle`), section beranda, widget profil/GitHub, widget chat, dan template React Email.
+* `src/lib` - Klien database, kamus i18n & helper cookie server, modul Gemini RAG & translasi, agregator GitHub API, helper email, dan skema validasi.
+* `src/db` - Definisi skema Drizzle ORM (`schema.ts`).
+* `src/proxy.ts` - Proxy proteksi rute `/dashboard` (konvensi Next.js 16).
+* `public` - Aset logo SVG, favicon, dan screenshot antarmuka.
+* `docs` - Arsip dokumentasi dan spesifikasi fitur lokal (di-ignore di Git, tidak di-track di repo).
 
-### 🎨 Phase 11: Polish Appearance & Experience (Final Iteration)
-Goal: Penyempurnaan visual, tipografi, animasi, micro-interactions, responsivitas, dan audit final UX/UI (`/impeccable`).
-- [ ] **Visual & Typography Polish:** Penyelarasan hierarki visual, spacing, contrast, dan konsistensi komponen di seluruh halaman.
-- [ ] **Interaction & Motion Refinement:** Peningkatan transisi halaman, micro-interactions, dan feedback state (`hover`, `focus`, `empty`, `loading`).
-- [ ] **Final Experience Audit:** Audit aksesibilitas, mobile responsiveness, dan performa lintas viewport.
+---
 
-## 🛠️ Tech Stack
-* **Framework:** Next.js 16 (App Router)
-* **Language:** TypeScript
-* **Styling:** Tailwind CSS v4
-* **UI Library:** shadcn/ui, Lucide React, Sonner (Toast)
-* **Animation:** Framer Motion
-* **Database:** PostgreSQL (Neon) + Drizzle ORM
-* **Auth:** Auth.js (NextAuth v5)
-* **Email & Media:** Resend API + React Email, Cloudinary
-* **Testing & CI/CD:** Playwright, Knip, GitHub Actions, Release Please, Renovate
-* **Utils:** Date-fns
-
-## 📂 Struktur Folder
-* `.github/workflows` - CI Quality Gate, Playwright E2E, Lighthouse CI, Semantic PR, Release Please, & Health Check.
-* `docs` - Arsip dokumentasi & spesifikasi fitur lokal (di-ignore di Git, tidak di-track di repo).
-* `scripts` - Database seeding script untuk E2E & Lighthouse (`seed-test.ts`).
-* `tests/e2e` - Suite Playwright E2E test (`auth-and-admin`, `public-routes`, `projects-certificates`, `ai-chatbot`, `github-widget`, `i18n-toggle`).
-* `src/app` - Pages, App Router, REST API (`/api/*`), SEO (`sitemap.ts`/`robots.ts`), `error.tsx`, `not-found.tsx`.
-* `src/actions` - Server Actions (Backend Logic).
-* `src/components/ui` - Shadcn atomic components, skeleton loaders, & status view.
-* `src/components/layout` - Navbar, Footer, Sidebar, Toggle Bahasa & Tema.
-* `src/components/dashboard` - Admin specific components (Forms, Tables).
-* `src/components/emails` - React Email templates.
-* `src/components/home` - Landing page sections.
-* `src/components/animation` - Reusable motion wrappers.
-* `src/lib` - Utilities, DB config, Mail helper (`mail.ts`), i18n (`i18n.ts`), & Site config (`site.ts`).
-* `src/db` - Drizzle schema (`schema.ts`).
-* `src/proxy.ts` - Route guard `/dashboard` (Next.js 16 proxy convention).
-
-## 🚀 Memulai Secara Lokal
+## Memulai Secara Lokal
 
 ### 1. Install Dependencies
+
 ```bash
 pnpm install
-# atau
-npm install
 ```
 
 ### 2. Konfigurasi Environment Variables
-Buat file `.env` di root direktori dan tambahkan variabel berikut:
+
+Salin `.env.example` menjadi `.env` dan isi kredensial yang diperlukan:
 
 ```bash
 # Database (Neon PostgreSQL)
 DATABASE_URL="postgresql://neondb_owner:..."
 
-# Auth Secret (Generate random string untuk enkripsi)
+# Auth.js v5 (Google OAuth)
 AUTH_SECRET="your_secret_key_random_string"
-
-# Google OAuth (Untuk Login)
 AUTH_GOOGLE_ID="your_google_client_id"
 AUTH_GOOGLE_SECRET="your_google_client_secret"
 
-# Admin Access
+# Akses Admin & URL Publik Aplikasi
 ADMIN_EMAIL="your_email@gmail.com"
-
-# Email Service (Resend)
-RESEND_API_KEY="re_123..."
-
-# NEXT_PUBLIC_APP_URL untuk konfigurasi URL aplikasi
 NEXT_PUBLIC_APP_URL="http://localhost:3000"
 
-# Cloudinary (Upload Gambar Blog)
+# Layanan Email (Resend)
+RESEND_API_KEY="re_123..."
+
+# Cloudinary (Media Blog & Proyek)
 NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME="your_cloud_name"
 NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET="your_unsigned_preset"
 
-# AI RAG Chatbot (Gemini Free Tier - Optional)
+# AI RAG Chatbot & Translasi Dinamis (Opsional - Gemini)
 GEMINI_API_KEY="AIza..."
 GEMINI_MODEL="gemini-3.5-flash-lite"
 AI_DAILY_QUOTA_LIMIT="250"
 
-# GitHub Live Widget (Optional - GraphQL Heatmap + 5000 req/hr)
+# GitHub Live Widget (Opsional - GraphQL Heatmap + 5.000 req/jam)
 GITHUB_USERNAMES="Avin1731,Xte-1412"
 GITHUB_TOKEN=""
 ```
 
-### 3. Migrasi Database
-Push skema ke database Neon untuk membuat tabel:
+### 3. Push Skema Database
 
 ```bash
 npx drizzle-kit push
 ```
 
-### 4. Jalankan Development Server
-Jalankan server lokal:
+### 4. Jalankan Server Pengembangan
 
 ```bash
 pnpm dev
-# atau
-npm run dev
 ```
-Buka http://localhost:3000 di browser untuk melihat hasilnya.
+
+Buka [http://localhost:3000](http://localhost:3000) di browser.
+
+### 5. Jalankan Pemeriksaan Kualitas
+
+```bash
+pnpm exec tsc --noEmit
+pnpm lint
+pnpm knip
+pnpm build
+pnpm test:e2e
+```
+
+---
+
+## Rencana Pembaruan Potensial
+
+Iterasi berikutnya yang direncanakan berfokus pada penyempurnaan visual dan pengalaman pengguna:
+
+1. **Penyempurnaan Visual dan Tipografi**
+   Menyelaraskan hierarki tipografi, ritme spasi, kontras warna, dan kepadatan kartu secara konsisten di halaman publik maupun admin.
+2. **Penyempurnaan Interaksi dan Animasi**
+   Memperhalus transisi halaman, micro-interactions, serta feedback state (`hover`, `focus`, `empty`, dan `loading` skeleton).
+3. **Audit Pengalaman Pengguna Menyeluruh**
+   Audit aksesibilitas (`a11y`), responsivitas mobile (`390x844`), dan performa Lighthouse sebelum rilis `v1.0`.

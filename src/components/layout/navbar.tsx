@@ -17,8 +17,23 @@ export async function Navbar() { // 👈 Ubah jadi async
       <div className="container mx-auto flex h-16 items-center justify-between px-4">
         {/* Logo */}
         <div className="flex items-center gap-2">
-          <Link href="/" className="text-xl font-bold tracking-tight">
-            A-1412<span className="text-primary">.dev</span>
+          <Link
+            href="/"
+            aria-label="A-1412.dev"
+            className="flex items-center"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/logo-a1412-light-transparent.svg"
+              alt="A-1412.dev"
+              className="block h-8 w-auto dark:hidden"
+            />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/logo-a1412-exact-transparent.svg"
+              alt="A-1412.dev"
+              className="hidden h-8 w-auto dark:block"
+            />
           </Link>
         </div>
 
