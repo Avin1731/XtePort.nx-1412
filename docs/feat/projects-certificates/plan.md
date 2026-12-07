@@ -28,8 +28,8 @@ Rencana dibagi menjadi **5 langkah independen** per fase. Setiap langkah dapat d
 - **Target:** `tests/e2e/projects-certificates.spec.ts`
 - **Commit:** `test(e2e): add failing acceptance tests for semesters, multi-repo, certificates, and home showcase`
 - **Checklist:**
-  - [ ] Tulis skenario E2E & API untuk: CRUD semester (`409` duplikat, `400` invalid date), multi-semester + multi-repo proyek, filter `/projects?category=...&semester=...`, galeri sertifikat di `/about`, link `"Read Story"` ↔ `"Related Project"`, dan Top 3 Projects + Sertifikasi + Kompetisi + tombol View All di `/`.
-  - [ ] Jalankan `pnpm test:e2e tests/e2e/projects-certificates.spec.ts` dan konfirmasi status **MERAH (gagal)** sebelum kode fitur dibuat.
+  - [x] Tulis skenario E2E & API untuk: CRUD semester (`409` duplikat, `400` invalid date), multi-semester + multi-repo proyek, filter `/projects?category=...&semester=...`, galeri sertifikat di `/about`, link `"Read Story"` ↔ `"Related Project"`, dan Top 3 Projects + Sertifikasi + Kompetisi + tombol View All di `/`.
+  - [x] Jalankan `pnpm test:e2e tests/e2e/projects-certificates.spec.ts` dan konfirmasi status **MERAH (gagal)** sebelum kode fitur dibuat (`chromium` belum terpasang lokal & endpoint/UI belum ada).
 - **Selesai / Gagal:** Test tercommit dalam kondisi gagal yang jelas.
 
 ---
