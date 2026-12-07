@@ -10,9 +10,9 @@ Rencana dibagi menjadi **4 langkah independen** per fase (1 langkah = 1 commit),
 - **Target:** `tests/e2e/github-widget.spec.ts`
 - **Commit:** `test(e2e): add failing tests for multi-account GitHub activity and unified social links`
 - **Checklist:**
-  - [ ] Tulis test API untuk `GET /api/github/activity?limit=0` (`400`), `limit=15` (`400`), dan `GET /api/github/activity?limit=5` (`200` dengan `accounts` + `updatedRepos` berformat `owner/repo` atau `503` terukur saat offline).
-  - [ ] Tulis test UI di `/` dan `/about` untuk memastikan section **GitHub Activity** tampil (termasuk link ke `Avin1731` & `Xte-1412`) serta tautan sosial (LinkedIn, Threads, Instagram, Discord, `avinpaliling2004@gmail.com`) tersedia dan aman di `390x844`.
-  - [ ] Jalankan test dan konfirmasi status **MERAH** sebelum implementasi.
+  - [x] Tulis test API untuk `GET /api/github/activity?limit=0` (`400`), `limit=15` (`400`), dan `GET /api/github/activity?limit=5` (`200` dengan `accounts` + `updatedRepos` berformat `owner/repo` atau `503` terukur saat offline).
+  - [x] Tulis test UI di `/` dan `/about` untuk memastikan section **GitHub Activity** tampil (termasuk link ke `Avin1731` & `Xte-1412`) serta tautan sosial (LinkedIn, Threads, Instagram, Discord, `avinpaliling2004@gmail.com`) tersedia dan aman di `390x844`.
+  - [x] Jalankan test dan konfirmasi status **MERAH** (`GET /api/github/activity` mengembalikan `404` sebelum implementasi).
 
 ---
 
