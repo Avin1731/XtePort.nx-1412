@@ -2,8 +2,9 @@
 
 import { useRef, useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
-import { createProject } from "@/actions/projects";
+import { createProject, updateProject } from "@/actions/projects";
 import type { SemesterItem } from "@/components/dashboard/semester-manager";
+import type { PublicProjectItem } from "@/components/projects/project-card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -25,14 +26,37 @@ function toDateInputValue(date: Date) {
   return new Date(date).toISOString().slice(0, 10);
 }
 
-export function ProjectForm({ semesters = [] }: { semesters?: SemesterItem[] }) {
+export function ProjectForm({
+  semesters = [],
+  initialProject,
+  onSuccess,
+}: {
+  semesters?: SemesterItem[];
+  initialProject?: PublicProjectItem & { featuredOrder?: number | null };
+  onSuccess?: () => void;
+}) {
   const ref = useRef<HTMLFormElement>(null);
-  const [selectedSemesters, setSelectedSemesters] = useState<string[]>([]);
-  const [periods, setPeriods] = useState<PeriodDraft[]>([
-    { startDate: "", endDate: "" },
-  ]);
-  const [repos, setRepos] = useState<RepoDraft[]>([{ label: "", url: "" }]);
-  const [isFeatured, setIsFeatured] = useState(true);
+  const isEditing = Boolean(initialProject);
+
+  const [selectedSemesters, setSelectedSemesters] = useState<string[]>(() =>
+    initialProject ? initialProject.semesters.map((s) => s.id) : []
+  );
+  const [periods, setPeriods] = useState<PeriodDraft[]>(() =>
+    initialProject && initialProject.periods.length > 0
+      ? initialProject.periods.map((p) => ({
+          startDate: toDateInputValue(p.startDate),
+          endDate: p.endDate ? toDateInputValue(p.endDate) : "",
+        }))
+      : [{ startDate: "", endDate: "" }]
+  );
+  const [repos, setRepos] = useState<RepoDraft[]>(() =>
+    initialProject && initialProject.repos.length > 0
+      ? initialProject.repos.map((r) => ({ label: r.label, url: r.url }))
+      : [{ label: "", url: "" }]
+  );
+  const [isFeatured, setIsFeatured] = useState<boolean>(
+    initialProject ? initialProject.isFeatured : true
+  );
 
   function toggleSemester(sem: SemesterItem) {
     setSelectedSemesters((prev) => {
@@ -69,17 +93,31 @@ export function ProjectForm({ semesters = [] }: { semesters?: SemesterItem[] }) 
     .map((r) => ({ label: r.label.trim(), url: r.url.trim() }));
 
   return (
-    <div className="rounded-lg border bg-card p-6 text-card-foreground shadow-sm">
-      <h3 className="mb-4 text-lg font-semibold">Add New Project</h3>
+    <div
+      className={
+        isEditing
+          ? "space-y-4"
+          : "rounded-lg border bg-card p-6 text-card-foreground shadow-sm"
+      }
+    >
+      {!isEditing && (
+        <h3 className="mb-4 text-lg font-semibold">Add New Project</h3>
+      )}
       <form
         ref={ref}
         action={async (formData) => {
+          if (initialProject) {
+            await updateProject(initialProject.id, formData);
+            onSuccess?.();
+            return;
+          }
           await createProject(formData);
           ref.current?.reset();
           setSelectedSemesters([]);
           setPeriods([{ startDate: "", endDate: "" }]);
           setRepos([{ label: "", url: "" }]);
           setIsFeatured(true);
+          onSuccess?.();
         }}
         className="space-y-4"
       >
@@ -105,17 +143,25 @@ export function ProjectForm({ semesters = [] }: { semesters?: SemesterItem[] }) 
         />
 
         <div className="grid gap-2">
-          <Label htmlFor="title">Title</Label>
-          <Input id="title" name="title" required placeholder="Project Name" />
+          <Label htmlFor={isEditing ? "edit-title" : "title"}>Title</Label>
+          <Input
+            id={isEditing ? "edit-title" : "title"}
+            name="title"
+            required
+            defaultValue={initialProject?.title ?? ""}
+            placeholder="Project Name"
+          />
         </div>
 
         <div className="grid grid-cols-2 gap-4">
           <div className="grid gap-2">
-            <Label htmlFor="category">Category</Label>
+            <Label htmlFor={isEditing ? "edit-category" : "category"}>
+              Category
+            </Label>
             <select
-              id="category"
+              id={isEditing ? "edit-category" : "category"}
               name="category"
-              defaultValue="Eksperimen"
+              defaultValue={initialProject?.category ?? "Eksperimen"}
               className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-xs"
             >
               {PROJECT_CATEGORIES.map((cat) => (
@@ -126,21 +172,27 @@ export function ProjectForm({ semesters = [] }: { semesters?: SemesterItem[] }) 
             </select>
           </div>
           <div className="grid gap-2">
-            <Label htmlFor="techStack">Tech Stack</Label>
+            <Label htmlFor={isEditing ? "edit-techStack" : "techStack"}>
+              Tech Stack
+            </Label>
             <Input
-              id="techStack"
+              id={isEditing ? "edit-techStack" : "techStack"}
               name="techStack"
+              defaultValue={initialProject?.techStack ?? ""}
               placeholder="Next.js, TypeScript, Drizzle"
             />
           </div>
         </div>
 
         <div className="grid gap-2">
-          <Label htmlFor="description">Description</Label>
+          <Label htmlFor={isEditing ? "edit-description" : "description"}>
+            Description
+          </Label>
           <Textarea
-            id="description"
+            id={isEditing ? "edit-description" : "description"}
             name="description"
             required
+            defaultValue={initialProject?.description ?? ""}
             placeholder="Short description..."
           />
         </div>
@@ -285,33 +337,55 @@ export function ProjectForm({ semesters = [] }: { semesters?: SemesterItem[] }) 
 
         <div className="grid grid-cols-2 gap-4">
           <div className="grid gap-2">
-            <Label htmlFor="demoUrl">Demo URL</Label>
-            <Input id="demoUrl" name="demoUrl" placeholder="https://..." />
+            <Label htmlFor={isEditing ? "edit-demoUrl" : "demoUrl"}>
+              Demo URL
+            </Label>
+            <Input
+              id={isEditing ? "edit-demoUrl" : "demoUrl"}
+              name="demoUrl"
+              defaultValue={initialProject?.demoUrl ?? ""}
+              placeholder="https://..."
+            />
           </div>
           <div className="grid gap-2">
-            <Label htmlFor="imageUrl">Image URL</Label>
-            <Input id="imageUrl" name="imageUrl" placeholder="/projects/image.png" />
+            <Label htmlFor={isEditing ? "edit-imageUrl" : "imageUrl"}>
+              Image URL
+            </Label>
+            <Input
+              id={isEditing ? "edit-imageUrl" : "imageUrl"}
+              name="imageUrl"
+              defaultValue={initialProject?.imageUrl ?? ""}
+              placeholder="/projects/image.png"
+            />
           </div>
         </div>
 
         <div className="flex items-center justify-between gap-4 rounded-lg border bg-muted/30 p-3">
           <div className="flex items-center gap-2">
             <Switch
-              id="project-featured"
+              id={isEditing ? "edit-project-featured" : "project-featured"}
               checked={isFeatured}
               onCheckedChange={setIsFeatured}
             />
-            <Label htmlFor="project-featured">Feature on Home (/)</Label>
+            <Label
+              htmlFor={isEditing ? "edit-project-featured" : "project-featured"}
+            >
+              Feature on Home (/)
+            </Label>
           </div>
           <div className="flex items-center gap-2">
-            <Label htmlFor="featuredOrder" className="text-xs">
+            <Label
+              htmlFor={isEditing ? "edit-featuredOrder" : "featuredOrder"}
+              className="text-xs"
+            >
               Home Order
             </Label>
             <Input
-              id="featuredOrder"
+              id={isEditing ? "edit-featuredOrder" : "featuredOrder"}
               name="featuredOrder"
               type="number"
               min={1}
+              defaultValue={initialProject?.featuredOrder ?? ""}
               className="h-8 w-20"
               placeholder="1"
             />
@@ -319,7 +393,7 @@ export function ProjectForm({ semesters = [] }: { semesters?: SemesterItem[] }) 
         </div>
 
         <Button type="submit" className="w-full">
-          Save Project
+          {isEditing ? "Update Project" : "Save Project"}
         </Button>
       </form>
     </div>

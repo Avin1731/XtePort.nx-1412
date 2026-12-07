@@ -176,10 +176,36 @@ export async function createProjectRecord(input: CreateProjectPayload) {
     })
     .returning();
 
+  await syncProjectRelations(created.id, semesterIds, periods, repos, false);
+
+  revalidatePath("/dashboard/projects");
+  revalidatePath("/projects");
+  revalidatePath("/");
+
+  return getProjectById(created.id);
+}
+
+async function syncProjectRelations(
+  projectId: string,
+  semesterIds: string[],
+  periods: Array<{ startDate: Date; endDate: Date | null }>,
+  repos: ProjectRepoInput[],
+  replaceExisting: boolean
+) {
+  if (replaceExisting) {
+    await db
+      .delete(projectSemesters)
+      .where(eq(projectSemesters.projectId, projectId));
+    await db
+      .delete(projectPeriods)
+      .where(eq(projectPeriods.projectId, projectId));
+    await db.delete(projectRepos).where(eq(projectRepos.projectId, projectId));
+  }
+
   if (semesterIds.length > 0) {
     await db.insert(projectSemesters).values(
       Array.from(new Set(semesterIds)).map((semesterId) => ({
-        projectId: created.id,
+        projectId,
         semesterId,
       }))
     );
@@ -188,7 +214,7 @@ export async function createProjectRecord(input: CreateProjectPayload) {
   if (periods.length > 0) {
     await db.insert(projectPeriods).values(
       periods.map((period, idx) => ({
-        projectId: created.id,
+        projectId,
         startDate: period.startDate,
         endDate: period.endDate,
         sortOrder: idx,
@@ -199,27 +225,16 @@ export async function createProjectRecord(input: CreateProjectPayload) {
   if (repos.length > 0) {
     await db.insert(projectRepos).values(
       repos.map((repo, idx) => ({
-        projectId: created.id,
+        projectId,
         label: repo.label,
         url: repo.url,
         sortOrder: idx,
       }))
     );
   }
-
-  revalidatePath("/dashboard/projects");
-  revalidatePath("/projects");
-  revalidatePath("/");
-
-  return getProjectById(created.id);
 }
 
-export async function createProject(formData: FormData) {
-  const session = await auth();
-  if (session?.user?.role !== "admin") {
-    throw new Error("Unauthorized: Admin access required.");
-  }
-
+function parseProjectFormData(formData: FormData): CreateProjectPayload {
   const parseJsonField = (name: string) => {
     const raw = formData.get(name);
     if (typeof raw !== "string" || !raw.trim()) return undefined;
@@ -233,7 +248,7 @@ export async function createProject(formData: FormData) {
   const semesterIdsRaw = formData.getAll("semesterIds").filter(Boolean);
   const semesterIdsFromJson = parseJsonField("semesterIdsJson");
 
-  await createProjectRecord({
+  return {
     title: formData.get("title"),
     description: formData.get("description"),
     category: formData.get("category") || "Eksperimen",
@@ -241,18 +256,142 @@ export async function createProject(formData: FormData) {
     demoUrl: formData.get("demoUrl"),
     repoUrl: formData.get("repoUrl"),
     techStack: formData.get("techStack") || "",
-    isFeatured:
-      formData.has("isFeatured")
-        ? formData.get("isFeatured") === "on" ||
-          formData.get("isFeatured") === "true"
-        : true,
+    isFeatured: formData.has("isFeatured")
+      ? formData.get("isFeatured") === "on" ||
+        formData.get("isFeatured") === "true"
+      : true,
     featuredOrder: formData.get("featuredOrder"),
     semesterIds: Array.isArray(semesterIdsFromJson)
       ? semesterIdsFromJson
       : semesterIdsRaw,
     periods: parseJsonField("periodsJson"),
     repos: parseJsonField("reposJson"),
+  };
+}
+
+export async function createProject(formData: FormData) {
+  const session = await auth();
+  if (session?.user?.role !== "admin") {
+    throw new Error("Unauthorized: Admin access required.");
+  }
+
+  await createProjectRecord(parseProjectFormData(formData));
+}
+
+export async function updateProjectRecord(
+  id: string,
+  input: CreateProjectPayload
+) {
+  const existing = await db.query.projects.findFirst({
+    where: eq(projects.id, id),
+    columns: { id: true, createdAt: true },
   });
+  if (!existing) {
+    throw new NotFoundError("Project not found");
+  }
+
+  if (typeof input.title !== "string" || !input.title.trim()) {
+    throw new ValidationError("Project title is required");
+  }
+  if (typeof input.description !== "string" || !input.description.trim()) {
+    throw new ValidationError("Project description is required");
+  }
+
+  const rawCategory =
+    typeof input.category === "string" ? input.category.trim() : "";
+  if (rawCategory && !isProjectCategory(rawCategory)) {
+    throw new ValidationError("Invalid project category");
+  }
+  const category: ProjectCategory = rawCategory
+    ? (rawCategory as ProjectCategory)
+    : "Eksperimen";
+
+  const semesterIds: string[] = Array.isArray(input.semesterIds)
+    ? input.semesterIds.map((semId) => {
+        if (typeof semId !== "string" || !isUuid(semId)) {
+          throw new ValidationError("Invalid semesterId UUID");
+        }
+        return semId;
+      })
+    : [];
+
+  if (semesterIds.length > 0) {
+    const foundSemesters = await db
+      .select({ id: semesters.id })
+      .from(semesters)
+      .where(inArray(semesters.id, semesterIds));
+    if (foundSemesters.length !== new Set(semesterIds).size) {
+      throw new NotFoundError("One or more referenced semesters were not found");
+    }
+  }
+
+  const periods = parsePeriods(input.periods);
+  const repos = parseRepos(input.repos);
+  const fallbackRepo =
+    typeof input.repoUrl === "string" && input.repoUrl.trim()
+      ? input.repoUrl.trim()
+      : null;
+
+  if (repos.length === 0 && fallbackRepo) {
+    repos.push({ label: "Repository", url: fallbackRepo });
+  }
+
+  const featuredOrder =
+    input.featuredOrder !== undefined &&
+    input.featuredOrder !== null &&
+    input.featuredOrder !== ""
+      ? Number(input.featuredOrder)
+      : null;
+
+  if (featuredOrder !== null && !Number.isInteger(featuredOrder)) {
+    throw new ValidationError("featuredOrder must be an integer");
+  }
+
+  const sortDate = computeProjectSortDate(
+    periods,
+    existing.createdAt ?? new Date()
+  );
+
+  await db
+    .update(projects)
+    .set({
+      title: input.title.trim(),
+      description: input.description.trim(),
+      category,
+      imageUrl:
+        typeof input.imageUrl === "string" && input.imageUrl.trim()
+          ? input.imageUrl.trim()
+          : null,
+      demoUrl:
+        typeof input.demoUrl === "string" && input.demoUrl.trim()
+          ? input.demoUrl.trim()
+          : null,
+      repoUrl: repos[0]?.url ?? fallbackRepo,
+      techStack:
+        typeof input.techStack === "string" ? input.techStack.trim() : "",
+      isFeatured:
+        input.isFeatured === undefined ? true : Boolean(input.isFeatured),
+      featuredOrder,
+      sortDate,
+    })
+    .where(eq(projects.id, id));
+
+  await syncProjectRelations(id, semesterIds, periods, repos, true);
+
+  revalidatePath("/dashboard/projects");
+  revalidatePath("/projects");
+  revalidatePath("/");
+
+  return getProjectById(id);
+}
+
+export async function updateProject(id: string, formData: FormData) {
+  const session = await auth();
+  if (session?.user?.role !== "admin") {
+    throw new Error("Unauthorized: Admin access required.");
+  }
+
+  await updateProjectRecord(id, parseProjectFormData(formData));
 }
 
 export async function deleteProject(id: string) {

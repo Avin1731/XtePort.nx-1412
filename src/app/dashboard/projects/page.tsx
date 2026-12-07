@@ -1,6 +1,7 @@
 import { Trash2, ExternalLink } from "lucide-react";
 import { deleteProject, getPublicProjects } from "@/actions/projects";
 import { getSemesters } from "@/actions/semesters";
+import { ProjectEditButton } from "@/components/dashboard/project-edit-button";
 import { ProjectForm } from "@/components/dashboard/project-form";
 import { SemesterManager } from "@/components/dashboard/semester-manager";
 import { Badge } from "@/components/ui/badge";
@@ -56,11 +57,17 @@ export default async function ProjectsPage() {
                       {project.description}
                     </p>
                   </div>
-                  <form action={deleteProject.bind(null, project.id)}>
-                    <Button variant="destructive" size="icon" type="submit">
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
-                  </form>
+                  <div className="flex items-center gap-1.5">
+                    <ProjectEditButton
+                      project={project}
+                      semesters={allSemesters}
+                    />
+                    <form action={deleteProject.bind(null, project.id)}>
+                      <Button variant="destructive" size="icon" type="submit">
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </form>
+                  </div>
                 </div>
 
                 <div className="mt-1 flex flex-wrap gap-3 text-xs text-primary">
