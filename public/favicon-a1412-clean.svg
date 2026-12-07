@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <!-- Deep obsidian background gradient -->
+    <radialGradient id="bgMain" cx="50%" cy="35%" r="75%">
+      <stop offset="0%" stop-color="#0E121E"/>
+      <stop offset="65%" stop-color="#080A11"/>
+      <stop offset="100%" stop-color="#06070C"/>
+    </radialGradient>
+
+    <!-- Outer architectural frame gradient -->
+    <linearGradient id="frameGrad" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#22283C"/>
+      <stop offset="50%" stop-color="#161A28"/>
+      <stop offset="100%" stop-color="#1E2336"/>
+    </linearGradient>
+
+    <!-- Main white face gradient -->
+    <linearGradient id="whiteFace" x1="140" y1="120" x2="290" y2="390" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="60%" stop-color="#F3F5FA"/>
+      <stop offset="100%" stop-color="#E4E8F2"/>
+    </linearGradient>
+
+    <!-- Main slate-blue face gradient -->
+    <linearGradient id="slateFace" x1="260" y1="185" x2="375" y2="390" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#98A3BF"/>
+      <stop offset="55%" stop-color="#8792AE"/>
+      <stop offset="100%" stop-color="#76819D"/>
+    </linearGradient>
+
+    <!-- Drop shadow for crisp elevation -->
+    <filter id="logoShadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#000000" flood-opacity="0.55"/>
+    </filter>
+  </defs>
+
+  <!-- Base Dark Canvas -->
+  <rect width="512" height="512" fill="#0A0D16"/>
+
+  <!-- Subtle Architectural Frame with Corner Notches (Matching Reference Style, Zero Watermarks) -->
+  <path d="M 52 14 H 460 V 34 Q 478 34 478 52 H 498 V 460 H 478 Q 478 478 460 478 V 498 H 52 V 478 Q 34 478 34 460 H 14 V 52 H 34 Q 34 34 52 34 Z"
+        fill="url(#frameGrad)"/>
+
+  <!-- Inner Rounded Dark Squircle Surface -->
+  <rect x="22" y="22" width="468" height="468" rx="76" fill="url(#bgMain)" stroke="#262C42" stroke-width="1.5"/>
+
+  <!-- Monogram Group -->
+  <g filter="url(#logoShadow)">
+    <!-- ================= LEFT WHITE 'A' + CROSSBAR ================= -->
+    <!-- Outer Bevel Base (Light-to-Shadow Rim) -->
+    <!-- Outer vertices:
+         Apex: (243, 120)
+         Upper-right cut start: (268, 184)
+         Inner diagonal cut end: (222, 308)
+         Crossbar top-right: (300, 308)
+         Crossbar bottom-right: (300, 347)
+         Crossbar bottom-left: (208, 347)
+         Bottom-left inner foot: (192, 390)
+         Bottom-left outer foot: (134, 390)
+    -->
+    <!-- Top-left bright white highlight bevel -->
+    <polygon points="243,120 245,134 143,384 134,390" fill="#FFFFFF"/>
+    <!-- Top-right apex cut highlight bevel -->
+    <polygon points="243,120 268,184 261,186 245,134" fill="#E8ECF5"/>
+    <!-- Inner diagonal cut shadow bevel -->
+    <polygon points="268,184 222,308 216,313 261,186" fill="#B6BED1"/>
+    <!-- Crossbar top highlight bevel -->
+    <polygon points="222,308 300,308 294,313 216,313" fill="#FFFFFF"/>
+    <!-- Crossbar right vertical edge bevel -->
+    <polygon points="300,308 300,347 294,341 294,313" fill="#C4CCE0"/>
+    <!-- Crossbar bottom shadow bevel -->
+    <polygon points="300,347 208,347 204,341 294,341" fill="#AEB7CC"/>
+    <!-- Inner left leg shadow bevel -->
+    <polygon points="208,347 192,390 187,384 204,341" fill="#B8C0D4"/>
+    <!-- Bottom foot shadow bevel -->
+    <polygon points="192,390 134,390 143,384 187,384" fill="#C2CADB"/>
+
+    <!-- Main Inner Flat White Face -->
+    <polygon points="245,134 261,186 216,313 294,313 294,341 204,341 187,384 143,384" fill="url(#whiteFace)"/>
+
+    <!-- ================= RIGHT SLATE-BLUE LEG ================= -->
+    <!-- Outer vertices:
+         Top apex: (280, 186)
+         Bottom-right outer foot: (378, 390)
+         Bottom-right inner foot: (320, 390)
+         Inner bend above crossbar: (280, 286)
+         Mid-left bend: (258, 244)
+    -->
+    <!-- Top-left diagonal highlight bevel -->
+    <polygon points="280,186 282,199 265,244 258,244" fill="#BCC5DC"/>
+    <!-- Lower-left inner diagonal bevel -->
+    <polygon points="258,244 265,244 286,285 280,286" fill="#68728C"/>
+    <!-- Inner right leg shadow bevel -->
+    <polygon points="280,286 286,285 325,384 320,390" fill="#5E6882"/>
+    <!-- Bottom right foot shadow bevel -->
+    <polygon points="320,390 325,384 369,384 378,390" fill="#636D87"/>
+    <!-- Outer right slant highlight bevel -->
+    <polygon points="280,186 378,390 369,384 282,199" fill="#B4BDD6"/>
+
+    <!-- Main Inner Flat Slate Face -->
+    <polygon points="282,199 369,384 325,384 286,285 265,244" fill="url(#slateFace)"/>
+  </g>
+</svg>

@@ -45,4 +45,6 @@ yarn-error.log*
 next-env.d.ts
 
 /docs/
+AUDIT-PROJECT-A1412.md
+desktop.ini
 src/db/migrations/
