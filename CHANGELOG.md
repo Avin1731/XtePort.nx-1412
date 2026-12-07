@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.8.0](https://github.com/Avin1731/XtePort.nx-1412/compare/a-1412-v0.7.0...a-1412-v0.8.0) (2026-12-07)
+
+
+### Features
+
+* add EN/ID internationalization toggle and bilingual README ([7c9fc07](https://github.com/Avin1731/XtePort.nx-1412/commit/7c9fc07cae2335c568dc0dcfd3e0c3ee53401706))
+* **i18n:** add EN/ID dictionary, cookie state, provider, and navbar toggle ([c037697](https://github.com/Avin1731/XtePort.nx-1412/commit/c0376971f3b3433a4e1cb8cf284a86c7991ffd3d))
+* **i18n:** localize public pages, widgets, footer, and add bilingual README ([06eed86](https://github.com/Avin1731/XtePort.nx-1412/commit/06eed8674b1c5371d9ffc1e1132e95415e80b4a2))
+* **i18n:** localize tags, swap email/instagram icons, and auto-translate dynamic content ([86e7241](https://github.com/Avin1731/XtePort.nx-1412/commit/86e7241338772719cbf1314355e047cc4bb959c1))
+
+
+### Bug Fixes
+
+* **i18n:** restore hero primary CTA label to View My Work ([afcd1b9](https://github.com/Avin1731/XtePort.nx-1412/commit/afcd1b9f412745a299b64733e5c5a1af699d04bd))
+
 ## [0.7.0](https://github.com/Avin1731/XtePort.nx-1412/compare/a-1412-v0.6.0...a-1412-v0.7.0) (2026-12-07)
 
 
