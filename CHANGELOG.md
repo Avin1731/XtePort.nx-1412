@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.6.0](https://github.com/Avin1731/XtePort.nx-1412/compare/a-1412-v0.5.0...a-1412-v0.6.0) (2026-12-07)
+
+
+### Features
+
+* **ai:** add portfolio RAG context builder, prompt guardrails, and quota rate limiter ([ed5e796](https://github.com/Avin1731/XtePort.nx-1412/commit/ed5e7968c9d1a790a888ec2ee197422f868db2c6))
+* **api:** add /api/chat endpoint with validation, rate limiting, and fallback ([9b94ec2](https://github.com/Avin1731/XtePort.nx-1412/commit/9b94ec24bf9ac8df310ffdf66001d1ba02ede5e4))
+* **chat:** upgrade ChatWidget with AI RAG responses, internal references, and admin forwarding ([2db71d9](https://github.com/Avin1731/XtePort.nx-1412/commit/2db71d978ace8f3656bd70b387798d8757429d17))
+* **db:** add ai_chat_usage table for chatbot rate limit and quota guard ([be81dd7](https://github.com/Avin1731/XtePort.nx-1412/commit/be81dd7a12dc652cf9892cb4c17a7caebd61c6e6))
+
+
+### Bug Fixes
+
+* **ai:** use gemini-3.5-flash-lite as default free tier model ([9aebb9f](https://github.com/Avin1731/XtePort.nx-1412/commit/9aebb9f6432641d44e03d23abd7b8306e0ef160d))
+* **e2e:** use exact Explore Projects link locator in ai-chatbot test ([baae514](https://github.com/Avin1731/XtePort.nx-1412/commit/baae5149f37755b4f15072616189e06f64e5985a))
+
 ## [0.5.0](https://github.com/Avin1731/XtePort.nx-1412/compare/a-1412-v0.4.1...a-1412-v0.5.0) (2026-12-07)
 
 
