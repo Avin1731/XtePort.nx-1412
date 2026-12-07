@@ -1,8 +1,12 @@
+"use client";
+
 import Link from "next/link";
 import { BookOpen, Calendar, ExternalLink } from "lucide-react";
+import { useLanguage } from "@/components/i18n/language-provider";
 import { GithubIcon } from "@/components/icons/brand-icons";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { translateProjectCategory } from "@/lib/i18n";
 
 export interface PublicProjectItem {
   id: string;
@@ -40,6 +44,7 @@ export function ProjectCard({
   project: PublicProjectItem;
   featured?: boolean;
 }) {
+  const { locale, t } = useLanguage();
   const techItems =
     project.techStack
       ?.split(",")
@@ -64,9 +69,11 @@ export function ProjectCard({
         )}
 
         <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
-          {featured && <Badge className="shadow-sm">Featured</Badge>}
+          {featured && (
+            <Badge className="shadow-sm">{t.projects.featuredBadge}</Badge>
+          )}
           <Badge variant="secondary" className="shadow-sm">
-            {project.category}
+            {translateProjectCategory(project.category, locale)}
           </Badge>
         </div>
       </div>

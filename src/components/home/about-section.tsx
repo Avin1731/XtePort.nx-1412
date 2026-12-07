@@ -4,6 +4,9 @@ import { UserRound } from "lucide-react"
 import { getPublicProfileData } from "@/actions/profile"
 import { Button } from "@/components/ui/button"
 import { FadeIn } from "@/components/animation/fade-in"
+import { getDictionary } from "@/lib/i18n"
+import { getServerLocale } from "@/lib/i18n-server"
+import { translateBatch } from "@/lib/translate"
 
 function trimBio(bio: string | null | undefined) {
   if (!bio) return "";
@@ -12,12 +15,19 @@ function trimBio(bio: string | null | undefined) {
 }
 
 export async function AboutSection() {
-  const data = await getPublicProfileData();
+  const [data, locale] = await Promise.all([
+    getPublicProfileData(),
+    getServerLocale(),
+  ]);
+  const t = getDictionary(locale);
 
-  const heading = data.profile?.headline || "More Than Just Code";
-  const summary =
-    trimBio(data.profile?.bio) ||
-    "I believe in building software that is not only functional but also intuitive and delightful to use. Currently focused on mastering the Next.js ecosystem and exploring System Architecture.";
+  const [translatedHeadline, translatedBio] = await translateBatch(
+    [data.profile?.headline, trimBio(data.profile?.bio)],
+    locale
+  );
+
+  const heading = translatedHeadline || data.profile?.headline || t.home.aboutTitle;
+  const summary = translatedBio || trimBio(data.profile?.bio) || t.home.heroSubtitle;
 
   return (
     <section className="overflow-x-hidden bg-muted/30 py-20">
@@ -33,7 +43,7 @@ export async function AboutSection() {
                 {summary}
               </p>
               <Button asChild variant="secondary">
-                <Link href="/about">Read Full Story</Link>
+                <Link href="/about">{t.home.aboutReadMore}</Link>
               </Button>
             </FadeIn>
           </div>
