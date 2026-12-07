@@ -30,7 +30,7 @@ export const DICTIONARY = {
       heroGreeting: "Hi, I'm",
       heroSubtitle:
         "Full-stack developer crafting reliable web applications, AI-powered experiences, and clean software architecture.",
-      heroPrimaryCta: "Explore Projects",
+      heroPrimaryCta: "View My Work",
       heroSecondaryCta: "About Me",
       aboutTitle: "About Me",
       aboutReadMore: "Read Full Bio",
