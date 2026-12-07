@@ -6,6 +6,7 @@ import { getCertificates } from "@/actions/certificates";
 import { getPublicProfileData } from "@/actions/profile";
 import { CertificatesGallery } from "@/components/about/certificates-gallery";
 import { GitHubActivityWidget } from "@/components/about/github-activity-widget";
+import { FadeIn } from "@/components/animation/fade-in";
 import { SocialLinks } from "@/components/layout/social-links";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -104,7 +105,8 @@ export default async function AboutPage({
 
   return (
     <div className="container mx-auto max-w-5xl space-y-10 px-4 py-12">
-      <header className="rounded-2xl border bg-card p-6 shadow-sm md:p-8">
+      <FadeIn immediate>
+        <header className="rounded-2xl border bg-card p-6 shadow-sm md:p-8">
         <div className="flex flex-col gap-6 md:flex-row md:items-center">
           <div className="relative h-28 w-28 overflow-hidden rounded-full border bg-muted/30">
             {data.profile?.avatarUrl ? (
@@ -145,7 +147,9 @@ export default async function AboutPage({
 
         <SocialLinks className="mt-5 border-t pt-4" />
       </header>
+      </FadeIn>
 
+      <FadeIn>
       <section className="space-y-5">
         <div className="flex items-center gap-2">
           <BriefcaseBusiness className="h-5 w-5 text-primary" />
@@ -189,13 +193,18 @@ export default async function AboutPage({
           </div>
         )}
       </section>
+      </FadeIn>
 
-      <CertificatesGallery
-        certificates={certificates}
-        initialCategory={params.certCategory}
-      />
+      <FadeIn>
+        <CertificatesGallery
+          certificates={certificates}
+          initialCategory={params.certCategory}
+        />
+      </FadeIn>
 
-      <GitHubActivityWidget initialData={githubActivity} />
+      <FadeIn>
+        <GitHubActivityWidget initialData={githubActivity} />
+      </FadeIn>
     </div>
   );
 }

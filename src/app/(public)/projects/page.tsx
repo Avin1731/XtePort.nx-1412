@@ -3,6 +3,7 @@ import Link from "next/link";
 import { FolderOpen } from "lucide-react";
 import { getPublicProjects } from "@/actions/projects";
 import { getSemesters } from "@/actions/semesters";
+import { FadeIn } from "@/components/animation/fade-in";
 import { ProjectCard } from "@/components/projects/project-card";
 import { ContentSearchForm } from "@/components/search/content-search-form";
 import { Badge } from "@/components/ui/badge";
@@ -88,6 +89,7 @@ export default async function ProjectsPage({
 
   return (
     <div className="container mx-auto max-w-6xl space-y-10 px-4 py-12">
+      <FadeIn immediate>
       <header className="space-y-4 text-center">
         <h1 className="text-4xl font-bold tracking-tight md:text-5xl">
           {t.projects.title}
@@ -193,6 +195,7 @@ export default async function ProjectsPage({
           {currentQuery ? ` for "${currentQuery}"` : ""}.
         </p>
       </header>
+      </FadeIn>
 
       {projects.length === 0 ? (
         <section className="rounded-xl border border-dashed bg-muted/20 py-16 text-center">
@@ -217,6 +220,7 @@ export default async function ProjectsPage({
       ) : (
         <>
           {featuredProjects.length > 0 && (
+            <FadeIn>
             <section className="space-y-5">
               <div className="flex items-center gap-2">
                 <h2 className="text-2xl font-semibold tracking-tight">
@@ -230,9 +234,11 @@ export default async function ProjectsPage({
                 ))}
               </div>
             </section>
+            </FadeIn>
           )}
 
           {regularProjects.length > 0 && (
+            <FadeIn>
             <section className="space-y-5">
               <div className="flex items-center gap-2">
                 <h2 className="text-2xl font-semibold tracking-tight">
@@ -246,6 +252,7 @@ export default async function ProjectsPage({
                 ))}
               </div>
             </section>
+            </FadeIn>
           )}
         </>
       )}

@@ -28,8 +28,8 @@ export async function TechStack() {
 
       <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6">
         {technologies.map((tech, index) => (
-          <FadeIn key={tech.name} delay={index * 0.1}>
-            <div className="group relative overflow-hidden rounded-xl border bg-card p-4 text-center hover:border-primary/50 transition-colors">
+          <FadeIn key={tech.name} delay={index * 0.05}>
+            <div className="group relative overflow-hidden rounded-xl border bg-card p-4 text-center transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-sm">
               <div className="relative z-10">
                 <p className="font-semibold">{tech.name}</p>
                 <p className="text-xs text-muted-foreground">{tech.category}</p>
