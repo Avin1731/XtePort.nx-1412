@@ -46,6 +46,6 @@ Rencana dibagi menjadi **4 langkah independen** per fase (1 langkah = 1 commit),
 - **Target:** `src/components/about/github-activity-widget.tsx`, `src/components/layout/social-links.tsx`, `src/app/(public)/about/page.tsx`, `src/components/home/hero-section.tsx`, `src/components/home/cta-section.tsx`, `src/components/layout/footer.tsx`
 - **Commit:** `feat(ui): add multi-account GitHub widget and unified social links`
 - **Checklist:**
-  - [ ] Buat `GitHubActivityWidget` dengan header 2 akun GitHub (`Avin1731` & `Xte-1412`), Contribution Heatmap dengan tab/switcher per akun, dan daftar **Recently Updated Repositories** berformat `owner/repo`.
-  - [ ] Pasang `<SocialLinks />` dengan ikon konsisten di Hero (`/`), About (`/about`), dan Footer, serta perbarui `mailto:avinpaliling2004@gmail.com` di CTA (`/`).
-  - [ ] Verifikasi `tsc --noEmit`, `eslint`, `knip`, `pnpm build`, dan Playwright test **HIJAU** tanpa mengubah assertion test.
+  - [x] Buat `GitHubActivityWidget` dengan header 2 akun GitHub (`Avin1731` & `Xte-1412`), Contribution Heatmap dengan tab/switcher per akun, dan daftar **Recently Updated Repositories** berformat `owner/repo`.
+  - [x] Pasang `<SocialLinks />` dengan ikon konsisten di Hero (`/`), About (`/about`), dan Footer, serta perbarui `mailto:avinpaliling2004@gmail.com` di CTA (`/`).
+  - [ ] Verifikasi `tsc --noEmit`, `eslint`, `knip`, `pnpm build`, dan Playwright test **HIJAU** tanpa mengubah assertion test. (`tsc`, `eslint`, `knip`, dan verifikasi live dev API/SSR lokal lulus; `pnpm build` gagal di sandbox karena `fonts.googleapis.com` tidak terjangkau dan Playwright Chromium E2E menunggu CI).

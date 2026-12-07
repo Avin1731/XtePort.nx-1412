@@ -1,0 +1,262 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { Clock, ExternalLink, FolderGit2, RefreshCw, Star } from "lucide-react";
+import { GithubIcon } from "@/components/icons/brand-icons";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import type { GitHubActivityPayload } from "@/lib/github";
+import { cn } from "@/lib/utils";
+
+const LEVEL_CLASSES: Record<0 | 1 | 2 | 3 | 4, string> = {
+  0: "bg-muted",
+  1: "bg-emerald-500/25",
+  2: "bg-emerald-500/50",
+  3: "bg-emerald-500/75",
+  4: "bg-emerald-500",
+};
+
+function formatRelativeOrDate(iso: string) {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso;
+  const diffHours = Math.floor((Date.now() - date.getTime()) / (1000 * 60 * 60));
+  if (diffHours < 1) return "Just now";
+  if (diffHours < 24) return `${diffHours}h ago`;
+  const diffDays = Math.floor(diffHours / 24);
+  if (diffDays < 30) return `${diffDays}d ago`;
+  return date.toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+}
+
+export function GitHubActivityWidget({
+  initialData,
+}: {
+  initialData: GitHubActivityPayload;
+}) {
+  const [data, setData] = useState<GitHubActivityPayload>(initialData);
+  const [selectedUser, setSelectedUser] = useState<string>(
+    initialData.accounts[0]?.username ?? "Avin1731"
+  );
+  const [refreshing, setRefreshing] = useState(false);
+
+  const activeAccount =
+    data.accounts.find((acc) => acc.username === selectedUser) ??
+    data.accounts[0];
+
+  async function handleRefresh() {
+    setRefreshing(true);
+    try {
+      const res = await fetch("/api/github/activity?limit=5", {
+        cache: "no-store",
+      });
+      if (res.ok) {
+        const fresh = (await res.json()) as GitHubActivityPayload;
+        setData(fresh);
+      }
+    } catch {
+      // Keep existing rendered state on transient network failure
+    } finally {
+      setRefreshing(false);
+    }
+  }
+
+  return (
+    <section id="github-activity" className="space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2">
+          <GithubIcon className="h-5 w-5 text-primary" />
+          <h2 className="text-2xl font-semibold tracking-tight">
+            GitHub Activity
+          </h2>
+        </div>
+
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          disabled={refreshing}
+          onClick={handleRefresh}
+          className="h-8 gap-1.5 text-xs"
+        >
+          <RefreshCw
+            className={cn("h-3.5 w-3.5", refreshing && "animate-spin")}
+          />
+          {refreshing ? "Refreshing..." : "Refresh"}
+        </Button>
+      </div>
+
+      <div className="space-y-6 rounded-2xl border bg-card p-5 shadow-sm md:p-6">
+        {/* Accounts Summary & Redirect Links */}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b pb-4">
+          <div className="flex flex-wrap gap-2">
+            {data.accounts.map((acc) => {
+              const isActive = acc.username === activeAccount?.username;
+              return (
+                <div
+                  key={acc.username}
+                  className={cn(
+                    "flex items-center gap-2 rounded-lg border px-3 py-1.5 text-sm transition",
+                    isActive ? "border-primary/50 bg-primary/5" : "bg-muted/30"
+                  )}
+                >
+                  <button
+                    type="button"
+                    onClick={() => setSelectedUser(acc.username)}
+                    className="font-semibold hover:text-primary"
+                  >
+                    @{acc.username}
+                  </button>
+                  <Badge variant="outline" className="text-[10px]">
+                    {acc.label}
+                  </Badge>
+                  {data.available && (
+                    <span className="text-xs text-muted-foreground">
+                      {acc.publicRepos} repos • {acc.followers} followers
+                    </span>
+                  )}
+                  <Link
+                    href={acc.profileUrl}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                    aria-label={`Open ${acc.username} on GitHub`}
+                    className="text-muted-foreground hover:text-primary"
+                  >
+                    <ExternalLink className="h-3.5 w-3.5" />
+                  </Link>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Contribution Heatmap */}
+        {activeAccount && activeAccount.contributionWeeks.length > 0 ? (
+          <div className="space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+              <span>
+                {activeAccount.totalContributions ?? 0} contributions in the last
+                year (@{activeAccount.username})
+              </span>
+              <div className="flex items-center gap-1">
+                <span>Less</span>
+                {([0, 1, 2, 3, 4] as const).map((lvl) => (
+                  <span
+                    key={lvl}
+                    className={cn("h-2.5 w-2.5 rounded-[2px]", LEVEL_CLASSES[lvl])}
+                  />
+                ))}
+                <span>More</span>
+              </div>
+            </div>
+
+            <div className="overflow-x-auto pb-1">
+              <div className="inline-flex gap-[3px]">
+                {activeAccount.contributionWeeks.map((week, wIdx) => (
+                  <div key={wIdx} className="flex flex-col gap-[3px]">
+                    {week.days.map((day) => (
+                      <div
+                        key={day.date}
+                        title={`${day.count} contributions on ${day.date}`}
+                        className={cn(
+                          "h-2.5 w-2.5 rounded-[2px]",
+                          LEVEL_CLASSES[day.level]
+                        )}
+                      />
+                    ))}
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div className="rounded-lg border border-dashed bg-muted/20 px-4 py-3 text-xs text-muted-foreground">
+            Contribution calendar activates automatically when{" "}
+            <code>GITHUB_TOKEN</code> is configured.
+          </div>
+        )}
+
+        {/* Recently Updated Repositories */}
+        <div className="space-y-3">
+          <div className="flex items-center gap-2 text-sm font-semibold">
+            <FolderGit2 className="h-4 w-4 text-primary" />
+            <span>Recently Updated Repositories</span>
+          </div>
+
+          {!data.available || data.updatedRepos.length === 0 ? (
+            <div className="rounded-lg border border-dashed bg-muted/20 p-5 text-center text-sm text-muted-foreground">
+              Live repository feed is temporarily unavailable. Visit{" "}
+              <Link
+                href="https://github.com/Avin1731"
+                target="_blank"
+                rel="noreferrer noopener"
+                className="font-medium text-primary underline underline-offset-4"
+              >
+                @Avin1731
+              </Link>{" "}
+              or{" "}
+              <Link
+                href="https://github.com/Xte-1412"
+                target="_blank"
+                rel="noreferrer noopener"
+                className="font-medium text-primary underline underline-offset-4"
+              >
+                @Xte-1412
+              </Link>{" "}
+              on GitHub.
+            </div>
+          ) : (
+            <div className="grid gap-3 md:grid-cols-2">
+              {data.updatedRepos.map((repo) => (
+                <Link
+                  key={repo.fullName}
+                  href={repo.url}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  className="flex flex-col justify-between gap-2 rounded-xl border bg-background/60 p-4 transition hover:border-primary/40 hover:bg-muted/30"
+                >
+                  <div className="space-y-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="truncate font-mono text-sm font-semibold text-foreground">
+                        {repo.fullName}
+                      </span>
+                      <ExternalLink className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                    </div>
+                    {repo.description && (
+                      <p className="line-clamp-2 text-xs text-muted-foreground">
+                        {repo.description}
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-muted-foreground">
+                    <div className="flex items-center gap-2">
+                      {repo.language && (
+                        <Badge variant="secondary" className="text-[10px]">
+                          {repo.language}
+                        </Badge>
+                      )}
+                      {repo.stars > 0 && (
+                        <span className="inline-flex items-center gap-1">
+                          <Star className="h-3 w-3" />
+                          {repo.stars}
+                        </span>
+                      )}
+                    </div>
+                    <span className="inline-flex items-center gap-1">
+                      <Clock className="h-3 w-3" />
+                      {formatRelativeOrDate(repo.pushedAt)}
+                    </span>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}

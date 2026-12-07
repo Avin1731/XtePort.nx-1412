@@ -1,3 +1,5 @@
+import { SocialLinks } from "@/components/layout/social-links";
+
 export function Footer() {
   return (
     <footer className="border-t bg-muted/40 py-6 md:py-0">
@@ -23,6 +25,8 @@ export function Footer() {
           </a>
           .
         </p>
+
+        <SocialLinks size="sm" className="justify-center" />
       </div>
     </footer>
   )

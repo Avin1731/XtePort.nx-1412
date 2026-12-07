@@ -34,7 +34,7 @@
 
 ## 4. Acceptance Criteria
 
-- [ ] **AC-1 (Multi-Account & Organization Repos):** `GET /api/github/activity` mengembalikan data untuk akun `Avin1731` dan `Xte-1412`, mencakup repo pribadi maupun organisasi dalam format standar `owner/repo`, terurut `pushedAt DESC`.
-- [ ] **AC-2 (Contribution Heatmap & Realtime):** Widget di `/about` menampilkan ringkasan akun, Contribution Heatmap (saat `GITHUB_TOKEN` tersedia), switcher/tautan ke kedua akun GitHub, dan fetch realtime (`Cache-Control: no-store`).
-- [ ] **AC-3 (Social Links & Consistent Icons):** Seluruh 7 tautan sosial/email (`Avin1731`, `Xte-1412`, LinkedIn, Threads, Instagram, Discord, `avinpaliling2004@gmail.com`) tampil konsisten dengan ikon satu gaya di Hero, About, CTA, dan Footer, tanpa placeholder `avin@example.com` atau `#`.
-- [ ] **AC-4 (Validation, Fallback & Mobile):** `limit` invalid mengembalikan `400`; API fallback aman bila offline (`503`/empty state tanpa crash); `tsc`, `eslint`, `knip`, `pnpm build`, dan Playwright E2E (termasuk `390x844`) lulus.
+- [x] **AC-1 (Multi-Account & Organization Repos):** `GET /api/github/activity` mengembalikan data untuk akun `Avin1731` dan `Xte-1412`, mencakup repo pribadi maupun organisasi dalam format standar `owner/repo`, terurut `pushedAt DESC`.
+- [x] **AC-2 (Contribution Heatmap & Realtime):** Widget di `/about` menampilkan ringkasan akun, Contribution Heatmap (saat `GITHUB_TOKEN` tersedia), switcher/tautan ke kedua akun GitHub, dan fetch realtime (`Cache-Control: no-store`).
+- [x] **AC-3 (Social Links & Consistent Icons):** Seluruh 7 tautan sosial/email (`Avin1731`, `Xte-1412`, LinkedIn, Threads, Instagram, Discord, `avinpaliling2004@gmail.com`) tampil konsisten dengan ikon satu gaya di Hero, About, CTA, dan Footer, tanpa placeholder `avin@example.com` atau `#`.
+- [ ] **AC-4 (Validation, Fallback & Mobile):** `limit` invalid mengembalikan `400`; API fallback aman bila offline (`503`/empty state tanpa crash); `tsc`, `eslint`, `knip`, `pnpm build`, dan Playwright E2E (termasuk `390x844`) lulus. *(Lokal: `tsc`, `eslint`, `knip`, HTTP `200`/`400` API & SSR `/` `/about` lulus; `pnpm build` & Playwright Chromium E2E menunggu CI).*

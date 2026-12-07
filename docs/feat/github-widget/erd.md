@@ -56,4 +56,4 @@ export interface GitHubActivityPayload {
 - `GITHUB_USERNAMES`: Opsional, comma-separated, default `"Avin1731,Xte-1412"`.
 - `GITHUB_USERNAME`: Backward-compatible fallback bila hanya 1 akun yang diset.
 - `GITHUB_TOKEN`: Sangat disarankan untuk produksi (`read:user`), mengaktifkan Contribution Calendar 1 tahun untuk kedua akun + repo organisasi dan batas 5.000 req/jam.
-- *(Catatan Email Admin)*: `ADMIN_EMAIL` di `.env` & Vercel diperbarui oleh pemilik ke `avinpaliling2004@gmail.com`; alamat publik di kode diseragamkan lewat `src/lib/socials.ts`.
+- *(Catatan Email)*: `ADMIN_EMAIL` di `.env` & Vercel tetap dipertahankan di email operasional aktif (tidak perlu diubah); sedangkan alamat kontak publik di website diseragamkan ke `avinpaliling2004@gmail.com` lewat `src/lib/socials.ts`.

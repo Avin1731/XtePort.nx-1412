@@ -5,8 +5,13 @@ import { BriefcaseBusiness, ExternalLink, MapPin, UserRound } from "lucide-react
 import { getCertificates } from "@/actions/certificates";
 import { getPublicProfileData } from "@/actions/profile";
 import { CertificatesGallery } from "@/components/about/certificates-gallery";
+import { GitHubActivityWidget } from "@/components/about/github-activity-widget";
+import { SocialLinks } from "@/components/layout/social-links";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { getGitHubActivity } from "@/lib/github";
+
+export const dynamic = "force-dynamic";
 
 function formatMonthYear(dateValue: Date | null) {
   if (!dateValue) return "Present";
@@ -41,9 +46,10 @@ export default async function AboutPage({
 }: {
   searchParams: Promise<{ certCategory?: string }>;
 }) {
-  const [data, certificates, params] = await Promise.all([
+  const [data, certificates, githubActivity, params] = await Promise.all([
     getPublicProfileData(),
     getCertificates(),
+    getGitHubActivity(5),
     searchParams,
   ]);
 
@@ -93,6 +99,8 @@ export default async function AboutPage({
         </div>
 
         <p className="mt-6 whitespace-pre-wrap text-base leading-relaxed text-muted-foreground">{bio}</p>
+
+        <SocialLinks className="mt-5 border-t pt-4" />
       </header>
 
       <section className="space-y-5">
@@ -138,6 +146,8 @@ export default async function AboutPage({
         certificates={certificates}
         initialCategory={params.certCategory}
       />
+
+      <GitHubActivityWidget initialData={githubActivity} />
     </div>
   );
 }
