@@ -40,9 +40,9 @@ Rencana dibagi menjadi **5 langkah independen** per fase. Setiap langkah dapat d
 - **Target:** `src/actions/semesters.ts`, `src/actions/projects.ts`, `src/actions/certificates.ts`, `src/actions/blog.ts`, `src/app/api/semesters/**`, `src/app/api/projects/route.ts`, `src/app/api/certificates/**`, `src/app/api/posts/[id]/project-link/route.ts`
 - **Commit:** `feat(api): implement semesters, multi-period/repo projects, certificates, and post link APIs`
 - **Checklist:**
-  - [ ] Implementasikan CRUD `semesters` + sinkronisasi `sortDate` pada `projects` dari periode terbaru.
-  - [ ] Implementasikan query `getPublicProjects({ category, semester, q })` beserta `semesters`, `periods`, `repos`, dan `relatedPosts` (`{ slug, title }[]`).
-  - [ ] Implementasikan seluruh endpoint sesuai kontrak `openapi.yaml` (`200`, `201`, `400`, `401`, `403`, `404`, `409`).
+  - [x] Implementasikan CRUD `semesters` + sinkronisasi `sortDate` pada `projects` dari periode terbaru.
+  - [x] Implementasikan query `getPublicProjects({ category, semester, q })` beserta `semesters`, `periods`, `repos`, dan `relatedPosts` (`{ slug, title }[]`).
+  - [x] Implementasikan seluruh endpoint sesuai kontrak `openapi.yaml` (`200`, `201`, `400`, `401`, `403`, `404`, `409`).
 - **Selesai / Gagal:** Semua test endpoint API lulus & `tsc --noEmit` bersih.
 
 ---
