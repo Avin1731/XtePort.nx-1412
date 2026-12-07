@@ -23,6 +23,7 @@ export interface GitHubUpdatedRepo {
   owner: string;
   description: string | null;
   language: string | null;
+  languages: string[];
   stars: number;
   url: string;
   pushedAt: string;
@@ -108,6 +109,9 @@ async function fetchAccountGraphQL(
             isFork
             owner { login }
             primaryLanguage { name }
+            languages(first: 10, orderBy: { field: SIZE, direction: DESC }) {
+              nodes { name }
+            }
           }
         }
         contributionsCollection {
@@ -133,6 +137,9 @@ async function fetchAccountGraphQL(
               isFork
               owner { login }
               primaryLanguage { name }
+              languages(first: 10, orderBy: { field: SIZE, direction: DESC }) {
+                nodes { name }
+              }
             }
           }
           pullRequestContributionsByRepository(maxRepositories: 20) {
@@ -147,6 +154,9 @@ async function fetchAccountGraphQL(
               isFork
               owner { login }
               primaryLanguage { name }
+              languages(first: 10, orderBy: { field: SIZE, direction: DESC }) {
+                nodes { name }
+              }
             }
           }
         }
@@ -179,6 +189,7 @@ async function fetchAccountGraphQL(
     isFork?: boolean;
     owner: { login: string };
     primaryLanguage: { name: string } | null;
+    languages?: { nodes: Array<{ name: string }> } | null;
   };
 
   const json = (await response.json()) as {
@@ -236,12 +247,19 @@ async function fetchAccountGraphQL(
   for (const repo of sourceNodes) {
     if (repo.isPrivate || repo.isFork) continue;
     if (!uniqueRepos.has(repo.nameWithOwner)) {
+      const languageList =
+        repo.languages?.nodes.map((lang) => lang.name).filter(Boolean) ?? [];
+      const primary = repo.primaryLanguage?.name ?? languageList[0] ?? null;
+      const languages =
+        languageList.length > 0 ? languageList : primary ? [primary] : [];
+
       uniqueRepos.set(repo.nameWithOwner, {
         name: repo.name,
         fullName: repo.nameWithOwner,
         owner: repo.owner.login,
         description: repo.description,
-        language: repo.primaryLanguage?.name ?? null,
+        language: primary,
+        languages,
         stars: repo.stargazerCount,
         url: repo.url,
         pushedAt: repo.pushedAt,
@@ -334,6 +352,7 @@ async function fetchAccountRest(
       owner: r.owner?.login || r.full_name.split("/")[0] || userData.login,
       description: r.description,
       language: r.language,
+      languages: r.language ? [r.language] : [],
       stars: r.stargazers_count,
       url: r.html_url,
       pushedAt: r.pushed_at,

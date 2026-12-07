@@ -255,12 +255,40 @@ export function GitHubActivityWidget({
                   </div>
 
                   <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-muted-foreground">
-                    <div className="flex items-center gap-2">
-                      {repo.language && (
-                        <Badge variant="secondary" className="text-[10px]">
-                          {repo.language}
-                        </Badge>
-                      )}
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {(() => {
+                        const tags =
+                          repo.languages && repo.languages.length > 0
+                            ? repo.languages
+                            : repo.language
+                              ? [repo.language]
+                              : [];
+                        const visibleTags = tags.slice(0, 3);
+                        const extraCount = tags.length - visibleTags.length;
+
+                        return (
+                          <>
+                            {visibleTags.map((tag) => (
+                              <Badge
+                                key={`${repo.fullName}-${tag}`}
+                                variant="secondary"
+                                className="text-[10px]"
+                              >
+                                {tag}
+                              </Badge>
+                            ))}
+                            {extraCount > 0 && (
+                              <Badge
+                                variant="outline"
+                                className="text-[10px]"
+                                title={tags.slice(3).join(", ")}
+                              >
+                                +{extraCount}
+                              </Badge>
+                            )}
+                          </>
+                        );
+                      })()}
                       {repo.stars > 0 && (
                         <span className="inline-flex items-center gap-1">
                           <Star className="h-3 w-3" />
