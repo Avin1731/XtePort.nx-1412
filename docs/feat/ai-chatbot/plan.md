@@ -39,9 +39,9 @@ Rencana dibagi menjadi **5 langkah independen**. Setiap langkah dapat diverifika
 - **Target:** `src/lib/ai-context.ts`, `src/lib/ai-rate-limit.ts`, `src/lib/ai-chatbot.ts`
 - **Commit:** `feat(ai): add portfolio RAG context builder, prompt guardrails, and quota rate limiter`
 - **Checklist:**
-  - [ ] Buat `getPortfolioRagContext()` yang merangkum `profile`, `experience`, `techStack`, `projects` (+ semesters/repos), `certificates`, dan `posts` published dalam format ringkas hemat token (dengan cache TTL).
-  - [ ] Buat rate limiter PostgreSQL (`ai_chat_usage`) untuk batas per-IP (`cooldown`, batas per-jam, batas per-hari) + batas kuota harian global.
-  - [ ] Buat modul Gemini (`fetch` ke Gemini API free tier, `maxOutputTokens` terbatasi, JSON structured output `{ reply, references, suggestContact, offTopic }`, serta pre-filter *prompt injection* / karakter spam).
+  - [x] Buat `getPortfolioRagContext()` yang merangkum `profile`, `experience`, `techStack`, `projects` (+ semesters/repos), `certificates`, dan `posts` published dalam format ringkas hemat token (dengan cache TTL).
+  - [x] Buat rate limiter PostgreSQL (`ai_chat_usage`) untuk batas per-IP (`cooldown`, batas per-jam, batas per-hari) + batas kuota harian global.
+  - [x] Buat modul Gemini (`fetch` ke Gemini API free tier, `maxOutputTokens` terbatasi, JSON structured output `{ reply, references, suggestContact, offTopic }`, serta pre-filter *prompt injection* / karakter spam).
 - **Selesai / Gagal:** Modul lulus `tsc --noEmit` & `eslint` tanpa dependency tambahan yang berat.
 
 ---
