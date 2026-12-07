@@ -93,7 +93,7 @@ async function fetchAccountGraphQL(
           first: 10
           privacy: PUBLIC
           isFork: false
-          ownerAffiliations: [OWNER, ORGANIZATION_MEMBER, COLLABORATOR]
+          ownerAffiliations: [OWNER, COLLABORATOR]
           orderBy: { field: PUSHED_AT, direction: DESC }
         ) {
           totalCount
@@ -104,6 +104,8 @@ async function fetchAccountGraphQL(
             url
             stargazerCount
             pushedAt
+            isPrivate
+            isFork
             owner { login }
             primaryLanguage { name }
           }
@@ -117,6 +119,34 @@ async function fetchAccountGraphQL(
                 contributionCount
                 contributionLevel
               }
+            }
+          }
+          commitContributionsByRepository(maxRepositories: 20) {
+            repository {
+              name
+              nameWithOwner
+              description
+              url
+              stargazerCount
+              pushedAt
+              isPrivate
+              isFork
+              owner { login }
+              primaryLanguage { name }
+            }
+          }
+          pullRequestContributionsByRepository(maxRepositories: 20) {
+            repository {
+              name
+              nameWithOwner
+              description
+              url
+              stargazerCount
+              pushedAt
+              isPrivate
+              isFork
+              owner { login }
+              primaryLanguage { name }
             }
           }
         }
@@ -138,6 +168,19 @@ async function fetchAccountGraphQL(
 
   if (!response.ok) return null;
 
+  type GraphQLRepoNode = {
+    name: string;
+    nameWithOwner: string;
+    description: string | null;
+    url: string;
+    stargazerCount: number;
+    pushedAt: string;
+    isPrivate?: boolean;
+    isFork?: boolean;
+    owner: { login: string };
+    primaryLanguage: { name: string } | null;
+  };
+
   const json = (await response.json()) as {
     data?: {
       user?: {
@@ -146,16 +189,7 @@ async function fetchAccountGraphQL(
         followers: { totalCount: number };
         repositories: {
           totalCount: number;
-          nodes: Array<{
-            name: string;
-            nameWithOwner: string;
-            description: string | null;
-            url: string;
-            stargazerCount: number;
-            pushedAt: string;
-            owner: { login: string };
-            primaryLanguage: { name: string } | null;
-          }>;
+          nodes: GraphQLRepoNode[];
         };
         contributionsCollection: {
           contributionCalendar: {
@@ -168,6 +202,12 @@ async function fetchAccountGraphQL(
               }>;
             }>;
           };
+          commitContributionsByRepository: Array<{
+            repository: GraphQLRepoNode;
+          }>;
+          pullRequestContributionsByRepository: Array<{
+            repository: GraphQLRepoNode;
+          }>;
         };
       };
     };
@@ -176,16 +216,42 @@ async function fetchAccountGraphQL(
   const user = json.data?.user;
   if (!user) return null;
 
-  const repos: GitHubUpdatedRepo[] = user.repositories.nodes.map((repo) => ({
-    name: repo.name,
-    fullName: repo.nameWithOwner,
-    owner: repo.owner.login,
-    description: repo.description,
-    language: repo.primaryLanguage?.name ?? null,
-    stars: repo.stargazerCount,
-    url: repo.url,
-    pushedAt: repo.pushedAt,
-  }));
+  const contributedNodes: GraphQLRepoNode[] = [
+    ...user.contributionsCollection.commitContributionsByRepository.map(
+      (item) => item.repository
+    ),
+    ...user.contributionsCollection.pullRequestContributionsByRepository.map(
+      (item) => item.repository
+    ),
+  ];
+
+  // Prioritize repos the account actually contributed to (commits/PRs);
+  // fall back to direct OWNER/COLLABORATOR repos if no recent contributions exist.
+  const sourceNodes =
+    contributedNodes.length > 0
+      ? [...contributedNodes, ...user.repositories.nodes]
+      : user.repositories.nodes;
+
+  const uniqueRepos = new Map<string, GitHubUpdatedRepo>();
+  for (const repo of sourceNodes) {
+    if (repo.isPrivate || repo.isFork) continue;
+    if (!uniqueRepos.has(repo.nameWithOwner)) {
+      uniqueRepos.set(repo.nameWithOwner, {
+        name: repo.name,
+        fullName: repo.nameWithOwner,
+        owner: repo.owner.login,
+        description: repo.description,
+        language: repo.primaryLanguage?.name ?? null,
+        stars: repo.stargazerCount,
+        url: repo.url,
+        pushedAt: repo.pushedAt,
+      });
+    }
+  }
+
+  const repos: GitHubUpdatedRepo[] = Array.from(uniqueRepos.values()).sort(
+    (a, b) => new Date(b.pushedAt).getTime() - new Date(a.pushedAt).getTime()
+  );
 
   const account: GitHubAccountSummary = {
     username: user.login,
