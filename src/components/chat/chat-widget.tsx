@@ -1,117 +1,260 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
+import Link from "next/link";
+import {
+  Bot,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  ExternalLink,
+  Mail,
+  MessageCircle,
+  Send,
+  Sparkles,
+  X,
+} from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
+import { sendMessage } from "@/actions/message";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { MessageCircle, X, Send, Bot, Sparkles, ChevronLeft, ChevronRight } from "lucide-react";
-import { AnimatePresence, motion } from "framer-motion";
 import { cn } from "@/lib/utils";
-import { sendMessage } from "@/actions/message"; // <--- Import Action
 
-// --- TYPE & DATA ---
+interface ReferenceLink {
+  label: string;
+  href: string;
+}
+
 type Message = {
   id: string;
   text: string;
-  sender: 'bot' | 'user';
+  sender: "bot" | "user";
+  references?: ReferenceLink[];
+  forwardText?: string;
+  forwarded?: boolean;
 };
 
-const FAQ_DATA = [
-  { id: 1, question: "Who are you?", answer: "I'm Avin, a Fullstack Developer specializing in Next.js & Laravel." },
-  { id: 2, question: "Tech stack?", answer: "My arsenal: Next.js 15, Tailwind v4, TypeScript, Drizzle ORM, and Kotlin." },
-  { id: 3, question: "Open for work?", answer: "Always! I'm open for freelance or full-time opportunities. Let's talk." },
-  { id: 4, question: "Contact info?", answer: "You can email me at example@email.com or reach out via LinkedIn." },
-  { id: 5, question: "Location?", answer: "I am currently based in Indonesia, available for remote work worldwide." },
-  { id: 6, question: "Pricing?", answer: "Depends on the project scope. Let's discuss your needs first!" },
+interface FaqPreset {
+  id: number;
+  question: string;
+  answer: string;
+  references?: ReferenceLink[];
+  suggestContact?: boolean;
+}
+
+const FAQ_DATA: FaqPreset[] = [
+  {
+    id: 1,
+    question: "Who are you?",
+    answer:
+      "I'm Avin, a Fullstack Developer specializing in Next.js, TypeScript, PostgreSQL, and Kotlin.",
+    references: [{ label: "About Avin", href: "/about" }],
+  },
+  {
+    id: 2,
+    question: "Featured projects?",
+    answer:
+      "You can explore Avin's curated builds by category (Kampus, Lomba, Eksperimen, Fork), semester timeline, and multi-repository links on the Projects page.",
+    references: [{ label: "Explore Projects", href: "/projects" }],
+  },
+  {
+    id: 3,
+    question: "Lomba & sertifikat?",
+    answer:
+      "Avin's competition achievements, certifications, and related project stories are showcased in the Certificates & Awards gallery.",
+    references: [
+      { label: "Certificates & Awards", href: "/about#certificates" },
+      { label: "Blog Stories", href: "/blog" },
+    ],
+  },
+  {
+    id: 4,
+    question: "Tech stack?",
+    answer:
+      "Core stack: Next.js 16, React 19, TypeScript, Tailwind CSS v4, Drizzle ORM, PostgreSQL (Neon), Auth.js, and Resend.",
+    references: [{ label: "Projects", href: "/projects" }],
+  },
+  {
+    id: 5,
+    question: "Open for work?",
+    answer:
+      "Yes! Avin is open to freelance collaborations, internships, and fullstack opportunities. You can forward a message directly below.",
+    suggestContact: true,
+  },
 ];
 
 export function ChatWidget() {
   const [isOpen, setIsOpen] = useState(false);
   const [isTyping, setIsTyping] = useState(false);
-  const [inputValue, setInputValue] = useState(""); // <--- State Input
+  const [forwardingId, setForwardingId] = useState<string | null>(null);
+  const [inputValue, setInputValue] = useState("");
   const [messages, setMessages] = useState<Message[]>([
-    { id: 'init', text: "👋 Hi there! I'm A-1412's AI assistant. How can I help you today?", sender: 'bot' }
+    {
+      id: "init",
+      text: "Hi there! I'm A-1412's AI assistant. Ask anything about Avin's projects, semesters, certificates, or blog posts.",
+      sender: "bot",
+    },
   ]);
-  
+
   const scrollRef = useRef<HTMLDivElement>(null);
   const chipsContainerRef = useRef<HTMLDivElement>(null);
 
-  // Auto scroll ke bawah
   useEffect(() => {
     if (scrollRef.current) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
   }, [messages, isTyping, isOpen]);
 
-  // Handle Klik Chip Pertanyaan
-  const handleQuestionClick = async (q: string, a: string) => {
-    const userMsg: Message = { id: crypto.randomUUID(), text: q, sender: 'user' };
+  const handleQuestionClick = async (preset: FaqPreset) => {
+    const userMsg: Message = {
+      id: crypto.randomUUID(),
+      text: preset.question,
+      sender: "user",
+    };
     setMessages((prev) => [...prev, userMsg]);
     setIsTyping(true);
 
-    await new Promise((resolve) => setTimeout(resolve, 800));
+    await new Promise((resolve) => setTimeout(resolve, 300));
 
-    const botMsg: Message = { id: crypto.randomUUID(), text: a, sender: 'bot' };
+    const botMsg: Message = {
+      id: crypto.randomUUID(),
+      text: preset.answer,
+      sender: "bot",
+      references: preset.references,
+      forwardText: preset.suggestContact ? preset.question : undefined,
+    };
     setMessages((prev) => [...prev, botMsg]);
     setIsTyping(false);
   };
 
-  // --- HANDLE KIRIM PESAN MANUAL ---
-  const handleSendMessage = async (e: React.FormEvent) => {
-    e.preventDefault();
-    
-    if (!inputValue.trim()) return;
-
-    // 1. Tambah pesan User ke UI (Optimistic)
-    const userMsg: Message = { id: crypto.randomUUID(), text: inputValue, sender: 'user' };
-    setMessages((prev) => [...prev, userMsg]);
-    setInputValue(""); // Clear input
-    setIsTyping(true);
-
-    // 2. Kirim ke Backend (Server Action)
+  const handleForwardToAdmin = async (msgId: string, originalText: string) => {
+    setForwardingId(msgId);
     try {
-        const result = await sendMessage(userMsg.text);
-
-        // 3. Respon Bot berdasarkan hasil
-        await new Promise((resolve) => setTimeout(resolve, 1000)); // Delay alami
-
-        if (result.success) {
-            const botMsg: Message = { 
-                id: crypto.randomUUID(), 
-                text: "Thanks! I've received your message. I'll get back to you soon.", 
-                sender: 'bot' 
-            };
-            setMessages((prev) => [...prev, botMsg]);
-        } else {
-            const errorMsg: Message = { 
-                id: crypto.randomUUID(), 
-                text: "Oops, something went wrong. Please try again later.", 
-                sender: 'bot' 
-            };
-            setMessages((prev) => [...prev, errorMsg]);
-        }
-    } catch (error) {
-        console.error(error);
-        const errorMsg: Message = { id: crypto.randomUUID(), text: "Connection error.", sender: 'bot' };
-        setMessages((prev) => [...prev, errorMsg]);
+      const result = await sendMessage(originalText);
+      if (result.success) {
+        setMessages((prev) => [
+          ...prev.map((m) => (m.id === msgId ? { ...m, forwarded: true } : m)),
+          {
+            id: crypto.randomUUID(),
+            text: "Your message has been forwarded directly to Avin! He will receive an alert and follow up soon.",
+            sender: "bot",
+          },
+        ]);
+      } else {
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: crypto.randomUUID(),
+            text: "Could not forward message right now. Please try again shortly.",
+            sender: "bot",
+          },
+        ]);
+      }
+    } catch {
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: crypto.randomUUID(),
+          text: "Connection error while forwarding message.",
+          sender: "bot",
+        },
+      ]);
+    } finally {
+      setForwardingId(null);
     }
-    
-    setIsTyping(false);
   };
 
-  // --- LOGIC SCROLL HALUS ---
-  const scrollChips = (direction: 'left' | 'right') => {
+  const handleSendMessage = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = inputValue.trim();
+    if (!trimmed) return;
+
+    const recentHistory = messages
+      .filter((m) => m.id !== "init")
+      .slice(-4)
+      .map((m) => ({
+        role: m.sender === "user" ? ("user" as const) : ("assistant" as const),
+        text: m.text.slice(0, 450),
+      }));
+
+    const userMsg: Message = {
+      id: crypto.randomUUID(),
+      text: trimmed,
+      sender: "user",
+    };
+    setMessages((prev) => [...prev, userMsg]);
+    setInputValue("");
+    setIsTyping(true);
+
+    try {
+      const res = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          message: trimmed,
+          history: recentHistory,
+        }),
+      });
+
+      const payload = (await res.json()) as {
+        reply?: string;
+        references?: ReferenceLink[];
+        suggestContact?: boolean;
+        error?: string;
+      };
+
+      if (res.ok && payload.reply) {
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: crypto.randomUUID(),
+            text: payload.reply!,
+            sender: "bot",
+            references: payload.references,
+            forwardText: payload.suggestContact ? trimmed : undefined,
+          },
+        ]);
+      } else {
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: crypto.randomUUID(),
+            text:
+              payload.error ||
+              "AI assistant is currently unavailable. Would you like to send this message directly to Avin?",
+            sender: "bot",
+            forwardText: trimmed,
+          },
+        ]);
+      }
+    } catch {
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: crypto.randomUUID(),
+          text: "Connection error. You can still send your message directly to Avin.",
+          sender: "bot",
+          forwardText: trimmed,
+        },
+      ]);
+    } finally {
+      setIsTyping(false);
+    }
+  };
+
+  const scrollChips = (direction: "left" | "right") => {
     if (chipsContainerRef.current) {
       chipsContainerRef.current.scrollBy({
-        left: direction === 'left' ? -150 : 150,
-        behavior: 'smooth'
+        left: direction === "left" ? -150 : 150,
+        behavior: "smooth",
       });
     }
   };
 
   return (
-    <div 
+    <div
       className="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-4"
-      style={{ position: 'fixed', bottom: '24px', right: '24px', zIndex: 9999 }}
+      style={{ position: "fixed", bottom: "24px", right: "24px", zIndex: 9999 }}
     >
       <AnimatePresence>
         {isOpen && (
@@ -122,136 +265,196 @@ export function ChatWidget() {
             transition={{ type: "spring", stiffness: 300, damping: 25 }}
             className="origin-bottom-right"
           >
-            {/* CONTAINER */}
-            <div className="w-[360px] h-[500px] flex flex-col rounded-3xl border border-border/50 bg-card/95 backdrop-blur-xl shadow-2xl overflow-hidden ring-1 ring-white/10">
-              
+            <div className="flex h-[500px] w-[min(360px,calc(100vw-2rem))] flex-col overflow-hidden rounded-3xl border border-border/50 bg-card/95 shadow-2xl ring-1 ring-white/10 backdrop-blur-xl">
               {/* HEADER */}
-              <div className="bg-primary/10 p-4 flex items-center justify-between border-b border-border/50">
+              <div className="flex items-center justify-between border-b border-border/50 bg-primary/10 p-4">
                 <div className="flex items-center gap-3">
-                    <div className="relative">
-                        <div className="h-10 w-10 rounded-full bg-background flex items-center justify-center border border-primary/20 shadow-sm">
-                            <Bot className="h-6 w-6 text-primary" />
-                        </div>
-                        <span className="absolute bottom-0 right-0 h-3 w-3 rounded-full bg-green-500 border-2 border-background"></span>
+                  <div className="relative">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-full border border-primary/20 bg-background shadow-sm">
+                      <Bot className="h-6 w-6 text-primary" />
                     </div>
-                    <div>
-                        <h3 className="font-bold text-sm text-foreground">A-1412 Assistant</h3>
-                        <p className="text-[11px] text-muted-foreground flex items-center gap-1">
-                            <Sparkles className="h-3 w-3 text-yellow-500 fill-yellow-500" /> AI Powered
-                        </p>
-                    </div>
+                    <span className="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-background bg-green-500" />
+                  </div>
+                  <div>
+                    <h3 className="text-sm font-bold text-foreground">
+                      A-1412 Assistant
+                    </h3>
+                    <p className="flex items-center gap-1 text-[11px] text-muted-foreground">
+                      <Sparkles className="h-3 w-3 fill-yellow-500 text-yellow-500" />
+                      Portfolio RAG • Free Tier Safe
+                    </p>
+                  </div>
                 </div>
-                <Button 
-                    variant="ghost" 
-                    size="icon" 
-                    className="h-8 w-8 rounded-full hover:bg-background/50 text-muted-foreground" 
-                    onClick={() => setIsOpen(false)}
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-8 w-8 rounded-full text-muted-foreground hover:bg-background/50"
+                  onClick={() => setIsOpen(false)}
                 >
                   <X className="h-5 w-5" />
                 </Button>
               </div>
-              
+
               {/* CHAT AREA */}
-              <div ref={scrollRef} className="flex-1 p-4 overflow-y-auto space-y-4 scroll-smooth bg-gradient-to-b from-transparent to-background/5">
+              <div
+                ref={scrollRef}
+                className="flex-1 space-y-4 overflow-y-auto scroll-smooth bg-gradient-to-b from-transparent to-background/5 p-4"
+              >
                 {messages.map((msg) => (
-                  <motion.div 
+                  <motion.div
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
-                    key={msg.id} 
-                    className={cn("flex gap-3", msg.sender === 'user' ? "justify-end" : "justify-start")}
-                  >
-                    {msg.sender === 'bot' && (
-                        <div className="h-7 w-7 rounded-full bg-secondary flex items-center justify-center shrink-0 mt-1 border border-border">
-                            <Bot className="h-4 w-4 text-muted-foreground" />
-                        </div>
+                    key={msg.id}
+                    className={cn(
+                      "flex gap-3",
+                      msg.sender === "user" ? "justify-end" : "justify-start"
                     )}
-                    
-                    <div className={cn(
-                        "p-3.5 text-sm max-w-[85%] leading-relaxed shadow-sm",
-                        msg.sender === 'user' 
-                            ? "bg-primary text-primary-foreground rounded-2xl rounded-br-sm" 
-                            : "bg-secondary/80 text-secondary-foreground border border-border/50 rounded-2xl rounded-tl-sm backdrop-blur-sm"
-                    )}>
-                      {msg.text}
+                  >
+                    {msg.sender === "bot" && (
+                      <div className="mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-border bg-secondary">
+                        <Bot className="h-4 w-4 text-muted-foreground" />
+                      </div>
+                    )}
+
+                    <div className="max-w-[85%] space-y-2">
+                      <div
+                        className={cn(
+                          "p-3.5 text-sm leading-relaxed shadow-sm",
+                          msg.sender === "user"
+                            ? "rounded-2xl rounded-br-sm bg-primary text-primary-foreground"
+                            : "rounded-2xl rounded-tl-sm border border-border/50 bg-secondary/80 text-secondary-foreground backdrop-blur-sm"
+                        )}
+                      >
+                        {msg.text}
+                      </div>
+
+                      {msg.references && msg.references.length > 0 && (
+                        <div className="flex flex-wrap gap-1.5">
+                          {msg.references.map((ref) => (
+                            <Link
+                              key={ref.href}
+                              href={ref.href}
+                              className="inline-flex items-center gap-1 rounded-full border bg-background px-2.5 py-1 text-[11px] font-medium text-primary transition hover:bg-primary hover:text-primary-foreground"
+                            >
+                              {ref.label}
+                              <ExternalLink className="h-2.5 w-2.5" />
+                            </Link>
+                          ))}
+                        </div>
+                      )}
+
+                      {msg.forwardText && !msg.forwarded && (
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          disabled={forwardingId === msg.id}
+                          onClick={() =>
+                            handleForwardToAdmin(msg.id, msg.forwardText!)
+                          }
+                          className="h-7 gap-1.5 rounded-full text-[11px]"
+                        >
+                          <Mail className="h-3 w-3" />
+                          {forwardingId === msg.id
+                            ? "Forwarding..."
+                            : "Send directly to Avin"}
+                        </Button>
+                      )}
+
+                      {msg.forwarded && (
+                        <span className="inline-flex items-center gap-1 text-[11px] text-green-600 dark:text-green-400">
+                          <CheckCircle2 className="h-3 w-3" />
+                          Forwarded
+                        </span>
+                      )}
                     </div>
                   </motion.div>
                 ))}
 
                 {isTyping && (
-                    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex gap-3">
-                        <div className="h-7 w-7 rounded-full bg-secondary flex items-center justify-center shrink-0 mt-1">
-                            <Bot className="h-4 w-4 text-muted-foreground" />
-                        </div>
-                        <div className="bg-secondary/50 p-3 rounded-2xl rounded-tl-sm flex gap-1 items-center h-9 border border-border">
-                            <span className="w-1.5 h-1.5 bg-foreground/40 rounded-full animate-bounce [animation-delay:-0.3s]"></span>
-                            <span className="w-1.5 h-1.5 bg-foreground/40 rounded-full animate-bounce [animation-delay:-0.15s]"></span>
-                            <span className="w-1.5 h-1.5 bg-foreground/40 rounded-full animate-bounce"></span>
-                        </div>
-                    </motion.div>
+                  <motion.div
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    className="flex gap-3"
+                  >
+                    <div className="mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-secondary">
+                      <Bot className="h-4 w-4 text-muted-foreground" />
+                    </div>
+                    <div className="flex h-9 items-center gap-1 rounded-2xl rounded-tl-sm border border-border bg-secondary/50 p-3">
+                      <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-foreground/40 [animation-delay:-0.3s]" />
+                      <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-foreground/40 [animation-delay:-0.15s]" />
+                      <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-foreground/40" />
+                    </div>
+                  </motion.div>
                 )}
               </div>
 
               {/* FOOTER */}
-              <div className="p-4 pt-2 bg-background/40 backdrop-blur-md border-t border-border/50">
-                 
-                 {/* Chips Container with Arrows */}
-                 <div className="relative flex items-center w-full mb-3 group">
-                    <button 
-                        onClick={() => scrollChips('left')}
-                        className="absolute left-0 z-10 p-1.5 rounded-full bg-background/90 shadow-md border border-border hover:bg-primary hover:text-primary-foreground transition-all active:scale-95 disabled:opacity-0"
-                    >
-                        <ChevronLeft className="h-3 w-3" />
-                    </button>
+              <div className="border-t border-border/50 bg-background/40 p-4 pt-2 backdrop-blur-md">
+                <div className="group relative mb-3 flex w-full items-center">
+                  <button
+                    type="button"
+                    aria-label="Scroll quick questions left"
+                    onClick={() => scrollChips("left")}
+                    className="absolute left-0 z-10 rounded-full border border-border bg-background/90 p-1.5 shadow-md transition-all hover:bg-primary hover:text-primary-foreground active:scale-95"
+                  >
+                    <ChevronLeft className="h-3 w-3" />
+                  </button>
 
-                    <div 
-                        ref={chipsContainerRef}
-                        className="flex gap-2 overflow-x-auto w-full px-8 no-scrollbar"
-                        style={{
-                            scrollbarWidth: 'none',
-                            maskImage: 'linear-gradient(to right, transparent, black 10%, black 90%, transparent)',
-                            WebkitMaskImage: 'linear-gradient(to right, transparent, black 10%, black 90%, transparent)'
-                        }}
-                    >
-                        {FAQ_DATA.map((item) => (
-                            <motion.button
-                                whileHover={{ scale: 1.05 }}
-                                whileTap={{ scale: 0.95 }}
-                                key={item.id}
-                                disabled={isTyping}
-                                onClick={() => handleQuestionClick(item.question, item.answer)}
-                                className="whitespace-nowrap px-3 py-1.5 bg-secondary text-secondary-foreground text-[11px] font-medium rounded-full hover:bg-primary hover:text-primary-foreground transition-colors border border-border shrink-0 shadow-sm cursor-pointer"
-                            >
-                                {item.question}
-                            </motion.button>
-                        ))}
-                    </div>
+                  <div
+                    ref={chipsContainerRef}
+                    className="no-scrollbar flex w-full gap-2 overflow-x-auto px-8"
+                    style={{
+                      scrollbarWidth: "none",
+                      maskImage:
+                        "linear-gradient(to right, transparent, black 10%, black 90%, transparent)",
+                      WebkitMaskImage:
+                        "linear-gradient(to right, transparent, black 10%, black 90%, transparent)",
+                    }}
+                  >
+                    {FAQ_DATA.map((item) => (
+                      <motion.button
+                        type="button"
+                        whileHover={{ scale: 1.05 }}
+                        whileTap={{ scale: 0.95 }}
+                        key={item.id}
+                        disabled={isTyping}
+                        onClick={() => handleQuestionClick(item)}
+                        className="shrink-0 cursor-pointer whitespace-nowrap rounded-full border border-border bg-secondary px-3 py-1.5 text-[11px] font-medium text-secondary-foreground shadow-sm transition-colors hover:bg-primary hover:text-primary-foreground"
+                      >
+                        {item.question}
+                      </motion.button>
+                    ))}
+                  </div>
 
-                    <button 
-                        onClick={() => scrollChips('right')}
-                        className="absolute right-0 z-10 p-1.5 rounded-full bg-background/90 shadow-md border border-border hover:bg-primary hover:text-primary-foreground transition-all active:scale-95"
-                    >
-                        <ChevronRight className="h-3 w-3" />
-                    </button>
-                 </div>
-                
-                {/* Input Field dengan Handler Submit */}
-                <form 
-                    className="relative flex items-center gap-2" 
-                    onSubmit={handleSendMessage} // <--- Submit Handler
+                  <button
+                    type="button"
+                    aria-label="Scroll quick questions right"
+                    onClick={() => scrollChips("right")}
+                    className="absolute right-0 z-10 rounded-full border border-border bg-background/90 p-1.5 shadow-md transition-all hover:bg-primary hover:text-primary-foreground active:scale-95"
+                  >
+                    <ChevronRight className="h-3 w-3" />
+                  </button>
+                </div>
+
+                <form
+                  className="relative flex items-center gap-2"
+                  onSubmit={handleSendMessage}
                 >
-                  <Input 
-                    placeholder="Type a message..." 
-                    className="flex-1 h-11 rounded-full bg-secondary/50 border-transparent focus:bg-background focus:border-primary/30 transition-all pl-4 pr-10 text-sm" 
+                  <Input
+                    placeholder="Ask about Avin's work..."
+                    maxLength={350}
+                    className="h-11 flex-1 rounded-full border-transparent bg-secondary/50 pl-4 pr-10 text-sm transition-all focus:border-primary/30 focus:bg-background"
                     disabled={isTyping}
-                    value={inputValue} // <--- Value Binding
-                    onChange={(e) => setInputValue(e.target.value)} // <--- On Change
+                    value={inputValue}
+                    onChange={(e) => setInputValue(e.target.value)}
                   />
-                  <Button 
-                    size="icon" 
-                    type="submit" 
-                    // Disable jika sedang ngetik atau input kosong
-                    disabled={isTyping || !inputValue.trim()} 
-                    className="absolute right-1.5 top-1.5 h-8 w-8 rounded-full bg-primary hover:bg-primary/90 text-primary-foreground transition-all shadow-md"
+                  <Button
+                    size="icon"
+                    type="submit"
+                    aria-label="Send chat message"
+                    disabled={isTyping || !inputValue.trim()}
+                    className="absolute right-1.5 top-1.5 h-8 w-8 rounded-full bg-primary text-primary-foreground shadow-md transition-all hover:bg-primary/90"
                   >
                     <Send className="h-3.5 w-3.5" />
                   </Button>
@@ -269,25 +472,35 @@ export function ChatWidget() {
         onClick={() => setIsOpen(!isOpen)}
         whileHover={{ scale: 1.05 }}
         whileTap={{ scale: 0.95 }}
-        className="h-14 w-14 rounded-full shadow-xl bg-primary text-primary-foreground flex items-center justify-center relative overflow-visible group"
+        className="group relative flex h-14 w-14 items-center justify-center overflow-visible rounded-full bg-primary text-primary-foreground shadow-xl"
       >
         <AnimatePresence mode="wait">
-            {isOpen ? (
-                 <motion.div key="close" initial={{ rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: 90, opacity: 0 }}>
-                    <X className="h-7 w-7" />
-                 </motion.div>
-            ) : (
-                <motion.div key="chat" initial={{ scale: 0, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0, opacity: 0 }}>
-                    <MessageCircle className="h-7 w-7" />
-                </motion.div>
-            )}
+          {isOpen ? (
+            <motion.div
+              key="close"
+              initial={{ rotate: -90, opacity: 0 }}
+              animate={{ rotate: 0, opacity: 1 }}
+              exit={{ rotate: 90, opacity: 0 }}
+            >
+              <X className="h-7 w-7" />
+            </motion.div>
+          ) : (
+            <motion.div
+              key="chat"
+              initial={{ scale: 0, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0, opacity: 0 }}
+            >
+              <MessageCircle className="h-7 w-7" />
+            </motion.div>
+          )}
         </AnimatePresence>
-        
+
         {!isOpen && (
-            <span className="absolute top-0 right-0 flex h-3.5 w-3.5 translate-x-[-2px] translate-y-[2px]">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-3.5 w-3.5 bg-green-500 border-2 border-background"></span>
-            </span>
+          <span className="absolute right-0 top-0 flex h-3.5 w-3.5 translate-x-[-2px] translate-y-[2px]">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-400 opacity-75" />
+            <span className="relative inline-flex h-3.5 w-3.5 rounded-full border-2 border-background bg-green-500" />
+          </span>
         )}
       </motion.button>
     </div>
