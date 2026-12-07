@@ -98,7 +98,7 @@ export function GitHubActivityWidget({
   }
 
   return (
-    <section id="github-activity" className="space-y-5">
+    <section id="github-activity" className="min-w-0 space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <GithubIcon className="h-5 w-5 text-primary" />
@@ -122,7 +122,7 @@ export function GitHubActivityWidget({
         </Button>
       </div>
 
-      <div className="space-y-6 rounded-2xl border bg-card p-5 shadow-sm md:p-6">
+      <div className="min-w-0 max-w-full space-y-6 rounded-2xl border bg-card p-5 shadow-sm md:p-6">
         {/* Accounts Summary & Redirect Links */}
         <div className="border-b pb-4">
           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
@@ -182,7 +182,7 @@ export function GitHubActivityWidget({
 
         {/* Contribution Heatmap */}
         {activeAccount && activeAccount.contributionWeeks.length > 0 ? (
-          <div className="space-y-2">
+          <div className="min-w-0 space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
               <span>
                 {activeAccount.totalContributions ?? 0} contributions in the last
@@ -200,7 +200,7 @@ export function GitHubActivityWidget({
               </div>
             </div>
 
-            <div className="overflow-x-auto pb-1">
+            <div className="w-full max-w-full overflow-x-auto pb-1">
               <div className="inline-flex gap-[3px]">
                 {activeAccount.contributionWeeks.map((week, wIdx) => (
                   <div key={wIdx} className="flex flex-col gap-[3px]">
@@ -263,18 +263,18 @@ export function GitHubActivityWidget({
               on GitHub.
             </div>
           ) : (
-            <div className="grid gap-3 md:grid-cols-2">
+            <div className="grid min-w-0 gap-3 md:grid-cols-2">
               {displayedRepos.map((repo) => (
                 <Link
                   key={repo.fullName}
                   href={repo.url}
                   target="_blank"
                   rel="noreferrer noopener"
-                  className="flex cursor-pointer flex-col justify-between gap-2 rounded-xl border bg-background/60 p-4 transition hover:border-primary/40 hover:bg-muted/30"
+                  className="flex min-w-0 cursor-pointer flex-col justify-between gap-2 overflow-hidden rounded-xl border bg-background/60 p-4 transition hover:border-primary/40 hover:bg-muted/30"
                 >
-                  <div className="space-y-1">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="truncate font-mono text-sm font-semibold text-foreground">
+                  <div className="min-w-0 space-y-1">
+                    <div className="flex min-w-0 items-center justify-between gap-2">
+                      <span className="min-w-0 flex-1 truncate font-mono text-sm font-semibold text-foreground">
                         {repo.fullName}
                       </span>
                       <ExternalLink className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
