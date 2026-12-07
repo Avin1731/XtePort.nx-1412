@@ -31,6 +31,7 @@ async function seedTestDatabase() {
     await db.delete(schema.guestbookReplies);
     await db.delete(schema.guestbook);
     await db.delete(schema.notifications);
+    await db.delete(schema.aiChatUsage);
     await db.delete(schema.messages);
     await db.delete(schema.visitors);
     await db.delete(schema.experience);

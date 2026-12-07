@@ -29,6 +29,7 @@ const schemaMap = {
   techStack: schema.techStack,
   visitors: schema.visitors,
   messages: schema.messages,
+  aiChatUsage: schema.aiChatUsage,
   posts: schema.posts,
   postLikes: schema.postLikes,
   usersRelations: schema.usersRelations,

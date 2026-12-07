@@ -120,11 +120,16 @@ Branch: `feat/projects-certificates` Goal: Kurasi Home Showcase, proyek multi-se
 
 ### 🔮 Phase 10: Future Expansion
 Branch: feat/future-expansion Goal: Upgrade kecerdasan (AI), Integrasi API Pihak Ketiga, & Skalabilitas.
-- [ ] AI RAG Chatbot: Ganti FAQ statis dengan AI (OpenAI/Gemini).
-- [ ] Spotify/GitHub Widget: Widget real-time "Now Playing" & "Recent Commits".
-- [ ] Internationalization (i18n): Dukungan dua bahasa (ID/EN).
-- [x] Testing Suite: E2E Testing (Playwright) terintegrasi di CI dengan Postgres terisolasi.
-- [ ] PWA: Installable Web App.
+- [ ] **AI RAG Chatbot:** Upgrade `ChatWidget` dengan Gemini Free Tier berbasis data lokal portfolio, rate-limit/anti-eksploitasi, link referensi otomatis, dan eskalasi ke Admin Inbox + Email.
+- [ ] **GitHub Live Widget:** Widget real-time recent commits & aktivitas GitHub.
+- [ ] **Internationalization (i18n):** Dukungan dua bahasa (EN/ID).
+- [x] **Testing Suite:** E2E Testing (Playwright) terintegrasi di CI dengan Postgres terisolasi.
+
+### 🎨 Phase 11: Polish Appearance & Experience (Final Iteration)
+Goal: Penyempurnaan visual, tipografi, animasi, micro-interactions, responsivitas, dan audit final UX/UI (`/impeccable`).
+- [ ] **Visual & Typography Polish:** Penyelarasan hierarki visual, spacing, contrast, dan konsistensi komponen di seluruh halaman.
+- [ ] **Interaction & Motion Refinement:** Peningkatan transisi halaman, micro-interactions, dan feedback state (`hover`, `focus`, `empty`, `loading`).
+- [ ] **Final Experience Audit:** Audit aksesibilitas, mobile responsiveness, dan performa lintas viewport.
 
 ## 🛠️ Tech Stack
 * **Framework:** Next.js 16 (App Router)
