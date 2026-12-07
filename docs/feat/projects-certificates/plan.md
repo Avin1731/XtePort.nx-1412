@@ -67,9 +67,9 @@ Rencana dibagi menjadi **5 langkah independen** per fase. Setiap langkah dapat d
 - **Target:** `src/components/home/*`, `src/app/(public)/projects/page.tsx`, `src/app/(public)/about/page.tsx`, `src/app/(public)/blog/[slug]/page.tsx`
 - **Commit:** `feat(ui): update home showcase, multi-repo/period projects UI, certificates gallery, and story links`
 - **Checklist:**
-  - [ ] Update `/`: tampilkan **Top 3 Featured Projects**, **Highlight Sertifikasi**, dan **Highlight Kompetisi** (hanya item `isFeatured`, hide jika 0 item, dengan placeholder awal yang mudah dilepas) beserta tombol *View All / Load More* menuju `/projects` & `/about#certificates`.
-  - [ ] Update `/projects`: Filter Tabs kategori + filter semester, tampilan multi-periode (mis. `Sem 3–4 • Jun 2026 – Ags 2026`), tombol/dropdown multi-repo (`FE Web`, `BE`), dan badge `"Read Story"` (direct link jika 1 artikel, pilihan jika >1 artikel).
-  - [ ] Update `/about#certificates`: galeri Sertifikasi & Kompetisi dengan **modal preview (lightbox)** gambar sertifikat + link kredensial/project/artikel.
-  - [ ] Update `/blog/[slug]`: kartu *Related Project* jika terhubung.
-  - [ ] Jalankan ulang `pnpm test:e2e tests/e2e/projects-certificates.spec.ts` (tanpa mengubah test) hingga **HIJAU**, lalu verifikasi `tsc`, `eslint`, `knip`, `pnpm build`, dan mobile `390x844`.
+  - [x] Update `/`: tampilkan **Top 3 Featured Projects**, **Highlight Sertifikasi**, dan **Highlight Kompetisi** (hanya item `isFeatured`, hide jika 0 item, dengan placeholder awal yang mudah dilepas) beserta tombol *View All / Load More* menuju `/projects` & `/about#certificates`.
+  - [x] Update `/projects`: Filter Tabs kategori + filter semester, tampilan multi-periode (mis. `Sem 3–4 • Jun 2026 – Ags 2026`), tombol/dropdown multi-repo (`FE Web`, `BE`), dan badge `"Read Story"` (direct link jika 1 artikel, pilihan jika >1 artikel).
+  - [x] Update `/about#certificates`: galeri Sertifikasi & Kompetisi dengan **modal preview (lightbox)** gambar sertifikat + link kredensial/project/artikel.
+  - [x] Update `/blog/[slug]`: kartu *Related Project* jika terhubung.
+  - [ ] Jalankan ulang `pnpm test:e2e tests/e2e/projects-certificates.spec.ts` (tanpa mengubah test) hingga **HIJAU**, lalu verifikasi `tsc`, `eslint`, `knip`, `pnpm build`, dan mobile `390x844` (berjalan di GitHub Actions CI karena lokal tanpa Chromium/`postgres:16` & akses Google Fonts).
 - **Selesai / Gagal:** Seluruh test Langkah 2 lulus 100% hijau.

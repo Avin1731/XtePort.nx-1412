@@ -1,121 +1,84 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ExternalLink, FolderOpen } from "lucide-react";
-
+import { FolderOpen } from "lucide-react";
 import { getPublicProjects } from "@/actions/projects";
-import { GithubIcon } from "@/components/icons/brand-icons";
+import { getSemesters } from "@/actions/semesters";
+import { ProjectCard } from "@/components/projects/project-card";
 import { ContentSearchForm } from "@/components/search/content-search-form";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-
-type PublicProject = Awaited<ReturnType<typeof getPublicProjects>>[number];
+import {
+  PROJECT_CATEGORIES,
+  isProjectCategory,
+} from "@/lib/portfolio-validation";
 
 export const metadata: Metadata = {
   title: "Projects",
-  description: "Explore featured and latest projects built in the A-1412 portfolio.",
+  description:
+    "Collection of builds, experiments, competition works, and production applications from A-1412.",
   openGraph: {
-    title: "Projects | A-1412",
-    description: "Explore featured and latest projects built in the A-1412 portfolio.",
+    title: "Projects",
+    description:
+      "Collection of builds, experiments, competition works, and production applications from A-1412.",
     url: "/projects",
   },
 };
 
-function parseTechStack(rawTechStack: string | null) {
-  if (!rawTechStack) return [];
-
-  return rawTechStack
-    .split(",")
-    .map((item) => item.trim())
-    .filter(Boolean);
-}
-
-function ProjectCard({ project, featured = false }: { project: PublicProject; featured?: boolean }) {
-  const techItems = parseTechStack(project.techStack);
-
-  return (
-    <article className="overflow-hidden rounded-xl border bg-card shadow-sm transition hover:shadow-md">
-      <div className="relative aspect-video w-full overflow-hidden border-b bg-muted/30">
-        {project.imageUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={project.imageUrl}
-            alt={`${project.title} preview`}
-            className="h-full w-full object-cover"
-            loading="lazy"
-          />
-        ) : (
-          <div className="flex h-full w-full items-center justify-center text-sm text-muted-foreground">
-            No preview image
-          </div>
-        )}
-
-        {featured && (
-          <Badge className="absolute left-3 top-3 shadow-sm">Featured</Badge>
-        )}
-      </div>
-
-      <div className="space-y-4 p-5">
-        <div className="space-y-2">
-          <h3 className="text-xl font-bold leading-tight">{project.title}</h3>
-          <p className="line-clamp-3 text-sm text-muted-foreground">{project.description}</p>
-        </div>
-
-        {techItems.length > 0 && (
-          <div className="flex flex-wrap gap-2">
-            {techItems.slice(0, 5).map((tech) => (
-              <Badge key={`${project.id}-${tech}`} variant="secondary" className="text-xs">
-                {tech}
-              </Badge>
-            ))}
-          </div>
-        )}
-
-        <div className="flex flex-wrap gap-2 pt-1">
-          {project.demoUrl && (
-            <Button asChild size="sm">
-              <Link href={project.demoUrl} target="_blank" rel="noreferrer noopener">
-                Live Demo
-                <ExternalLink className="h-3.5 w-3.5" />
-              </Link>
-            </Button>
-          )}
-
-          {project.repoUrl && (
-            <Button asChild variant="outline" size="sm">
-              <Link href={project.repoUrl} target="_blank" rel="noreferrer noopener">
-                Source
-                <GithubIcon className="h-3.5 w-3.5" />
-              </Link>
-            </Button>
-          )}
-
-          {!project.demoUrl && !project.repoUrl && (
-            <p className="text-xs text-muted-foreground">No public links available yet.</p>
-          )}
-        </div>
-      </div>
-    </article>
-  );
+function buildProjectsHref(filters: {
+  category?: string;
+  semester?: number;
+  q?: string;
+}) {
+  const params = new URLSearchParams();
+  if (filters.category) params.set("category", filters.category);
+  if (filters.semester) params.set("semester", String(filters.semester));
+  if (filters.q) params.set("q", filters.q);
+  const qs = params.toString();
+  return qs ? `/projects?${qs}` : "/projects";
 }
 
 export default async function ProjectsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string }>;
+  searchParams: Promise<{ category?: string; semester?: string; q?: string }>;
 }) {
   const params = await searchParams;
+  const rawCategory = params.category?.trim();
+  const currentCategory =
+    rawCategory && isProjectCategory(rawCategory) ? rawCategory : undefined;
+  const parsedSemester = params.semester ? Number(params.semester) : undefined;
+  const currentSemester =
+    parsedSemester && Number.isInteger(parsedSemester) && parsedSemester >= 1
+      ? parsedSemester
+      : undefined;
   const currentQuery = params.q?.trim() ?? "";
-  const projects = await getPublicProjects(currentQuery || undefined);
 
-  const featuredProjects = projects.filter((project) => Boolean(project.isFeatured));
-  const regularProjects = projects.filter((project) => !project.isFeatured);
+  const [projects, semesters] = await Promise.all([
+    getPublicProjects({
+      category: currentCategory,
+      semester: currentSemester,
+      q: currentQuery || undefined,
+    }),
+    getSemesters(),
+  ]);
+
+  const hasFilters = Boolean(currentCategory || currentSemester || currentQuery);
+  const featuredProjects = hasFilters
+    ? []
+    : projects.filter((project) => Boolean(project.isFeatured));
+  const regularProjects = hasFilters
+    ? projects
+    : projects.filter((project) => !project.isFeatured);
 
   return (
     <div className="container mx-auto max-w-6xl space-y-10 px-4 py-12">
       <header className="space-y-4 text-center">
-        <h1 className="text-4xl font-bold tracking-tight md:text-5xl">Projects</h1>
+        <h1 className="text-4xl font-bold tracking-tight md:text-5xl">
+          Projects
+        </h1>
         <p className="mx-auto max-w-2xl text-lg text-muted-foreground">
-          Collection of builds, experiments, and production work from the A-1412 journey.
+          Collection of builds, experiments, and production work from the A-1412
+          journey.
         </p>
 
         <div className="mx-auto w-full max-w-2xl pt-2">
@@ -123,12 +86,95 @@ export default async function ProjectsPage({
             actionPath="/projects"
             query={currentQuery}
             placeholder="Search by project name, description, or stack..."
-            clearHref="/projects"
+            hiddenParams={{
+              category: currentCategory,
+              semester: currentSemester ? String(currentSemester) : undefined,
+            }}
+            clearHref={buildProjectsHref({
+              category: currentCategory,
+              semester: currentSemester,
+            })}
           />
         </div>
 
+        {/* Category Filter Tabs */}
+        <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
+          <Button
+            asChild
+            size="sm"
+            variant={!currentCategory ? "default" : "outline"}
+          >
+            <Link
+              href={buildProjectsHref({
+                semester: currentSemester,
+                q: currentQuery || undefined,
+              })}
+            >
+              All
+            </Link>
+          </Button>
+          {PROJECT_CATEGORIES.map((category) => (
+            <Button
+              key={category}
+              asChild
+              size="sm"
+              variant={currentCategory === category ? "default" : "outline"}
+            >
+              <Link
+                href={buildProjectsHref({
+                  category,
+                  semester: currentSemester,
+                  q: currentQuery || undefined,
+                })}
+              >
+                {category}
+              </Link>
+            </Button>
+          ))}
+        </div>
+
+        {/* Semester Filter Pills */}
+        {semesters.length > 0 && (
+          <div className="flex flex-wrap items-center justify-center gap-1.5">
+            <Button
+              asChild
+              size="sm"
+              variant={!currentSemester ? "secondary" : "ghost"}
+            >
+              <Link
+                href={buildProjectsHref({
+                  category: currentCategory,
+                  q: currentQuery || undefined,
+                })}
+              >
+                All Semesters
+              </Link>
+            </Button>
+            {semesters.map((sem) => (
+              <Button
+                key={sem.id}
+                asChild
+                size="sm"
+                variant={currentSemester === sem.number ? "secondary" : "ghost"}
+              >
+                <Link
+                  href={buildProjectsHref({
+                    category: currentCategory,
+                    semester: sem.number,
+                    q: currentQuery || undefined,
+                  })}
+                >
+                  {sem.label}
+                </Link>
+              </Button>
+            ))}
+          </div>
+        )}
+
         <p className="text-sm text-muted-foreground">
           Found {projects.length} project{projects.length === 1 ? "" : "s"}
+          {currentCategory ? ` in ${currentCategory}` : ""}
+          {currentSemester ? ` • Semester ${currentSemester}` : ""}
           {currentQuery ? ` for "${currentQuery}"` : ""}.
         </p>
       </header>
@@ -138,17 +184,17 @@ export default async function ProjectsPage({
           <div className="mx-auto flex max-w-sm flex-col items-center gap-3">
             <FolderOpen className="h-8 w-8 text-muted-foreground" />
             <h2 className="text-xl font-semibold">
-              {currentQuery ? "No matching projects" : "No projects yet"}
+              {hasFilters ? "No matching projects" : "No projects yet"}
             </h2>
             <p className="text-sm text-muted-foreground">
-              {currentQuery
-                ? "Try another keyword or clear search to view all projects."
+              {hasFilters
+                ? "Try clearing filters or another keyword to view all projects."
                 : "Projects will appear here as soon as they are published from dashboard."}
             </p>
 
-            {currentQuery && (
+            {hasFilters && (
               <Button asChild variant="outline" size="sm" className="mt-1">
-                <Link href="/projects">Clear search</Link>
+                <Link href="/projects">Reset filters</Link>
               </Button>
             )}
           </div>
@@ -158,7 +204,9 @@ export default async function ProjectsPage({
           {featuredProjects.length > 0 && (
             <section className="space-y-5">
               <div className="flex items-center gap-2">
-                <h2 className="text-2xl font-semibold tracking-tight">Featured Projects</h2>
+                <h2 className="text-2xl font-semibold tracking-tight">
+                  Featured Projects
+                </h2>
                 <Badge variant="outline">{featuredProjects.length}</Badge>
               </div>
               <div className="grid gap-6 md:grid-cols-2">
