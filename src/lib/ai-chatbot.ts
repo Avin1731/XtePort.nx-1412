@@ -87,7 +87,7 @@ export async function askPortfolioAssistant({
     );
   }
 
-  const model = process.env.GEMINI_MODEL?.trim() || "gemini-2.5-flash";
+  const model = process.env.GEMINI_MODEL?.trim() || "gemini-3.5-flash-lite";
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
     model
   )}:generateContent?key=${encodeURIComponent(apiKey)}`;
@@ -150,6 +150,8 @@ export async function askPortfolioAssistant({
   });
 
   if (!response.ok) {
+    const errText = await response.text().catch(() => "");
+    console.error("Gemini API error:", response.status, errText);
     throw new AiUnavailableError(
       "AI service is temporarily unavailable. You can still send your message directly to Avin."
     );
