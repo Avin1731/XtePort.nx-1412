@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { BriefcaseBusiness, ExternalLink, MapPin, UserRound } from "lucide-react";
 
+import { getCertificates } from "@/actions/certificates";
 import { getPublicProfileData } from "@/actions/profile";
+import { CertificatesGallery } from "@/components/about/certificates-gallery";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
@@ -34,8 +36,16 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default async function AboutPage() {
-  const data = await getPublicProfileData();
+export default async function AboutPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ certCategory?: string }>;
+}) {
+  const [data, certificates, params] = await Promise.all([
+    getPublicProfileData(),
+    getCertificates(),
+    searchParams,
+  ]);
 
   const displayName = data.profile?.fullName || "A-1412";
   const headline = data.profile?.headline || "Building web experiences with reliable architecture.";
@@ -123,6 +133,11 @@ export default async function AboutPage() {
           </div>
         )}
       </section>
+
+      <CertificatesGallery
+        certificates={certificates}
+        initialCategory={params.certCategory}
+      />
     </div>
   );
 }

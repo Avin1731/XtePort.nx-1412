@@ -110,6 +110,14 @@ Branch: feat/polish-seo Goal: Finishing touches, SEO, dan performa sebelum rilis
 - [x] Mobile Check: Final verification responsiveness lintas rute publik (`390x844` via Playwright).
 - [x] Final Release: Merge semua ke `main` dan production deploy (`v0.4.0`).
 
+### ✨ Phase 9.5: Showcase, Multi-Semester Projects, Certificates & Email Alerts
+Branch: `feat/projects-certificates` Goal: Kurasi Home Showcase, proyek multi-semester/multi-repo, galeri sertifikat, relasi Blog ↔ Project, dan alert email admin.
+- [x] **Master Semesters:** Tabel `semesters` + CRUD di `/dashboard/projects` agar tanggal semester aktual dapat dikelola dari dashboard.
+- [x] **Projects Fleksibel:** Kategori (`Kampus`, `Eksperimen`, `Lomba`, `Fork`), multi-semester, multi-periode (`startDate` / rentang), multi-repo berlabel (`FE Web`, `BE API`, dll.), mode **Edit Project**, dan filter URL di `/projects`.
+- [x] **Certificates & Story Link:** Tabel `certificates` (`Lomba`, `Sertifikasi`, `Penghargaan`), CRUD `/dashboard/certificates`, modal preview di `/about#certificates`, dan relasi Blog ↔ Project (`"Read Story"` ↔ `"Related Project"`).
+- [x] **Home Showcase:** Curated Top 3 Featured Projects, Certifications, dan Competitions beserta tombol redirect ke halaman penuh.
+- [x] **Admin Email Alerts:** Notifikasi email otomatis ke `ADMIN_EMAIL` via Resend saat ada pesan ChatWidget atau entri Guestbook baru.
+
 ### 🔮 Phase 10: Future Expansion
 Branch: feat/future-expansion Goal: Upgrade kecerdasan (AI), Integrasi API Pihak Ketiga, & Skalabilitas.
 - [ ] AI RAG Chatbot: Ganti FAQ statis dengan AI (OpenAI/Gemini).
@@ -132,10 +140,10 @@ Branch: feat/future-expansion Goal: Upgrade kecerdasan (AI), Integrasi API Pihak
 
 ## 📂 Folder Structure
 * `.github/workflows` - CI Quality Gate, Playwright E2E, Lighthouse CI, Semantic PR, Release Please, & Health Check.
-* `docs` - Arsip dokumentasi historis (`docs/Rekap.md`).
+* `docs` - Arsip dokumentasi historis (`docs/Rekap.md`) & dokumen perencanaan fitur (`docs/feat/*`).
 * `scripts` - Database seeding script untuk E2E & Lighthouse (`seed-test.ts`).
-* `tests/e2e` - Suite Playwright E2E test (`auth-and-admin`, `public-routes`).
-* `src/app` - Pages & Routes (App Router, SEO `sitemap.ts`/`robots.ts`, `error.tsx`, `not-found.tsx`).
+* `tests/e2e` - Suite Playwright E2E test (`auth-and-admin`, `public-routes`, `projects-certificates`).
+* `src/app` - Pages, App Router, REST API (`/api/*`), SEO (`sitemap.ts`/`robots.ts`), `error.tsx`, `not-found.tsx`.
 * `src/actions` - Server Actions (Backend Logic).
 * `src/components/ui` - Shadcn atomic components, skeleton loaders, & status view.
 * `src/components/layout` - Navbar, Footer, Sidebar.

@@ -1,21 +1,25 @@
 import { db } from "@/lib/db";
-import { posts } from "@/db/schema";
-import { eq } from "drizzle-orm";
+import { posts, projects } from "@/db/schema";
+import { desc, eq } from "drizzle-orm";
 import { redirect } from "next/navigation";
-import EditPostForm from "@/components/dashboard/edit-form"; // Pastikan path ini sesuai lokasi file form kamu
+import EditPostForm from "@/components/dashboard/edit-form";
 
-// 👇 Update Tipe Props: params adalah Promise
 export default async function EditPostPage({ 
   params 
 }: { 
   params: Promise<{ id: string }> 
 }) {
-  // 👇 WAJIB: Unwrapping params dengan await
   const { id } = await params;
 
-  const post = await db.query.posts.findFirst({
-    where: eq(posts.id, id), // Gunakan variable id yang sudah di-await
-  });
+  const [post, allProjects] = await Promise.all([
+    db.query.posts.findFirst({
+      where: eq(posts.id, id),
+    }),
+    db
+      .select({ id: projects.id, title: projects.title })
+      .from(projects)
+      .orderBy(desc(projects.sortDate)),
+  ]);
 
   if (!post) {
     redirect("/dashboard/blog");
@@ -27,7 +31,7 @@ export default async function EditPostPage({
         <h1 className="text-3xl font-bold">Edit Post</h1>
         <p className="text-muted-foreground">Updating: {post.title}</p>
       </div>
-      <EditPostForm post={post} />
+      <EditPostForm post={post} projects={allProjects} />
     </div>
   );
 }

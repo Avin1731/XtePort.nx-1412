@@ -1,0 +1,618 @@
+openapi: 3.1.0
+info:
+  title: A-1412 Portfolio — Semesters, Multi-Repo Projects, Certificates & Story Link API
+  version: 1.1.0
+  description: >
+    Kontrak API untuk pengelolaan master Semester, Projects multi-periode & multi-repo,
+    Certificates/Competitions, dan penautan Blog Post ke Project.
+
+servers:
+  - url: https://avin1731.xteonlyone.my.id
+    description: Production
+  - url: http://127.0.0.1:3000
+    description: Local / CI E2E
+
+paths:
+  /api/semesters:
+    get:
+      summary: Ambil daftar master semester (terurut number ASC)
+      responses:
+        "200":
+          description: Daftar semester
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Semester"
+        "500":
+          description: Kesalahan internal server
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+    post:
+      summary: Tambah master semester baru (Admin only)
+      security:
+        - sessionCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateSemesterInput"
+      responses:
+        "201":
+          description: Semester berhasil dibuat
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Semester"
+        "400":
+          description: Payload tidak valid (mis. endDate < startDate atau number < 1)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Belum login
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Bukan admin
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: Nomor semester sudah terdaftar (UNIQUE constraint)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/semesters/{id}:
+    delete:
+      summary: Hapus master semester (Admin only)
+      security:
+        - sessionCookie: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Semester berhasil dihapus
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+        "400":
+          description: Format UUID tidak valid
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Belum login
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Bukan admin
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Semester tidak ditemukan
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/projects:
+    get:
+      summary: Ambil daftar proyek publik dengan filter kategori, nomor semester, dan keyword
+      parameters:
+        - name: category
+          in: query
+          schema:
+            type: string
+            enum: [Kampus, Eksperimen, Lomba, Fork]
+        - name: semester
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+        - name: q
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Daftar proyek terurut berdasarkan sortDate DESC
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Project"
+        "400":
+          description: Parameter category atau semester tidak valid
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: Kesalahan internal server
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+    post:
+      summary: Tambah proyek baru dengan multi-semester, multi-periode, dan multi-repo (Admin only)
+      security:
+        - sessionCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateProjectInput"
+      responses:
+        "201":
+          description: Proyek berhasil dibuat
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Project"
+        "400":
+          description: Payload tidak valid (mis. endDate < startDate atau repo url invalid)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Belum login
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Bukan admin
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Salah satu semesterId tidak ditemukan
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/certificates:
+    get:
+      summary: Ambil daftar sertifikat publik
+      parameters:
+        - name: category
+          in: query
+          schema:
+            type: string
+            enum: [Lomba, Sertifikasi, Penghargaan]
+        - name: featured
+          in: query
+          schema:
+            type: boolean
+      responses:
+        "200":
+          description: Daftar sertifikat terurut berdasarkan issuedAt DESC
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Certificate"
+        "400":
+          description: Parameter filter tidak valid
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: Kesalahan internal server
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+    post:
+      summary: Tambah sertifikat atau penghargaan baru (Admin only)
+      security:
+        - sessionCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateCertificateInput"
+      responses:
+        "201":
+          description: Sertifikat berhasil ditambahkan
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Certificate"
+        "400":
+          description: Payload tidak valid
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Belum login
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Bukan admin
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: projectId atau postId yang direferensikan tidak ditemukan
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/certificates/{id}:
+    delete:
+      summary: Hapus sertifikat berdasarkan ID (Admin only)
+      security:
+        - sessionCookie: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Sertifikat berhasil dihapus
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+        "400":
+          description: Format UUID tidak valid
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Belum login
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Bukan admin
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Sertifikat tidak ditemukan
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/posts/{id}/project-link:
+    patch:
+      summary: Tautkan atau lepas relasi artikel blog ke proyek (Admin only)
+      security:
+        - sessionCookie: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                projectId:
+                  type: ["string", "null"]
+      responses:
+        "200":
+          description: Relasi artikel ke proyek berhasil diperbarui
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                  projectId:
+                    type: ["string", "null"]
+        "400":
+          description: Format ID tidak valid
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Belum login
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Bukan admin
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Artikel atau proyek tidak ditemukan
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: authjs.session-token
+
+  schemas:
+    Semester:
+      type: object
+      required: [id, number, label, startDate, endDate]
+      properties:
+        id:
+          type: string
+          format: uuid
+        number:
+          type: integer
+          minimum: 1
+        label:
+          type: string
+        startDate:
+          type: string
+          format: date-time
+        endDate:
+          type: string
+          format: date-time
+
+    CreateSemesterInput:
+      type: object
+      required: [number, label, startDate, endDate]
+      properties:
+        number:
+          type: integer
+          minimum: 1
+        label:
+          type: string
+          minLength: 1
+        startDate:
+          type: string
+          format: date-time
+        endDate:
+          type: string
+          format: date-time
+
+    ProjectPeriodInput:
+      type: object
+      required: [startDate]
+      properties:
+        startDate:
+          type: string
+          format: date-time
+        endDate:
+          type: ["string", "null"]
+          format: date-time
+
+    ProjectRepoInput:
+      type: object
+      required: [label, url]
+      properties:
+        label:
+          type: string
+          minLength: 1
+        url:
+          type: string
+          format: uri
+
+    Project:
+      type: object
+      required: [id, title, description, category, sortDate, semesters, periods, repos]
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        category:
+          type: string
+          enum: [Kampus, Eksperimen, Lomba, Fork]
+        sortDate:
+          type: string
+          format: date-time
+        imageUrl:
+          type: ["string", "null"]
+        demoUrl:
+          type: ["string", "null"]
+        techStack:
+          type: ["string", "null"]
+        isFeatured:
+          type: boolean
+        featuredOrder:
+          type: ["integer", "null"]
+        semesters:
+          type: array
+          items:
+            $ref: "#/components/schemas/Semester"
+        periods:
+          type: array
+          items:
+            $ref: "#/components/schemas/ProjectPeriodInput"
+        repos:
+          type: array
+          items:
+            $ref: "#/components/schemas/ProjectRepoInput"
+        relatedPosts:
+          type: array
+          items:
+            type: object
+            required: [slug, title]
+            properties:
+              slug:
+                type: string
+              title:
+                type: string
+
+    CreateProjectInput:
+      type: object
+      required: [title, description, category]
+      properties:
+        title:
+          type: string
+          minLength: 1
+        description:
+          type: string
+          minLength: 1
+        category:
+          type: string
+          enum: [Kampus, Eksperimen, Lomba, Fork]
+        semesterIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+        periods:
+          type: array
+          items:
+            $ref: "#/components/schemas/ProjectPeriodInput"
+        repos:
+          type: array
+          items:
+            $ref: "#/components/schemas/ProjectRepoInput"
+        imageUrl:
+          type: ["string", "null"]
+        demoUrl:
+          type: ["string", "null"]
+        techStack:
+          type: ["string", "null"]
+        isFeatured:
+          type: boolean
+        featuredOrder:
+          type: ["integer", "null"]
+
+    Certificate:
+      type: object
+      required: [id, title, issuer, category, issuedAt, isFeatured]
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        issuer:
+          type: string
+        category:
+          type: string
+          enum: [Lomba, Sertifikasi, Penghargaan]
+        issuedAt:
+          type: string
+          format: date-time
+        imageUrl:
+          type: ["string", "null"]
+        credentialUrl:
+          type: ["string", "null"]
+        isFeatured:
+          type: boolean
+        featuredOrder:
+          type: ["integer", "null"]
+        projectId:
+          type: ["string", "null"]
+        postId:
+          type: ["string", "null"]
+          format: uuid
+
+    CreateCertificateInput:
+      type: object
+      required: [title, issuer, category, issuedAt]
+      properties:
+        title:
+          type: string
+          minLength: 1
+        issuer:
+          type: string
+          minLength: 1
+        category:
+          type: string
+          enum: [Lomba, Sertifikasi, Penghargaan]
+        issuedAt:
+          type: string
+          format: date-time
+        imageUrl:
+          type: ["string", "null"]
+        credentialUrl:
+          type: ["string", "null"]
+        isFeatured:
+          type: boolean
+        featuredOrder:
+          type: ["integer", "null"]
+        projectId:
+          type: ["string", "null"]
+        postId:
+          type: ["string", "null"]
+          format: uuid
+
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+        details:
+          type: string

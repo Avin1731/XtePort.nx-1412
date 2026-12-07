@@ -5,6 +5,8 @@ import { messages, guestbook } from "@/db/schema";
 import { auth } from "@/auth";
 import { eq, count } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
+import { escapeHtml, sendEmail } from "@/lib/mail";
+import { getSiteUrl } from "@/lib/site";
 
 // --- SEND MESSAGE (PUBLIC) ---
 export async function sendMessage(content: string) {
@@ -19,6 +21,27 @@ export async function sendMessage(content: string) {
       content: content.slice(0, 500), // Limit 500 char
       userId: session?.user?.id || null, // Simpan ID jika login, null jika guest
     });
+
+    const adminEmail = process.env.ADMIN_EMAIL?.trim();
+    if (adminEmail && session?.user?.email !== adminEmail) {
+      const senderLabel = session?.user?.name || session?.user?.email || "Guest Visitor";
+      const safeContent = escapeHtml(content.slice(0, 500)).replace(/\n/g, "<br>");
+      await sendEmail({
+        fromName: "Portfolio Inbox A-1412",
+        to: adminEmail,
+        subject: `New ChatWidget message from ${senderLabel}`,
+        ...(session?.user?.email ? { replyTo: session.user.email } : {}),
+        html: `
+          <div style="font-family: sans-serif; line-height: 1.5; color: #222;">
+            <p><strong>${escapeHtml(senderLabel)}</strong> sent a new message via ChatWidget:</p>
+            <blockquote style="background: #f4f4f5; padding: 12px 16px; border-radius: 8px; margin: 16px 0;">
+              ${safeContent}
+            </blockquote>
+            <p><a href="${getSiteUrl()}/dashboard/messages">Open Admin Inbox</a></p>
+          </div>
+        `,
+      }).catch((err) => console.error("Admin message email failed:", err));
+    }
 
     revalidatePath("/dashboard/messages");
     return { success: true };

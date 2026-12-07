@@ -19,8 +19,13 @@ async function seedTestDatabase() {
 
   try {
     // Clear tables in safe dependency order so seeding is idempotent
+    await db.delete(schema.certificates);
     await db.delete(schema.postLikes);
     await db.delete(schema.posts);
+    await db.delete(schema.projectRepos);
+    await db.delete(schema.projectPeriods);
+    await db.delete(schema.projectSemesters);
+    await db.delete(schema.semesters);
     await db.delete(schema.guestbookReplyLikes);
     await db.delete(schema.guestbookLikes);
     await db.delete(schema.guestbookReplies);
@@ -78,51 +83,173 @@ async function seedTestDatabase() {
       { name: "TypeScript", category: "Language", iconName: "typescript" },
     ]);
 
-    await db.insert(schema.projects).values([
+    const [sem3, sem4] = await db
+      .insert(schema.semesters)
+      .values([
+        {
+          number: 3,
+          label: "Semester 3",
+          startDate: new Date("2025-09-01"),
+          endDate: new Date("2026-01-31"),
+        },
+        {
+          number: 4,
+          label: "Semester 4",
+          startDate: new Date("2026-02-01"),
+          endDate: new Date("2026-06-30"),
+        },
+      ])
+      .returning();
+
+    const [portfolioProject, , padProject, civicProject] = await db
+      .insert(schema.projects)
+      .values([
+        {
+          title: "A-1412 Automated Portfolio",
+          description: "Dynamic portfolio built with Next.js, Drizzle, and Playwright.",
+          category: "Eksperimen",
+          demoUrl: "https://example.com/demo",
+          repoUrl: "https://github.com/Avin1731/XtePort.nx-1412",
+          techStack: "Next.js, TypeScript, Drizzle",
+          isFeatured: true,
+          featuredOrder: 1,
+          sortDate: new Date("2026-11-01"),
+        },
+        {
+          title: "CLI Starter Kit",
+          description: "Reusable CLI helper for automated workflows.",
+          category: "Eksperimen",
+          repoUrl: "https://github.com/Avin1731/cli-kit",
+          techStack: "Node.js, TypeScript",
+          isFeatured: false,
+          sortDate: new Date("2025-05-01"),
+        },
+        {
+          title: "PAD Multi-Semester Platform",
+          description: "Campus web & mobile platform built across Semester 3 and 4.",
+          category: "Kampus",
+          demoUrl: "https://example.com/pad",
+          techStack: "Next.js, Kotlin, PostgreSQL",
+          isFeatured: true,
+          featuredOrder: 2,
+          sortDate: new Date("2026-06-20"),
+        },
+        {
+          title: "Hackathon AI Civic",
+          description: "Competition prototype for civic issue reporting.",
+          category: "Lomba",
+          demoUrl: "https://example.com/civic",
+          techStack: "Next.js, TypeScript, Gemini",
+          isFeatured: true,
+          featuredOrder: 3,
+          sortDate: new Date("2026-08-15"),
+        },
+      ])
+      .returning();
+
+    await db.insert(schema.projectSemesters).values([
+      { projectId: padProject.id, semesterId: sem3.id },
+      { projectId: padProject.id, semesterId: sem4.id },
+    ]);
+
+    await db.insert(schema.projectPeriods).values([
       {
-        title: "A-1412 Automated Portfolio",
-        description: "Dynamic portfolio built with Next.js, Drizzle, and Playwright.",
-        demoUrl: "https://example.com/demo",
-        repoUrl: "https://github.com/Avin1731/XtePort.nx-1412",
-        techStack: "Next.js, TypeScript, Drizzle",
-        isFeatured: true,
+        projectId: padProject.id,
+        startDate: new Date("2025-09-01"),
+        endDate: new Date("2026-01-31"),
+        sortOrder: 0,
       },
       {
-        title: "CLI Starter Kit",
-        description: "Reusable CLI helper for automated workflows.",
-        repoUrl: "https://github.com/Avin1731/cli-kit",
-        techStack: "Node.js, TypeScript",
-        isFeatured: false,
+        projectId: padProject.id,
+        startDate: new Date("2026-02-01"),
+        endDate: new Date("2026-06-20"),
+        sortOrder: 1,
+      },
+      {
+        projectId: civicProject.id,
+        startDate: new Date("2026-06-01"),
+        endDate: new Date("2026-08-15"),
+        sortOrder: 0,
       },
     ]);
 
-    await db.insert(schema.posts).values([
+    await db.insert(schema.projectRepos).values([
       {
-        title: "Automated CI & GFM Tables Guide",
-        slug: "automated-ci-gfm-tables",
-        excerpt: "Testing markdown table rendering and search indexing in E2E.",
-        content: [
-          "## Overview",
-          "",
-          "This post verifies **GitHub Flavored Markdown** table rendering.",
-          "",
-          "| Check | Status |",
-          "| :--- | :--- |",
-          "| TypeScript | Passing |",
-          "| Playwright E2E | Active |",
-        ].join("\n"),
-        images: [],
-        tags: "DevOps, Playwright",
-        isPublished: true,
+        projectId: portfolioProject.id,
+        label: "Fullstack App",
+        url: "https://github.com/Avin1731/XtePort.nx-1412",
+        sortOrder: 0,
       },
       {
-        title: "Second Sample Post",
-        slug: "second-sample-post",
-        excerpt: "Used to verify tag filtering and search queries.",
-        content: "## Details\n\nSecond article body for filter validation.",
-        images: [],
-        tags: "Next.js",
-        isPublished: true,
+        projectId: padProject.id,
+        label: "FE Web",
+        url: "https://github.com/Avin1731/pad-web",
+        sortOrder: 0,
+      },
+      {
+        projectId: padProject.id,
+        label: "BE API",
+        url: "https://github.com/Avin1731/pad-api",
+        sortOrder: 1,
+      },
+    ]);
+
+    const [gfmPost] = await db
+      .insert(schema.posts)
+      .values([
+        {
+          title: "Automated CI & GFM Tables Guide",
+          slug: "automated-ci-gfm-tables",
+          excerpt: "Testing markdown table rendering and search indexing in E2E.",
+          content: [
+            "## Overview",
+            "",
+            "This post verifies **GitHub Flavored Markdown** table rendering.",
+            "",
+            "| Check | Status |",
+            "| :--- | :--- |",
+            "| TypeScript | Passing |",
+            "| Playwright E2E | Active |",
+          ].join("\n"),
+          images: [],
+          tags: "DevOps, Playwright",
+          projectId: civicProject.id,
+          isPublished: true,
+        },
+        {
+          title: "Second Sample Post",
+          slug: "second-sample-post",
+          excerpt: "Used to verify tag filtering and search queries.",
+          content: "## Details\n\nSecond article body for filter validation.",
+          images: [],
+          tags: "Next.js",
+          isPublished: true,
+        },
+      ])
+      .returning();
+
+    await db.insert(schema.certificates).values([
+      {
+        title: "Juara 1 Civic Tech Hackathon",
+        issuer: "Civic Innovation ID",
+        category: "Lomba",
+        issuedAt: new Date("2026-08-20"),
+        imageUrl: "/images/logo.jpg",
+        credentialUrl: "https://example.com/cert-hackathon",
+        isFeatured: true,
+        featuredOrder: 1,
+        projectId: civicProject.id,
+        postId: gfmPost.id,
+      },
+      {
+        title: "Cloud Practitioner Certification",
+        issuer: "Cloud Academy",
+        category: "Sertifikasi",
+        issuedAt: new Date("2026-04-10"),
+        imageUrl: "/images/logo.jpg",
+        credentialUrl: "https://example.com/cert-cloud",
+        isFeatured: true,
+        featuredOrder: 1,
       },
     ]);
 
