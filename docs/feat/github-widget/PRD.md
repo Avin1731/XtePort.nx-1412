@@ -1,15 +1,15 @@
-# PRD — GitHub Live Activity (Profile, Contribution Heatmap & Updated Repos)
+# PRD — Multi-Account GitHub Live Widget & Unified Social Links
 
 **Target Branch:** `feat/github-widget` (dari `dev`)  
-**Scope:** Menampilkan profil ringkas GitHub, Contribution Heatmap 1 tahun, dan daftar repository publik yang baru diperbarui secara **realtime** di `/about`.
+**Scope:** Menampilkan aktivitas realtime multi-akun GitHub (`Avin1731` utama & `Xte-1412` kedua, termasuk repository organisasi), standardisasi nama `owner/repo`, serta menyeragamkan seluruh tautan sosial & email profesional dengan ikon satu gaya.
 
 ---
 
 ## 1. Masalah
 
-1. **Aktivitas coding harian belum terlihat di portfolio:** Pengunjung belum bisa melihat konsistensi aktivitas coding tahunan maupun repository publik yang paling baru diperbarui.
-2. **Pesan commit mentah kurang cocok untuk pengunjung umum:** Pesan commit internal (seperti `fix typo` atau `wip`) terasa kurang informatif bagi recruiter dibanding daftar **repository yang baru di-update** beserta bahasa pemrograman & waktu update terakhirnya.
-3. **Kebutuhan data realtime & ketahanan rate-limit:** Data harus selalu mencerminkan kondisi live saat halaman dibuka (`no-store`), sambil tetap aman terhadap skenario token kosong atau gangguan jaringan di CI.
+1. **Aktivitas tersebar di 2 akun GitHub & organisasi:** Karya tidak hanya berada di akun utama (`Avin1731`), tetapi juga di akun kedua (`Xte-1412`) serta repository organisasi (mis. `AcademyCity-RND/AC-MyLaprak`). Penulisan nama repository perlu distandarisasi sebagai `owner/repo`.
+2. **Tautan sosial belum lengkap & belum seragam:** Di `HeroSection` dan `CtaSection`, link LinkedIn masih `#`, email masih `avin@example.com`, dan tautan ke GitHub kedua, Threads, Instagram, serta Discord belum tersedia.
+3. **Konsistensi ikon & real-time feed:** Semua tautan sosial harus menggunakan ikon SVG outline monokrom (`currentColor`) yang seragam satu tema, dan feed GitHub harus mengambil data live (`no-store`).
 
 ---
 
@@ -17,23 +17,24 @@
 
 | Area | Perubahan yang Dilakukan |
 | :--- | :--- |
-| **Realtime GitHub Service** | `src/lib/github.ts` mengambil data **live (`cache: "no-store"`)** dalam 1 panggilan **GitHub GraphQL API** (bila `GITHUB_TOKEN` tersedia) untuk mendapat: profil (`publicRepos`, `followers`), **Contribution Calendar** (52 minggu + total kontribusi), dan **Recently Updated Repositories** (`pushedAt DESC`, nama, deskripsi, bahasa utama, stars, URL). Jika `GITHUB_TOKEN` kosong, otomatis fallback ke GitHub REST `/users/{username}` + `/users/{username}/repos?sort=pushed`. |
-| **REST Endpoint** | `GET /api/github/activity?limit=1..10` (default `5`) mengembalikan payload realtime dengan header `Cache-Control: no-store` (`200`, `400`, `503`). |
-| **UI Widget (`/about`)** | Komponen `GitHubActivityWidget` menampilkan: (1) Header profil `@Avin1731` + badge repos/followers, (2) **Contribution Heatmap** interaktif (tooltip tanggal & jumlah kontribusi), dan (3) daftar **Recently Updated Repositories** beserta waktu update terakhir + link ke repo, serta fallback state bersih bila API tidak tersedia. |
+| **Multi-Account GitHub Service** | `src/lib/github.ts` mengambil data realtime (`cache: "no-store"`) untuk daftar akun `GITHUB_USERNAMES` (default `"Avin1731,Xte-1412"`) via GraphQL (`ownerAffiliations: [OWNER, ORGANIZATION_MEMBER, COLLABORATOR]`) + REST fallback, menstandarisasi format `owner/repo` (contoh: `Avin1731/Avin1731`, `Xte-1412/Xte-1412`, `AcademyCity-RND/AC-MyLaprak`), lalu menggabungkan dan mengurutkan `updatedRepos` berdasarkan `pushedAt DESC`. |
+| **REST Endpoint** | `GET /api/github/activity?limit=1..10` (default `5`) mengembalikan profil per akun (`accounts[]`), Contribution Calendar per akun + total gabungan, dan `updatedRepos[]` dengan header `Cache-Control: no-store`. |
+| **GitHub Live Widget (`/about`)** | Menampilkan header profil dengan link ke **kedua akun GitHub** (`Avin1731` & `Xte-1412`), **Contribution Heatmap** (switcher antar akun atau tampilan akun utama), dan daftar **Recently Updated Repositories** berformat `owner/repo`. |
+| **Unified Social Links & Icons** | Menambahkan `src/lib/socials.ts` (sumber tunggal URL: GitHub `Avin1731`, GitHub `Xte-1412`, LinkedIn `avinpaliling`, Threads `@vinx177`, Instagram `@vinx177`, Discord `819799820549095464`, dan Gmail `avinpaliling2004@gmail.com`) + ikon seragam (`GithubIcon`, `LinkedinIcon`, `ThreadsIcon`, `InstagramIcon`, `DiscordIcon`, `Mail`) di `brand-icons.tsx` dan komponen `<SocialLinks />`, dipakai di Hero (`/`), CTA (`/`), About (`/about`), dan Footer. |
 
 ---
 
 ## 3. Out of Scope
 
-- **Integrasi Spotify "Now Playing"** (dihapus dari roadmap).
-- **Changelog per project di `/projects`** (sudah terwakili oleh relasi Blog ↔ Project `"Read Story"` dan feed repository terupdate di `/about`).
-- **Repository privat / login GitHub per pengunjung** — hanya menampilkan repository dan kontribusi publik.
+- **Integrasi Spotify "Now Playing"** & **Changelog manual per project di `/projects`**.
+- **Repository privat** — hanya repository dan kontribusi publik.
+- **Perubahan database PostgreSQL** — tetap tanpa migrasi tabel baru.
 
 ---
 
 ## 4. Acceptance Criteria
 
-- [ ] **AC-1 (Profil, Heatmap & Updated Repos):** `GET /api/github/activity` mengembalikan profil ringkas, `totalContributions` + `weeks` (saat `GITHUB_TOKEN` tersedia), dan daftar repository publik terurut `pushedAt DESC` sesuai `limit`.
-- [ ] **AC-2 (Realtime Fetch & Timeout Safe):** Pemanggilan ke GitHub API menggunakan `cache: "no-store"` dengan timeout `<= 5s` dan tetap menggabungkan profil + heatmap + updated repos dalam 1 GraphQL request bila token aktif.
-- [ ] **AC-3 (Validation & Graceful Fallback):** Parameter `limit` di luar `1..10` mengembalikan `400`; jika GitHub API gagal/offline, endpoint mengembalikan status terkontrol (`503` atau fallback `available: false`) dan `/about` tetap render normal tanpa error `500`.
-- [ ] **AC-4 (UI & Mobile):** Heatmap dan daftar repo tampil rapi tanpa horizontal overflow di viewport `390x844`; `tsc`, `eslint`, `knip`, `pnpm build`, dan Playwright E2E lulus.
+- [ ] **AC-1 (Multi-Account & Organization Repos):** `GET /api/github/activity` mengembalikan data untuk akun `Avin1731` dan `Xte-1412`, mencakup repo pribadi maupun organisasi dalam format standar `owner/repo`, terurut `pushedAt DESC`.
+- [ ] **AC-2 (Contribution Heatmap & Realtime):** Widget di `/about` menampilkan ringkasan akun, Contribution Heatmap (saat `GITHUB_TOKEN` tersedia), switcher/tautan ke kedua akun GitHub, dan fetch realtime (`Cache-Control: no-store`).
+- [ ] **AC-3 (Social Links & Consistent Icons):** Seluruh 7 tautan sosial/email (`Avin1731`, `Xte-1412`, LinkedIn, Threads, Instagram, Discord, `avinpaliling2004@gmail.com`) tampil konsisten dengan ikon satu gaya di Hero, About, CTA, dan Footer, tanpa placeholder `avin@example.com` atau `#`.
+- [ ] **AC-4 (Validation, Fallback & Mobile):** `limit` invalid mengembalikan `400`; API fallback aman bila offline (`503`/empty state tanpa crash); `tsc`, `eslint`, `knip`, `pnpm build`, dan Playwright E2E (termasuk `390x844`) lulus.

@@ -1,4 +1,4 @@
-# Bentuk Data & Arsitektur Fetch — GitHub Live Widget
+# Bentuk Data & Arsitektur Multi-Account — GitHub Live Widget
 
 **Branch:** `feat/github-widget`
 
@@ -6,8 +6,8 @@
 
 ## 1. Keputusan Skema Database
 
-- **Tidak ada perubahan / penambahan tabel PostgreSQL** (`src/db/schema.ts` tidak berubah).
-- Pengambilan data dilakukan secara **realtime (`cache: "no-store"`)** langsung ke GitHub GraphQL API (dengan `GITHUB_TOKEN`) atau GitHub REST API publik sebagai fallback tanpa `GITHUB_TOKEN`.
+- **Tidak ada perubahan tabel PostgreSQL** (`src/db/schema.ts` tetap tidak berubah).
+- Fetch berjalan secara **realtime (`cache: "no-store"`)** ke GitHub GraphQL API (`GITHUB_TOKEN`) atau GitHub REST API publik sebagai fallback.
 
 ---
 
@@ -15,29 +15,35 @@
 
 ```ts
 export interface GitHubContributionDay {
-  date: string;           // YYYY-MM-DD
+  date: string;
   count: number;
   level: 0 | 1 | 2 | 3 | 4;
 }
 
-export interface GitHubUpdatedRepo {
-  name: string;           // e.g. XtePort.nx-1412
-  fullName: string;       // e.g. Avin1731/XtePort.nx-1412
-  description: string | null;
-  language: string | null;
-  stars: number;
-  url: string;
-  pushedAt: string;       // ISO-8601 timestamp
-}
-
-export interface GitHubActivityPayload {
-  available: boolean;
-  username: string;
+export interface GitHubAccountSummary {
+  username: string;             // e.g. "Avin1731" | "Xte-1412"
+  label: string;                // e.g. "Primary" | "Secondary"
   profileUrl: string;
   publicRepos: number;
   followers: number;
   totalContributions: number | null;
   contributionWeeks: Array<{ days: GitHubContributionDay[] }>;
+}
+
+export interface GitHubUpdatedRepo {
+  name: string;                 // e.g. "AC-MyLaprak"
+  fullName: string;             // Standardized "owner/repo", e.g. "AcademyCity-RND/AC-MyLaprak"
+  owner: string;                // e.g. "AcademyCity-RND"
+  description: string | null;
+  language: string | null;
+  stars: number;
+  url: string;
+  pushedAt: string;             // ISO-8601
+}
+
+export interface GitHubActivityPayload {
+  available: boolean;
+  accounts: GitHubAccountSummary[];
   updatedRepos: GitHubUpdatedRepo[];
   fetchedAt: string;
 }
@@ -45,7 +51,9 @@ export interface GitHubActivityPayload {
 
 ---
 
-## 3. Environment Variables
+## 3. Environment Variables & Konfigurasi
 
-- `GITHUB_USERNAME`: Opsional, default `"Avin1731"`.
-- `GITHUB_TOKEN`: Sangat disarankan untuk produksi (Personal Access Token read-only `read:user`), dibutuhkan untuk **GitHub GraphQL Contribution Calendar** dan menaikkan batas realtime ke **5.000 req/jam**.
+- `GITHUB_USERNAMES`: Opsional, comma-separated, default `"Avin1731,Xte-1412"`.
+- `GITHUB_USERNAME`: Backward-compatible fallback bila hanya 1 akun yang diset.
+- `GITHUB_TOKEN`: Sangat disarankan untuk produksi (`read:user`), mengaktifkan Contribution Calendar 1 tahun untuk kedua akun + repo organisasi dan batas 5.000 req/jam.
+- *(Catatan Email Admin)*: `ADMIN_EMAIL` di `.env` & Vercel diperbarui oleh pemilik ke `avinpaliling2004@gmail.com`; alamat publik di kode diseragamkan lewat `src/lib/socials.ts`.

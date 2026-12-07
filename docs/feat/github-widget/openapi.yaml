@@ -1,10 +1,11 @@
 openapi: 3.1.0
 info:
-  title: A-1412 Portfolio — GitHub Live Activity API
-  version: 1.1.0
+  title: A-1412 Portfolio — Multi-Account GitHub Activity API
+  version: 1.2.0
   description: >
-    Kontrak endpoint publik realtime untuk mengambil ringkasan profil,
-    Contribution Calendar 1 tahun, dan daftar repository yang baru diperbarui.
+    Kontrak endpoint realtime untuk mengambil ringkasan profil & contribution heatmap
+    untuk akun Avin1731 & Xte-1412 serta daftar recently updated repos (termasuk organisasi)
+    dalam format standar owner/repo.
 
 servers:
   - url: https://avin1731.xteonlyone.my.id
@@ -15,7 +16,7 @@ servers:
 paths:
   /api/github/activity:
     get:
-      summary: Ambil profil ringkas, contribution heatmap, dan recently updated repos secara realtime
+      summary: Ambil profil multi-akun, contribution heatmap, dan recently updated repos secara realtime
       parameters:
         - name: limit
           in: query
@@ -71,34 +72,13 @@ components:
           minimum: 0
           maximum: 4
 
-    GitHubUpdatedRepo:
+    GitHubAccountSummary:
       type: object
-      required: [name, fullName, url, pushedAt, stars]
+      required: [username, label, profileUrl, publicRepos, followers, contributionWeeks]
       properties:
-        name:
-          type: string
-        fullName:
-          type: string
-        description:
-          type: ["string", "null"]
-        language:
-          type: ["string", "null"]
-        stars:
-          type: integer
-        url:
-          type: string
-          format: uri
-        pushedAt:
-          type: string
-          format: date-time
-
-    GitHubActivityPayload:
-      type: object
-      required: [available, username, profileUrl, publicRepos, followers, contributionWeeks, updatedRepos, fetchedAt]
-      properties:
-        available:
-          type: boolean
         username:
+          type: string
+        label:
           type: string
         profileUrl:
           type: string
@@ -119,6 +99,41 @@ components:
                 type: array
                 items:
                   $ref: "#/components/schemas/GitHubContributionDay"
+
+    GitHubUpdatedRepo:
+      type: object
+      required: [name, fullName, owner, url, pushedAt, stars]
+      properties:
+        name:
+          type: string
+        fullName:
+          type: string
+          example: AcademyCity-RND/AC-MyLaprak
+        owner:
+          type: string
+        description:
+          type: ["string", "null"]
+        language:
+          type: ["string", "null"]
+        stars:
+          type: integer
+        url:
+          type: string
+          format: uri
+        pushedAt:
+          type: string
+          format: date-time
+
+    GitHubActivityPayload:
+      type: object
+      required: [available, accounts, updatedRepos, fetchedAt]
+      properties:
+        available:
+          type: boolean
+        accounts:
+          type: array
+          items:
+            $ref: "#/components/schemas/GitHubAccountSummary"
         updatedRepos:
           type: array
           items:
