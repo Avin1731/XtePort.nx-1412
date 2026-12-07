@@ -35,8 +35,8 @@ Rencana dibagi menjadi **4 langkah independen** per fase (1 langkah = 1 commit),
 - **Target:** `src/app/api/github/activity/route.ts`
 - **Commit:** `feat(api): add /api/github/activity multi-account realtime endpoint`
 - **Checklist:**
-  - [ ] Validasi `?limit=` (`1..10`, default `5`) → `400` bila invalid.
-  - [ ] Kembalikan `GitHubActivityPayload` (`200`) dengan header `Cache-Control: no-store`, atau `503` bila seluruh akun gagal dijangkau.
+  - [x] Validasi `?limit=` (`1..10`, default `5`) → `400` bila invalid.
+  - [x] Kembalikan `GitHubActivityPayload` (`200`) dengan header `Cache-Control: no-store`, atau `503` bila seluruh akun gagal dijangkau.
 
 ---
 
