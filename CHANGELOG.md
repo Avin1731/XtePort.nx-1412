@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.9.0](https://github.com/Avin1731/XtePort.nx-1412/compare/a-1412-v0.8.1...a-1412-v0.9.0) (2026-12-07)
+
+
+### Features
+
+* **ui:** add Axiom-style adaptive floating navbar and bidirectional scroll fade ([06ad88b](https://github.com/Avin1731/XtePort.nx-1412/commit/06ad88b5c875eb7013a8641a4135669e97d30502))
+
+
+### Bug Fixes
+
+* **ui:** adaptive navbar and directional landing animations ([e06be07](https://github.com/Avin1731/XtePort.nx-1412/commit/e06be072865df075e71709c6695c681027f276b9))
+* **ui:** add directional scroll fade-in/out and smoother easing ([5ec8f3f](https://github.com/Avin1731/XtePort.nx-1412/commit/5ec8f3f8b21353288fb1dcc2bbb6266e32d2b789))
+* **ui:** eliminate scroll animation jitter and apply smooth motion across all public routes ([4c3b954](https://github.com/Avin1731/XtePort.nx-1412/commit/4c3b954e2b182fdce813c3df75c9cc2c3b24c7d7))
+* **ui:** render hero section immediately and refine landing motion ([05838f0](https://github.com/Avin1731/XtePort.nx-1412/commit/05838f00d3fa562e564dbc6e7704a8154b660380))
+* **ui:** render hero section immediately without scroll and refine landing motion ([64d57ce](https://github.com/Avin1731/XtePort.nx-1412/commit/64d57ce61032f3bfe2c91311fdd3170f84190836))
+
 ## [0.8.1](https://github.com/Avin1731/XtePort.nx-1412/compare/a-1412-v0.8.0...a-1412-v0.8.1) (2026-12-07)
 
 
