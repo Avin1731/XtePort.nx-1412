@@ -38,24 +38,10 @@ export const SOCIAL_LINKS: SocialLinkItem[] = [
     external: true,
   },
   {
-    id: "github-secondary",
-    platform: "github",
-    label: "GitHub (Xte-1412)",
-    href: "https://github.com/Xte-1412",
-    external: true,
-  },
-  {
     id: "linkedin",
     platform: "linkedin",
     label: "LinkedIn",
     href: "https://www.linkedin.com/in/avinpaliling/",
-    external: true,
-  },
-  {
-    id: "threads",
-    platform: "threads",
-    label: "Threads (@vinx177)",
-    href: "https://www.threads.com/@vinx177",
     external: true,
   },
   {
@@ -66,6 +52,20 @@ export const SOCIAL_LINKS: SocialLinkItem[] = [
     external: true,
   },
   {
+    id: "email",
+    platform: "email",
+    label: `Email (${PUBLIC_EMAIL})`,
+    href: `mailto:${PUBLIC_EMAIL}`,
+    external: false,
+  },
+  {
+    id: "threads",
+    platform: "threads",
+    label: "Threads (@vinx177)",
+    href: "https://www.threads.com/@vinx177",
+    external: true,
+  },
+  {
     id: "discord",
     platform: "discord",
     label: "Discord",
@@ -73,10 +73,10 @@ export const SOCIAL_LINKS: SocialLinkItem[] = [
     external: true,
   },
   {
-    id: "email",
-    platform: "email",
-    label: `Email (${PUBLIC_EMAIL})`,
-    href: `mailto:${PUBLIC_EMAIL}`,
-    external: false,
+    id: "github-secondary",
+    platform: "github",
+    label: "GitHub (Xte-1412)",
+    href: "https://github.com/Xte-1412",
+    external: true,
   },
 ];

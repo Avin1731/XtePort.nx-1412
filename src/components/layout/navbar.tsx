@@ -28,11 +28,11 @@ export async function Navbar() { // 👈 Ubah jadi async
           <Link href="/about" className="transition-colors hover:text-primary">
             About
           </Link>
-          <Link href="/blog" className="transition-colors hover:text-primary">
-            Blog
-          </Link>
           <Link href="/projects" className="transition-colors hover:text-primary">
             Projects
+          </Link>
+          <Link href="/blog" className="transition-colors hover:text-primary">
+            Blog
           </Link>
           <Link href="/guestbook" className="transition-colors hover:text-primary">
             Guestbook

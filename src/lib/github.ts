@@ -14,6 +14,7 @@ export interface GitHubAccountSummary {
   followers: number;
   totalContributions: number | null;
   contributionWeeks: Array<{ days: GitHubContributionDay[] }>;
+  updatedRepos: GitHubUpdatedRepo[];
 }
 
 export interface GitHubUpdatedRepo {
@@ -175,6 +176,17 @@ async function fetchAccountGraphQL(
   const user = json.data?.user;
   if (!user) return null;
 
+  const repos: GitHubUpdatedRepo[] = user.repositories.nodes.map((repo) => ({
+    name: repo.name,
+    fullName: repo.nameWithOwner,
+    owner: repo.owner.login,
+    description: repo.description,
+    language: repo.primaryLanguage?.name ?? null,
+    stars: repo.stargazerCount,
+    url: repo.url,
+    pushedAt: repo.pushedAt,
+  }));
+
   const account: GitHubAccountSummary = {
     username: user.login,
     label,
@@ -191,18 +203,8 @@ async function fetchAccountGraphQL(
           level: mapContributionLevel(day.contributionLevel),
         })),
       })),
+    updatedRepos: repos,
   };
-
-  const repos: GitHubUpdatedRepo[] = user.repositories.nodes.map((repo) => ({
-    name: repo.name,
-    fullName: repo.nameWithOwner,
-    owner: repo.owner.login,
-    description: repo.description,
-    language: repo.primaryLanguage?.name ?? null,
-    stars: repo.stargazerCount,
-    url: repo.url,
-    pushedAt: repo.pushedAt,
-  }));
 
   return { account, repos };
 }
@@ -258,6 +260,19 @@ async function fetchAccountRest(
       }>)
     : [];
 
+  const repos = reposData
+    .filter((r) => !r.fork)
+    .map((r) => ({
+      name: r.name,
+      fullName: r.full_name,
+      owner: r.owner?.login || r.full_name.split("/")[0] || userData.login,
+      description: r.description,
+      language: r.language,
+      stars: r.stargazers_count,
+      url: r.html_url,
+      pushedAt: r.pushed_at,
+    }));
+
   return {
     account: {
       username: userData.login,
@@ -267,19 +282,9 @@ async function fetchAccountRest(
       followers: userData.followers,
       totalContributions: null,
       contributionWeeks: [],
+      updatedRepos: repos,
     },
-    repos: reposData
-      .filter((r) => !r.fork)
-      .map((r) => ({
-        name: r.name,
-        fullName: r.full_name,
-        owner: r.owner?.login || r.full_name.split("/")[0] || userData.login,
-        description: r.description,
-        language: r.language,
-        stars: r.stargazers_count,
-        url: r.html_url,
-        pushedAt: r.pushed_at,
-      })),
+    repos,
   };
 }
 
@@ -318,6 +323,7 @@ export async function getGitHubActivity(
         followers: 0,
         totalContributions: null,
         contributionWeeks: [],
+        updatedRepos: [],
       })),
       updatedRepos: [],
       fetchedAt: new Date().toISOString(),
@@ -347,7 +353,16 @@ export async function getGitHubActivity(
 
   return {
     available: true,
-    accounts: successful.map((s) => s.account),
+    accounts: successful.map((s) => ({
+      ...s.account,
+      updatedRepos: s.account.updatedRepos
+        .slice()
+        .sort(
+          (a, b) =>
+            new Date(b.pushedAt).getTime() - new Date(a.pushedAt).getTime()
+        )
+        .slice(0, limit),
+    })),
     updatedRepos,
     fetchedAt: new Date().toISOString(),
   };

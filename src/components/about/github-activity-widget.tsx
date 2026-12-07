@@ -46,6 +46,7 @@ export function GitHubActivityWidget({
   const activeAccount =
     data.accounts.find((acc) => acc.username === selectedUser) ??
     data.accounts[0];
+  const displayedRepos = activeAccount?.updatedRepos ?? data.updatedRepos;
 
   async function handleRefresh() {
     setRefreshing(true);
@@ -80,7 +81,7 @@ export function GitHubActivityWidget({
           variant="outline"
           disabled={refreshing}
           onClick={handleRefresh}
-          className="h-9 cursor-pointer gap-1.5 px-3 text-xs active:scale-[0.98]"
+          className="h-9 cursor-pointer select-none gap-1.5 px-3 text-xs active:scale-[0.98]"
         >
           <RefreshCw
             className={cn("h-3.5 w-3.5", refreshing && "animate-spin")}
@@ -109,21 +110,24 @@ export function GitHubActivityWidget({
                     type="button"
                     onClick={() => setSelectedUser(acc.username)}
                     aria-pressed={isActive}
-                    className="flex min-h-11 flex-1 cursor-pointer flex-wrap items-center gap-x-2 gap-y-1 px-3.5 py-2.5 text-left text-sm active:scale-[0.99]"
+                    className="flex min-h-11 flex-1 cursor-pointer select-none flex-wrap items-center gap-x-2 gap-y-1 px-3.5 py-2.5 text-left text-sm active:scale-[0.99]"
                   >
                     <span
                       className={cn(
-                        "font-semibold transition-colors",
+                        "pointer-events-none select-none font-semibold transition-colors",
                         isActive ? "text-primary" : "text-foreground"
                       )}
                     >
                       @{acc.username}
                     </span>
-                    <Badge variant="outline" className="text-[10px]">
+                    <Badge
+                      variant="outline"
+                      className="pointer-events-none select-none text-[10px]"
+                    >
                       {acc.label}
                     </Badge>
                     {data.available && (
-                      <span className="text-xs text-muted-foreground">
+                      <span className="pointer-events-none select-none text-xs text-muted-foreground">
                         {acc.publicRepos} repos • {acc.followers} followers
                       </span>
                     )}
@@ -192,12 +196,19 @@ export function GitHubActivityWidget({
 
         {/* Recently Updated Repositories */}
         <div className="space-y-3">
-          <div className="flex items-center gap-2 text-sm font-semibold">
-            <FolderGit2 className="h-4 w-4 text-primary" />
-            <span>Recently Updated Repositories</span>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-sm font-semibold">
+              <FolderGit2 className="h-4 w-4 text-primary" />
+              <span>Recently Updated Repositories</span>
+            </div>
+            {activeAccount && (
+              <span className="text-xs text-muted-foreground">
+                @{activeAccount.username}
+              </span>
+            )}
           </div>
 
-          {!data.available || data.updatedRepos.length === 0 ? (
+          {!data.available || displayedRepos.length === 0 ? (
             <div className="rounded-lg border border-dashed bg-muted/20 p-5 text-center text-sm text-muted-foreground">
               Live repository feed is temporarily unavailable. Visit{" "}
               <Link
@@ -221,13 +232,13 @@ export function GitHubActivityWidget({
             </div>
           ) : (
             <div className="grid gap-3 md:grid-cols-2">
-              {data.updatedRepos.map((repo) => (
+              {displayedRepos.map((repo) => (
                 <Link
                   key={repo.fullName}
                   href={repo.url}
                   target="_blank"
                   rel="noreferrer noopener"
-                  className="flex flex-col justify-between gap-2 rounded-xl border bg-background/60 p-4 transition hover:border-primary/40 hover:bg-muted/30"
+                  className="flex cursor-pointer flex-col justify-between gap-2 rounded-xl border bg-background/60 p-4 transition hover:border-primary/40 hover:bg-muted/30"
                 >
                   <div className="space-y-1">
                     <div className="flex items-center justify-between gap-2">
