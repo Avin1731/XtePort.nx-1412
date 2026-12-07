@@ -13,9 +13,9 @@ Rencana dibagi menjadi **5 langkah independen**. Setiap langkah dapat diverifika
 - **Target:** `src/db/schema.ts`, `src/lib/db.ts`, `.env.example`
 - **Commit:** `feat(db): add ai_chat_usage table for chatbot rate limit and quota guard`
 - **Checklist:**
-  - [ ] Tambah tabel `ai_chat_usage` (`clientHash`, `bucketDate`, `requestCount`, `windowStartedAt`, `windowCount`, `lastRequestAt`) dengan unique `(clientHash, bucketDate)` & `CHECK` constraints.
-  - [ ] Daftarkan `aiChatUsage` di `schemaMap` pada `src/lib/db.ts`.
-  - [ ] Tambah `GEMINI_API_KEY` (dan opsional `GEMINI_MODEL`, `AI_DAILY_QUOTA_LIMIT`) di `.env.example` & CI env placeholder.
+  - [x] Tambah tabel `ai_chat_usage` (`clientHash`, `bucketDate`, `requestCount`, `windowStartedAt`, `windowCount`, `lastRequestAt`) dengan unique `(clientHash, bucketDate)` & `CHECK` constraints.
+  - [x] Daftarkan `aiChatUsage` di `schemaMap` pada `src/lib/db.ts`.
+  - [x] Tambah `GEMINI_API_KEY` (dan opsional `GEMINI_MODEL`, `AI_DAILY_QUOTA_LIMIT`) di `.env.example` & CI env placeholder.
 - **Selesai / Gagal:** `drizzle-kit check` dan `tsc --noEmit` lulus.
 
 ---

@@ -8,6 +8,7 @@ import {
   primaryKey,
   integer,
   serial,
+  uniqueIndex,
   varchar,
   uuid,
   json
@@ -201,6 +202,32 @@ export const messages = pgTable("messages", {
   isRead: boolean("is_read").default(false),
   createdAt: timestamp("created_at").defaultNow(),
 });
+
+export const aiChatUsage = pgTable(
+  "ai_chat_usage",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    clientHash: text("client_hash").notNull(),
+    bucketDate: text("bucket_date").notNull(),
+    requestCount: integer("request_count").default(1).notNull(),
+    windowStartedAt: timestamp("window_started_at", { mode: "date" })
+      .defaultNow()
+      .notNull(),
+    windowCount: integer("window_count").default(1).notNull(),
+    lastRequestAt: timestamp("last_request_at", { mode: "date" })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [
+    uniqueIndex("ai_chat_usage_client_date_idx").on(
+      t.clientHash,
+      t.bucketDate
+    ),
+    index("ai_chat_usage_bucket_date_idx").on(t.bucketDate),
+    check("ai_chat_usage_req_count_check", sql`${t.requestCount} >= 1`),
+    check("ai_chat_usage_win_count_check", sql`${t.windowCount} >= 1`),
+  ]
+);
 
 export const guestbookReplies = pgTable("guestbook_replies", {
   id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
