@@ -8,7 +8,7 @@ export async function GET(req: Request) {
     const { searchParams } = new URL(req.url);
     const limitParam = searchParams.get("limit")?.trim();
 
-    let limit = 5;
+    let limit = 6;
     if (limitParam !== undefined) {
       const parsed = Number(limitParam);
       if (!Number.isInteger(parsed) || parsed < 1 || parsed > 10) {

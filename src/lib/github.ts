@@ -355,7 +355,7 @@ async function fetchAccountRest(
 }
 
 export async function getGitHubActivity(
-  limit = 5
+  limit = 6
 ): Promise<GitHubActivityPayload> {
   const configured = resolveConfiguredAccounts();
   const token = process.env.GITHUB_TOKEN?.trim();

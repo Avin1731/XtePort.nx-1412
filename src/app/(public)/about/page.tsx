@@ -49,7 +49,7 @@ export default async function AboutPage({
   const [data, certificates, githubActivity, params] = await Promise.all([
     getPublicProfileData(),
     getCertificates(),
-    getGitHubActivity(5),
+    getGitHubActivity(6),
     searchParams,
   ]);
 

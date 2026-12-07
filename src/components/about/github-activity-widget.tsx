@@ -51,7 +51,7 @@ export function GitHubActivityWidget({
   async function handleRefresh() {
     setRefreshing(true);
     try {
-      const res = await fetch("/api/github/activity?limit=5", {
+      const res = await fetch("/api/github/activity?limit=6", {
         cache: "no-store",
       });
       if (res.ok) {
