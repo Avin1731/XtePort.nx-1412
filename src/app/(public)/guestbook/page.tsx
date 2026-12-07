@@ -13,6 +13,8 @@ import { GuestbookEntry } from "@/components/guestbook/guestbook-entry";
 import { Metadata } from "next";
 import { MessageCircle } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"; // ✅ Tambahkan ini jika ada
+import { getDictionary } from "@/lib/i18n";
+import { getServerLocale } from "@/lib/i18n-server";
 
 export const metadata: Metadata = {
   title: "Guestbook",
@@ -130,13 +132,16 @@ export default async function GuestbookPage({ searchParams }: Props) {
     })
   );
 
+  const locale = await getServerLocale();
+  const t = getDictionary(locale);
+
   return (
     <div className="max-w-7xl mx-auto py-8 px-4">
       {/* HEADER */}
       <div className="mb-8">
-        <h1 className="text-3xl font-bold mb-2">Guestbook</h1>
+        <h1 className="text-3xl font-bold mb-2">{t.guestbook.title}</h1>
         <p className="text-muted-foreground">
-          Join the conversation. Share your thoughts.
+          {t.guestbook.subtitle}
         </p>
       </div>
 

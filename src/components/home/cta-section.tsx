@@ -3,8 +3,13 @@ import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { FadeIn } from "@/components/animation/fade-in"
 import { PUBLIC_EMAIL } from "@/lib/socials"
+import { getDictionary } from "@/lib/i18n"
+import { getServerLocale } from "@/lib/i18n-server"
 
-export function CtaSection() {
+export async function CtaSection() {
+  const locale = await getServerLocale();
+  const t = getDictionary(locale);
+
   return (
     <section className="container mx-auto px-4 py-24">
       <FadeIn>
@@ -19,11 +24,10 @@ export function CtaSection() {
           </div>
 
           <h2 className="mb-6 text-3xl font-bold tracking-tight sm:text-4xl md:text-5xl">
-            Interested in working together?
+            {t.home.ctaTitle}
           </h2>
           <p className="mx-auto mb-10 max-w-2xl text-lg text-primary-foreground/80 md:text-xl">
-            I&apos;m currently open for freelance projects and full-time opportunities. 
-            Grab my resume or send me an email to discuss further.
+            {t.home.ctaSubtitle}
           </p>
 
           <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
@@ -37,7 +41,7 @@ export function CtaSection() {
             <Button asChild size="lg" variant="outline" className="h-14 min-w-[160px] bg-transparent text-primary-foreground border-primary-foreground/20 hover:bg-primary-foreground/10 text-base">
               <Link href={`mailto:${PUBLIC_EMAIL}`}>
                 <Mail className="mr-2 h-5 w-5" />
-                Email Me
+                {t.home.ctaEmailButton}
               </Link>
             </Button>
           </div>

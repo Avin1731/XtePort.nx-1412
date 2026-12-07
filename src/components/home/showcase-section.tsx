@@ -5,16 +5,18 @@ import { getPublicProjects } from "@/actions/projects";
 import { ProjectCard } from "@/components/projects/project-card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { getDictionary } from "@/lib/i18n";
+import { getServerLocale } from "@/lib/i18n-server";
 
-function formatShortDate(date: Date) {
-  return new Date(date).toLocaleDateString("en-US", {
+function formatShortDate(date: Date, locale: "en" | "id") {
+  return new Date(date).toLocaleDateString(locale === "id" ? "id-ID" : "en-US", {
     month: "short",
     year: "numeric",
   });
 }
 
 export async function ShowcaseSection() {
-  const [featuredProjects, certifications, competitions] = await Promise.all([
+  const [featuredProjects, certifications, competitions, locale] = await Promise.all([
     getPublicProjects({ featuredOnly: true, limit: 3 }),
     getCertificates({
       category: "Sertifikasi",
@@ -26,7 +28,9 @@ export async function ShowcaseSection() {
       featuredOnly: true,
       limit: 3,
     }),
+    getServerLocale(),
   ]);
+  const t = getDictionary(locale);
 
   const hasAnyShowcase =
     featuredProjects.length > 0 ||
@@ -38,18 +42,17 @@ export async function ShowcaseSection() {
       <section className="container mx-auto px-4 py-16">
         <div className="rounded-2xl border border-dashed bg-muted/20 p-8 text-center">
           <h2 className="text-2xl font-bold tracking-tight">
-            Featured Projects &amp; Achievements
+            {t.home.showcaseTitle}
           </h2>
           <p className="mx-auto mt-2 max-w-xl text-sm text-muted-foreground">
-            Mark projects, certifications, or competitions as featured in the
-            admin dashboard to curate your homepage showcase.
+            {t.home.showcaseSubtitle}
           </p>
           <div className="mt-5 flex flex-wrap justify-center gap-3">
             <Button asChild variant="outline" size="sm">
-              <Link href="/projects">Browse Projects</Link>
+              <Link href="/projects">{t.home.showcaseViewAllProjects}</Link>
             </Button>
             <Button asChild variant="outline" size="sm">
-              <Link href="/about#certificates">View Certificates</Link>
+              <Link href="/about#certificates">{t.home.showcaseViewAllCerts}</Link>
             </Button>
           </div>
         </div>
@@ -64,15 +67,15 @@ export async function ShowcaseSection() {
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
               <h2 className="text-3xl font-bold tracking-tight">
-                Featured Projects
+                {t.home.showcaseProjectsTitle}
               </h2>
               <p className="mt-1 text-muted-foreground">
-                Selected builds curated from recent semesters and competitions.
+                {t.home.showcaseSubtitle}
               </p>
             </div>
             <Button asChild variant="outline" size="sm">
               <Link href="/projects">
-                View All Projects <ArrowRight className="ml-1.5 h-4 w-4" />
+                {t.home.showcaseViewAllProjects} <ArrowRight className="ml-1.5 h-4 w-4" />
               </Link>
             </Button>
           </div>
@@ -113,7 +116,7 @@ export async function ShowcaseSection() {
                     <div className="space-y-1">
                       <h3 className="font-semibold">{cert.title}</h3>
                       <p className="text-sm text-muted-foreground">
-                        {cert.issuer} • {formatShortDate(cert.issuedAt)}
+                        {cert.issuer} • {formatShortDate(cert.issuedAt, locale)}
                       </p>
                     </div>
                     <Badge variant="secondary">{cert.category}</Badge>
@@ -149,7 +152,7 @@ export async function ShowcaseSection() {
                     <div className="space-y-1">
                       <h3 className="font-semibold">{cert.title}</h3>
                       <p className="text-sm text-muted-foreground">
-                        {cert.issuer} • {formatShortDate(cert.issuedAt)}
+                        {cert.issuer} • {formatShortDate(cert.issuedAt, locale)}
                       </p>
                     </div>
                     <Badge variant="secondary">{cert.category}</Badge>

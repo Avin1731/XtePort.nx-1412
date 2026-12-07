@@ -11,6 +11,8 @@ import {
   PROJECT_CATEGORIES,
   isProjectCategory,
 } from "@/lib/portfolio-validation";
+import { getDictionary } from "@/lib/i18n";
+import { getServerLocale } from "@/lib/i18n-server";
 
 export const metadata: Metadata = {
   title: "Projects",
@@ -53,14 +55,16 @@ export default async function ProjectsPage({
       : undefined;
   const currentQuery = params.q?.trim() ?? "";
 
-  const [projects, semesters] = await Promise.all([
+  const [projects, semesters, locale] = await Promise.all([
     getPublicProjects({
       category: currentCategory,
       semester: currentSemester,
       q: currentQuery || undefined,
     }),
     getSemesters(),
+    getServerLocale(),
   ]);
+  const t = getDictionary(locale);
 
   const hasFilters = Boolean(currentCategory || currentSemester || currentQuery);
   const featuredProjects = hasFilters
@@ -74,11 +78,10 @@ export default async function ProjectsPage({
     <div className="container mx-auto max-w-6xl space-y-10 px-4 py-12">
       <header className="space-y-4 text-center">
         <h1 className="text-4xl font-bold tracking-tight md:text-5xl">
-          Projects
+          {t.projects.title}
         </h1>
         <p className="mx-auto max-w-2xl text-lg text-muted-foreground">
-          Collection of builds, experiments, and production work from the A-1412
-          journey.
+          {t.projects.subtitle}
         </p>
 
         <div className="mx-auto w-full max-w-2xl pt-2">

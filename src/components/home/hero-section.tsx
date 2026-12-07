@@ -3,8 +3,13 @@ import Link from "next/link"
 import { SocialLinks } from "@/components/layout/social-links"
 import { Button } from "@/components/ui/button"
 import { FadeIn } from "@/components/animation/fade-in"
+import { getDictionary } from "@/lib/i18n"
+import { getServerLocale } from "@/lib/i18n-server"
 
-export function HeroSection() {
+export async function HeroSection() {
+  const locale = await getServerLocale();
+  const t = getDictionary(locale);
+
   return (
     <section className="relative flex min-h-[calc(100vh-4rem)] flex-col items-center justify-center overflow-hidden py-10 text-center md:py-20">
       <div className="container relative z-10 flex flex-col items-center gap-6 px-4">
@@ -12,14 +17,14 @@ export function HeroSection() {
         {/* Badge / Label Kecil */}
         <FadeIn direction="down" delay={0.1}>
           <div className="rounded-full border bg-muted/50 px-4 py-1.5 text-sm font-medium text-muted-foreground backdrop-blur">
-            🚀 Available for new projects
+            🚀 {t.home.heroBadge}
           </div>
         </FadeIn>
 
         {/* Judul Besar */}
         <FadeIn delay={0.2}>
           <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl md:text-7xl">
-            Hi, I&apos;m <span className="text-primary">Avin</span>
+            {t.home.heroGreeting} <span className="text-primary">Avin</span>
             <br />
             <span className="bg-gradient-to-r from-foreground to-muted-foreground bg-clip-text text-transparent">
               Fullstack Developer.
@@ -30,8 +35,7 @@ export function HeroSection() {
         {/* Deskripsi */}
         <FadeIn delay={0.4}>
           <p className="max-w-[600px] text-lg text-muted-foreground md:text-xl">
-            Building digital experiences with modern technologies. 
-            Focused on performance, accessibility, and user-centric design.
+            {t.home.heroSubtitle}
           </p>
         </FadeIn>
 
@@ -39,11 +43,11 @@ export function HeroSection() {
         <FadeIn delay={0.6} className="flex flex-col gap-3 sm:flex-row">
           <Button asChild size="lg" className="h-12 px-8 text-base">
             <Link href="/projects">
-              View My Work <ArrowRight className="ml-2 h-4 w-4" />
+              {t.home.heroPrimaryCta} <ArrowRight className="ml-2 h-4 w-4" />
             </Link>
           </Button>
           <Button asChild variant="outline" size="lg" className="h-12 px-8 text-base">
-            <Link href="/about">About Me</Link>
+            <Link href="/about">{t.home.heroSecondaryCta}</Link>
           </Button>
         </FadeIn>
 

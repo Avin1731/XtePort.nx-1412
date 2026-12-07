@@ -1,16 +1,20 @@
 import Link from "next/link";
 import { SocialLinks } from "@/components/layout/social-links";
+import { getDictionary } from "@/lib/i18n";
+import { getServerLocale } from "@/lib/i18n-server";
 
-const FOOTER_NAV = [
-  { label: "Home", href: "/" },
-  { label: "About", href: "/about" },
-  { label: "Projects", href: "/projects" },
-  { label: "Blog", href: "/blog" },
-  { label: "Guestbook", href: "/guestbook" },
-];
-
-export function Footer() {
+export async function Footer() {
+  const locale = await getServerLocale();
+  const t = getDictionary(locale);
   const year = new Date().getFullYear();
+
+  const footerNav = [
+    { label: t.nav.home, href: "/" },
+    { label: t.nav.about, href: "/about" },
+    { label: t.nav.projects, href: "/projects" },
+    { label: t.nav.blog, href: "/blog" },
+    { label: t.nav.guestbook, href: "/guestbook" },
+  ];
 
   return (
     <footer className="border-t bg-muted/40">
@@ -21,17 +25,15 @@ export function Footer() {
             <Link href="/" className="inline-block text-lg font-bold tracking-tight">
               A-1412<span className="text-primary">.dev</span>
             </Link>
-            <p className="text-sm text-muted-foreground">
-              Full-stack web &amp; AI engineering portfolio by HC. Avin Paliling.
-            </p>
+            <p className="text-sm text-muted-foreground">{t.footer.tagline}</p>
           </div>
 
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-8 md:flex-col md:items-end md:gap-3">
             <nav
-              aria-label="Footer navigation"
+              aria-label={t.footer.navLabel}
               className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted-foreground"
             >
-              {FOOTER_NAV.map((item) => (
+              {footerNav.map((item) => (
                 <Link
                   key={item.href}
                   href={item.href}
@@ -48,16 +50,18 @@ export function Footer() {
 
         {/* Bottom Bar: Copyright & Tech Credit */}
         <div className="flex flex-col items-start justify-between gap-2 border-t pt-6 text-xs text-muted-foreground sm:flex-row sm:items-center md:pr-16">
-          <p>&copy; {year} HC. Avin Paliling (A-1412). All rights reserved.</p>
           <p>
-            Built with Next.js &amp; Tailwind CSS &bull;{" "}
+            &copy; {year} HC. Avin Paliling (A-1412). {t.footer.rights}
+          </p>
+          <p>
+            {t.footer.builtWith} &bull;{" "}
             <a
               href="https://github.com/Avin1731/XtePort.nx-1412"
               target="_blank"
               rel="noreferrer noopener"
               className="font-medium underline underline-offset-4 hover:text-primary"
             >
-              Source on GitHub
+              {t.footer.sourceOnGithub}
             </a>
           </p>
         </div>

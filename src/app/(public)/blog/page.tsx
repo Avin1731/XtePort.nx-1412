@@ -8,6 +8,8 @@ import { Button } from "@/components/ui/button";
 import { auth } from "@/auth"; 
 import { LikeButton } from "@/components/dashboard/like-button"; 
 import { ContentSearchForm } from "@/components/search/content-search-form";
+import { getDictionary } from "@/lib/i18n";
+import { getServerLocale } from "@/lib/i18n-server";
 
 export const metadata: Metadata = {
   title: "Blog",
@@ -58,7 +60,8 @@ export default async function BlogListPage({
   const currentQuery = params.q?.trim() ?? "";
   const limit = 6; 
 
-  const session = await auth(); 
+  const [session, locale] = await Promise.all([auth(), getServerLocale()]);
+  const t = getDictionary(locale);
 
   const {
     data: posts,
@@ -75,9 +78,9 @@ export default async function BlogListPage({
   return (
     <div className="container mx-auto px-4 py-12 max-w-6xl">
       <div className="flex flex-col items-center text-center mb-12 space-y-4">
-        <h1 className="text-4xl md:text-5xl font-bold tracking-tight">Our Blog</h1>
+        <h1 className="text-4xl md:text-5xl font-bold tracking-tight">{t.blog.title}</h1>
         <p className="text-muted-foreground max-w-2xl text-lg">
-          Insights, tutorials, and updates from our team.
+          {t.blog.subtitle}
         </p>
 
         <div className="w-full max-w-2xl pt-2">

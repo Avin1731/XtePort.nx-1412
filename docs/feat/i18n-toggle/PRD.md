@@ -33,7 +33,7 @@
 
 ## 4. Acceptance Criteria
 
-- [ ] **AC-1 (Default English):** Kunjungan pertama tanpa cookie menampilkan bahasa Inggris (`<html lang="en">`) di `/`, `/about`, `/projects`, `/blog`, `/guestbook`, Navbar, dan Footer.
-- [ ] **AC-2 (Toggle & Persistence):** Klik tombol toggle bahasa di Navbar mengganti bahasa UI ke Bahasa Indonesia (`ID`) atau kembali ke `EN`, menyimpan cookie `a1412-locale`, dan tetap bertahan setelah reload halaman.
-- [ ] **AC-3 (Bilingual README):** `README.md` tampil dalam bahasa Inggris secara default dengan tautan toggle ke `README.id.md` (versi Bahasa Indonesia), dan checklist i18n ditandai `[x]`.
-- [ ] **AC-4 (Quality & Mobile):** `tsc --noEmit`, `eslint`, `knip`, `pnpm build`, dan Playwright E2E (termasuk `390x844` tanpa horizontal overflow) lulus.
+- [x] **AC-1 (Default English):** Kunjungan pertama tanpa cookie menampilkan bahasa Inggris (`<html lang="en">`) di `/`, `/about`, `/projects`, `/blog`, `/guestbook`, Navbar, dan Footer.
+- [x] **AC-2 (Toggle & Persistence):** Klik tombol toggle bahasa di Navbar mengganti bahasa UI ke Bahasa Indonesia (`ID`) atau kembali ke `EN`, menyimpan cookie `a1412-locale`, dan tetap bertahan setelah reload halaman.
+- [x] **AC-3 (Bilingual README):** `README.md` tampil dalam bahasa Inggris secara default dengan tautan toggle ke `README.id.md` (versi Bahasa Indonesia), dan checklist i18n ditandai `[x]`.
+- [ ] **AC-4 (Quality & Mobile):** `tsc --noEmit`, `eslint`, `knip`, `pnpm build`, dan Playwright E2E (termasuk `390x844` tanpa horizontal overflow) lulus. *(Lokal: `tsc`, `eslint`, `knip`, & SSR EN/ID lulus; `pnpm build` & Playwright Chromium E2E menunggu CI).*

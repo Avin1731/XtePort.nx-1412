@@ -1,7 +1,9 @@
 import { FadeIn } from "@/components/animation/fade-in"
+import { getDictionary } from "@/lib/i18n"
+import { getServerLocale } from "@/lib/i18n-server"
 
 const technologies = [
-  { name: "Next.js 15", category: "Framework" },
+  { name: "Next.js 16", category: "Framework" },
   { name: "TypeScript", category: "Language" },
   { name: "Tailwind CSS", category: "Styling" },
   { name: "Framer Motion", category: "Animation" },
@@ -9,14 +11,17 @@ const technologies = [
   { name: "Drizzle ORM", category: "Backend" },
 ]
 
-export function TechStack() {
+export async function TechStack() {
+  const locale = await getServerLocale();
+  const t = getDictionary(locale);
+
   return (
     <section className="container mx-auto px-4 py-20">
       <FadeIn>
         <div className="mb-10 text-center">
-          <h2 className="text-3xl font-bold tracking-tight">Current Tech Stack</h2>
+          <h2 className="text-3xl font-bold tracking-tight">{t.home.techTitle}</h2>
           <p className="text-muted-foreground mt-2">
-            Tools & technologies I use to build modern applications.
+            {t.home.techSubtitle}
           </p>
         </div>
       </FadeIn>

@@ -33,6 +33,6 @@ Dokumen ini menjadi acuan pengerjaan bertahap (TDD) pada branch `feat/i18n-toggl
 - **Target:** `src/components/layout/footer.tsx`, `src/components/home/*`, `src/app/(public)/*/page.tsx`, `src/components/about/github-activity-widget.tsx`, `README.md`, `README.id.md`
 - **Commit:** `feat(i18n): localize public pages, widgets, footer, and add bilingual README`
 - **Checklist:**
-  - [ ] Integrasikan `getServerLocale()` / `useLanguage()` pada `Footer`, `Home` (`Hero`, `About`, `Showcase`, `TechStack`, `CTA`), `/about` (`GitHubActivityWidget`), `/projects`, `/blog`, dan `/guestbook`.
-  - [ ] Jadikan `README.md` berbahasa Inggris (default) dengan toggle `[Bahasa Indonesia](./README.id.md)`, pindahkan versi Indonesia ke `README.id.md` dengan toggle `[English](./README.md)`, dan centang item `Internationalization (i18n)`.
-  - [ ] Verifikasi `tsc --noEmit`, `eslint`, `knip`, dan live server SSR/cookie switching **HIJAU**.
+  - [x] Integrasikan `getServerLocale()` / `useLanguage()` pada `Footer`, `Home` (`Hero`, `About`, `Showcase`, `TechStack`, `CTA`), `/about` (`GitHubActivityWidget`), `/projects`, `/blog`, dan `/guestbook`.
+  - [x] Jadikan `README.md` berbahasa Inggris (default) dengan toggle `[Bahasa Indonesia](./README.id.md)`, pindahkan versi Indonesia ke `README.id.md` dengan toggle `[English](./README.md)`, dan centang item `Internationalization (i18n)`.
+  - [ ] Verifikasi `tsc --noEmit`, `eslint`, `knip`, dan live server SSR/cookie switching **HIJAU**. *(Playwright Chromium E2E menunggu CI).*

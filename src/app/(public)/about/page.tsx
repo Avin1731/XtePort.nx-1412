@@ -10,13 +10,15 @@ import { SocialLinks } from "@/components/layout/social-links";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { getGitHubActivity } from "@/lib/github";
+import { getDictionary } from "@/lib/i18n";
+import { getServerLocale } from "@/lib/i18n-server";
 
 export const dynamic = "force-dynamic";
 
-function formatMonthYear(dateValue: Date | null) {
-  if (!dateValue) return "Present";
+function formatMonthYear(dateValue: Date | null, locale: "en" | "id") {
+  if (!dateValue) return getDictionary(locale).about.present;
 
-  return new Intl.DateTimeFormat("en-US", {
+  return new Intl.DateTimeFormat(locale === "id" ? "id-ID" : "en-US", {
     month: "short",
     year: "numeric",
   }).format(dateValue);
@@ -46,12 +48,14 @@ export default async function AboutPage({
 }: {
   searchParams: Promise<{ certCategory?: string }>;
 }) {
-  const [data, certificates, githubActivity, params] = await Promise.all([
+  const [data, certificates, githubActivity, params, locale] = await Promise.all([
     getPublicProfileData(),
     getCertificates(),
     getGitHubActivity(6),
     searchParams,
+    getServerLocale(),
   ]);
+  const t = getDictionary(locale);
 
   const displayName = data.profile?.fullName || "A-1412";
   const headline = data.profile?.headline || "Building web experiences with reliable architecture.";
@@ -106,12 +110,14 @@ export default async function AboutPage({
       <section className="space-y-5">
         <div className="flex items-center gap-2">
           <BriefcaseBusiness className="h-5 w-5 text-primary" />
-          <h2 className="text-2xl font-semibold tracking-tight">Experience Timeline</h2>
+          <h2 className="text-2xl font-semibold tracking-tight">
+            {t.about.experienceTitle}
+          </h2>
         </div>
 
         {data.experiences.length === 0 ? (
           <div className="rounded-xl border border-dashed bg-muted/20 p-8 text-center">
-            <p className="text-muted-foreground">Experience timeline has not been published yet.</p>
+            <p className="text-muted-foreground">{t.about.experienceEmpty}</p>
           </div>
         ) : (
           <div className="space-y-4">
@@ -126,7 +132,10 @@ export default async function AboutPage({
                   <div className="flex items-center gap-2">
                     {item.isCurrent && <Badge>Current</Badge>}
                     <Badge variant="outline">
-                      {formatMonthYear(item.startDate)} - {item.isCurrent ? "Present" : formatMonthYear(item.endDate)}
+                      {formatMonthYear(item.startDate, locale)} -{" "}
+                      {item.isCurrent
+                        ? t.about.present
+                        : formatMonthYear(item.endDate, locale)}
                     </Badge>
                   </div>
                 </div>
