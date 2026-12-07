@@ -53,10 +53,10 @@ Rencana dibagi menjadi **5 langkah independen** per fase. Setiap langkah dapat d
 - **Target:** `src/app/dashboard/projects/**`, `src/app/dashboard/certificates/**`, `src/app/dashboard/blog/**`, `src/components/layout/admin-sidebar.tsx`
 - **Commit:** `feat(dashboard): add semester manager, multi-period/repo project form, certificates CMS, and blog link`
 - **Checklist:**
-  - [ ] Tambah UI kelola master `Semesters` (`label`, `number`, `startDate`, `endDate`) langsung di dashboard.
-  - [ ] Update form project: pilih `Category`, multi-select `Semesters` (auto-tambahkan periode semester yang bisa diedit/ditambah rentang lain), `isFeatured` + `featuredOrder` untuk Home, dan dynamic list `Repositories` (`label` + `url`).
-  - [ ] Tambah halaman `/dashboard/certificates` + menu sidebar untuk CRUD sertifikat (`Lomba`, `Sertifikasi`, `Penghargaan`, `isFeatured`, tautan Project/Post).
-  - [ ] Tambah dropdown `Related Project` di editor `/dashboard/blog`.
+  - [x] Tambah UI kelola master `Semesters` (`label`, `number`, `startDate`, `endDate`) langsung di dashboard.
+  - [x] Update form project: pilih `Category`, multi-select `Semesters` (auto-tambahkan periode semester yang bisa diedit/ditambah rentang lain), `isFeatured` + `featuredOrder` untuk Home, dan dynamic list `Repositories` (`label` + `url`).
+  - [x] Tambah halaman `/dashboard/certificates` + menu sidebar untuk CRUD sertifikat (`Lomba`, `Sertifikasi`, `Penghargaan`, `isFeatured`, tautan Project/Post).
+  - [x] Tambah dropdown `Related Project` di editor `/dashboard/blog`.
 - **Selesai / Gagal:** Seluruh form admin terhubung bersih dan lolos `tsc`, `eslint`, dan `knip`.
 
 ---

@@ -191,7 +191,7 @@ export async function deleteCertificateRecord(id: string) {
   return { success: true };
 }
 
-export async function deleteCertificateAction(id: string) {
+export async function deleteCertificateAction(id: string): Promise<void> {
   await ensureAdminSession();
-  return deleteCertificateRecord(id);
+  await deleteCertificateRecord(id);
 }

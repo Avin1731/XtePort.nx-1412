@@ -96,7 +96,7 @@ export async function deleteSemesterRecord(id: string) {
   return { success: true };
 }
 
-export async function deleteSemesterAction(id: string) {
+export async function deleteSemesterAction(id: string): Promise<void> {
   await ensureAdminSession();
-  return deleteSemesterRecord(id);
+  await deleteSemesterRecord(id);
 }

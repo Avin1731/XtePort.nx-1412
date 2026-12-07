@@ -15,7 +15,18 @@ import { posts } from "@/db/schema";
 
 type Post = InferSelectModel<typeof posts>;
 
-export default function EditPostForm({ post }: { post: Post }) {
+interface ProjectOption {
+  id: string;
+  title: string;
+}
+
+export default function EditPostForm({
+  post,
+  projects = [],
+}: {
+  post: Post;
+  projects?: ProjectOption[];
+}) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
 
@@ -98,6 +109,8 @@ export default function EditPostForm({ post }: { post: Post }) {
 
     const formData = new FormData(event.currentTarget);
     
+    const projectId = (formData.get("projectId") as string)?.trim() || null;
+
     // Construct object data sesuai Server Action
     const data = {
       title: formData.get("title") as string,
@@ -105,6 +118,7 @@ export default function EditPostForm({ post }: { post: Post }) {
       content: formData.get("content") as string,
       images: images, 
       tags: formData.get("tags") as string,
+      projectId,
       isPublished: isPublished, 
     };
 
@@ -204,8 +218,26 @@ export default function EditPostForm({ post }: { post: Post }) {
             <div className="space-y-2">
                 <Label>Excerpt</Label> <Textarea name="excerpt" defaultValue={post.excerpt} className="h-24" required />
             </div>
-            <div className="space-y-2">
-                <Label>Tags</Label> <Input name="tags" defaultValue={post.tags || ""} />
+            <div className="space-y-3">
+                <div className="space-y-2">
+                  <Label>Tags</Label> <Input name="tags" defaultValue={post.tags || ""} />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="edit-post-project">Related Project (Optional)</Label>
+                  <select
+                    id="edit-post-project"
+                    name="projectId"
+                    defaultValue={post.projectId || ""}
+                    className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-xs"
+                  >
+                    <option value="">None</option>
+                    {projects.map((proj) => (
+                      <option key={proj.id} value={proj.id}>
+                        {proj.title}
+                      </option>
+                    ))}
+                  </select>
+                </div>
                 <div className="flex items-center space-x-2 pt-4 bg-muted/30 p-3 rounded-lg border">
                     <Switch checked={isPublished} onCheckedChange={setIsPublished} />
                     <Label>Published</Label>
