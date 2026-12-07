@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.7.0](https://github.com/Avin1731/XtePort.nx-1412/compare/a-1412-v0.6.0...a-1412-v0.7.0) (2026-12-07)
+
+
+### Features
+
+* **api:** add /api/github/activity multi-account realtime endpoint ([825006d](https://github.com/Avin1731/XtePort.nx-1412/commit/825006d712c7f8b15cea83d94b5782f1d762ad87))
+* **github:** add multi-account GitHub GraphQL/REST service and unified social icons ([912f1ec](https://github.com/Avin1731/XtePort.nx-1412/commit/912f1ecffb11b145c0b62cf5434d8e167f2480d3))
+* **github:** display up to 3 language tags with +N overflow badge ([498cd67](https://github.com/Avin1731/XtePort.nx-1412/commit/498cd67721c47a3c411aa96d4b059d137a610178))
+* multi-account GitHub Live Widget & unified social links ([e8cb1a9](https://github.com/Avin1731/XtePort.nx-1412/commit/e8cb1a930c01ab372e55053ec47fa5ecf328649c))
+* **ui:** add multi-account GitHub widget and unified social links ([ac5b4e9](https://github.com/Avin1731/XtePort.nx-1412/commit/ac5b4e9aa2fa31713cf467bea8d3844bd5c70d68))
+
+
+### Bug Fixes
+
+* **github:** fetch actual commit and PR contributed repositories per account ([31ad837](https://github.com/Avin1731/XtePort.nx-1412/commit/31ad837078f0f0d72ccc75d9e2e1bb59a3069345))
+* **ui:** prevent horizontal overflow in GitHub widget on mobile viewports ([df0cb4c](https://github.com/Avin1731/XtePort.nx-1412/commit/df0cb4c3c752a54fbd4b8b06ae956c6a585449b7))
+* **ui:** separate repos per account, prevent text selection, and reorder nav/socials ([f64bffe](https://github.com/Avin1731/XtePort.nx-1412/commit/f64bffeaa7dde7a0ee1c5b39814bc8e9ee4628c5))
+* **ui:** show primary github in social links and improve widget click targets ([8dffe3b](https://github.com/Avin1731/XtePort.nx-1412/commit/8dffe3b1a2a6db259ac625ae43ba0a9c93976576))
+
 ## [0.6.0](https://github.com/Avin1731/XtePort.nx-1412/compare/a-1412-v0.5.0...a-1412-v0.6.0) (2026-12-07)
 
 
