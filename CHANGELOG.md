@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.9.1](https://github.com/Avin1731/XtePort.nx-1412/compare/a-1412-v0.9.0...a-1412-v0.9.1) (2026-12-31)
+
+
+### Bug Fixes
+
+* **deps:** replace dependency framer-motion with motion ^14.14.0 ([e7b8fbe](https://github.com/Avin1731/XtePort.nx-1412/commit/e7b8fbe1ab67a494135d2e9b6c3ce17c775cf7e0))
+* **deps:** replace dependency framer-motion with motion ^14.14.0 ([6122add](https://github.com/Avin1731/XtePort.nx-1412/commit/6122add5e2de09d4c128d4c47aa95b3b6af0adb4))
+* **deps:** update nextjs-stack to v16.5.3 ([#49](https://github.com/Avin1731/XtePort.nx-1412/issues/49)) ([8f45148](https://github.com/Avin1731/XtePort.nx-1412/commit/8f4514851dfd75a79edb97c22f3b643c29755044))
+* **ui:** update framer-motion imports to motion/react ([f8a7c5d](https://github.com/Avin1731/XtePort.nx-1412/commit/f8a7c5d159b34b19facf83e1a441d797c43ad8ed))
+
 ## [0.9.0](https://github.com/Avin1731/XtePort.nx-1412/compare/a-1412-v0.8.1...a-1412-v0.9.0) (2026-12-07)
 
 
