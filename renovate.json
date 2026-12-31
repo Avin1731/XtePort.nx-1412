@@ -75,8 +75,15 @@
     {
       "description": "Group Radix UI primitives together",
       "groupName": "radix-ui",
-      "matchPackagePrefixes": [
-        "@radix-ui/"
+      "matchPackageNames": [
+        "/^@radix-ui\\//"
+      ]
+    },
+    {
+      "description": "Group GitHub Actions workflow updates together",
+      "groupName": "github-actions",
+      "matchManagers": [
+        "github-actions"
       ]
     },
     {
@@ -95,11 +102,11 @@
       "allowedVersions": "<10.0.0"
     },
     {
-      "description": "Keep TypeScript <6.1.0 for typescript-eslint compatibility",
+      "description": "Keep TypeScript on v5 until eslint-config-next supports v6",
       "matchPackageNames": [
         "typescript"
       ],
-      "allowedVersions": "<6.1.0"
+      "allowedVersions": "<6.0.0"
     },
     {
       "description": "Keep @types/node aligned with Node.js 22 LTS runtime",
@@ -107,6 +114,20 @@
         "@types/node"
       ],
       "allowedVersions": "^22.0.0"
+    },
+    {
+      "description": "Keep CI Node.js on 22 LTS and PostgreSQL on 16 for Neon parity",
+      "matchPackageNames": [
+        "node"
+      ],
+      "allowedVersions": "<23.0.0"
+    },
+    {
+      "description": "Keep CI PostgreSQL Docker tag on v16 for Neon parity",
+      "matchPackageNames": [
+        "postgres"
+      ],
+      "allowedVersions": "<17.0.0"
     },
     {
       "description": "Auto-merge patch and minor updates after CI checks pass",
