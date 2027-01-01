@@ -26,10 +26,10 @@ export default async function EditPostPage({
   }
 
   return (
-    <div className="max-w-4xl mx-auto p-6 space-y-8">
-      <div>
-        <h1 className="text-3xl font-bold">Edit Post</h1>
-        <p className="text-muted-foreground">Updating: {post.title}</p>
+    <div className="mx-auto max-w-4xl space-y-6">
+      <div className="space-y-1">
+        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Edit Post</h1>
+        <p className="break-words text-sm text-muted-foreground">Updating: {post.title}</p>
       </div>
       <EditPostForm post={post} projects={allProjects} />
     </div>

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getPublishedPosts } from "@/actions/blog";
+import { getPublishedPosts, getPublishedPostTags } from "@/actions/blog";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Calendar, Eye, ArrowRight, ChevronLeft, ChevronRight, X } from "lucide-react";
@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { auth } from "@/auth"; 
 import { LikeButton } from "@/components/dashboard/like-button"; 
 import { FadeIn } from "@/components/animation/fade-in";
+import { BlogTagSelect } from "@/components/blog/blog-tag-select";
 import { ContentSearchForm } from "@/components/search/content-search-form";
 import { getDictionary } from "@/lib/i18n";
 import { getServerLocale } from "@/lib/i18n-server";
@@ -62,7 +63,11 @@ export default async function BlogListPage({
   const currentQuery = params.q?.trim() ?? "";
   const limit = 6; 
 
-  const [session, locale] = await Promise.all([auth(), getServerLocale()]);
+  const [session, locale, allTags] = await Promise.all([
+    auth(),
+    getServerLocale(),
+    getPublishedPostTags(),
+  ]);
   const t = getDictionary(locale);
 
   const {
@@ -79,7 +84,7 @@ export default async function BlogListPage({
     const title = translated[cursor++] || p.title;
     const excerpt = translated[cursor++] || p.excerpt;
     const tags = translated[cursor++] || p.tags;
-    return { ...p, title, excerpt, tags };
+    return { ...p, title, excerpt, tags, rawTags: p.tags };
   });
 
   const activeFilters = [
@@ -98,14 +103,32 @@ export default async function BlogListPage({
           {t.blog.subtitle}
         </p>
 
-        <div className="w-full max-w-2xl pt-2">
+        <div className="flex w-full max-w-3xl flex-col gap-2.5 rounded-xl border border-border/90 bg-card p-3 shadow-xs md:flex-row md:items-center">
           <ContentSearchForm
             actionPath="/blog"
             query={currentQuery}
             placeholder={t.blog.searchPlaceholder}
             hiddenParams={{ tag: currentTag }}
             clearHref={buildBlogHref({ tag: currentTag })}
+            embedded
           />
+          {allTags.length > 0 && (
+            <>
+              <div
+                aria-hidden="true"
+                className="hidden h-6 w-px shrink-0 bg-border md:block"
+              />
+              <div className="shrink-0">
+                <BlogTagSelect
+                  tags={allTags}
+                  currentTag={currentTag}
+                  currentQuery={currentQuery || undefined}
+                  allLabel={t.blog.allTags}
+                  ariaLabel={t.blog.filterByTag}
+                />
+              </div>
+            </>
+          )}
         </div>
         
         {isFiltered && (
@@ -170,8 +193,15 @@ export default async function BlogListPage({
                 ? post.likes.some((like: { userId: string }) => like.userId === session.user.id)
                 : false;
             
-            // Ambil tag pertama & bersihkan spasi
-            const firstTag = post.tags ? post.tags.split(',')[0].trim() : null;
+            const tagList = post.tags
+              ? post.tags.split(",").map((tag) => tag.trim()).filter(Boolean)
+              : [];
+            const rawTagList = post.rawTags
+              ? post.rawTags.split(",").map((tag) => tag.trim()).filter(Boolean)
+              : [];
+            const firstTag = tagList[0] ?? null;
+            const rawFirstTag = rawTagList[0] ?? firstTag;
+            const extraTagCount = tagList.length > 1 ? tagList.length - 1 : 0;
 
             return (
               <div 
@@ -191,14 +221,22 @@ export default async function BlogListPage({
 
                 {/* 2. CONTENT AREA */}
                 <div className="flex flex-col flex-1 p-6 relative">
-                  {/* 👇 TAGS JADI LINK */}
-                  {firstTag && (
-                     <div className="-mt-9 mb-3 flex justify-between items-end">
-                       <Link href={buildBlogHref({ tag: firstTag, q: currentQuery || undefined })}>
+                  {firstTag && rawFirstTag && (
+                     <div className="-mt-9 mb-3 flex flex-wrap items-center gap-1.5">
+                       <Link href={buildBlogHref({ tag: rawFirstTag, q: currentQuery || undefined })}>
                          <Badge className="shadow-sm cursor-pointer hover:bg-primary/90 transition-colors">
                            {firstTag}
                          </Badge>
                        </Link>
+                       {extraTagCount > 0 && (
+                         <Badge
+                           variant="secondary"
+                           className="shadow-sm text-[11px] tabular-nums"
+                           title={tagList.slice(1).join(", ")}
+                         >
+                           +{extraTagCount}
+                         </Badge>
+                       )}
                      </div>
                   )}
 

@@ -20,37 +20,44 @@ export default async function DashboardCertificatesPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-2">
-        <Award className="h-7 w-7 text-primary" />
-        <h2 className="text-3xl font-bold tracking-tight">
-          Certificates &amp; Awards
-        </h2>
+      <div className="space-y-1">
+        <div className="flex items-center gap-2">
+          <Award className="h-6 w-6 text-primary" />
+          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+            Certificates &amp; Awards
+          </h1>
+        </div>
+        <p className="text-sm text-muted-foreground">
+          Manage certifications, competition milestones, and linked stories.
+        </p>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <div>
+        <div className="min-w-0">
           <CertificateForm
             projects={projects.map((p) => ({ id: p.id, title: p.title }))}
             posts={allPosts}
           />
         </div>
 
-        <div className="space-y-4">
-          <h3 className="text-xl font-semibold">
+        <div className="min-w-0 space-y-4">
+          <h2 className="text-lg font-semibold tabular-nums">
             Existing Certificates ({certs.length})
-          </h3>
+          </h2>
           {certs.length === 0 ? (
-            <p className="text-muted-foreground">No certificates yet.</p>
+            <p className="rounded-xl border border-dashed bg-muted/20 p-6 text-center text-sm text-muted-foreground">
+              No certificates yet.
+            </p>
           ) : (
             certs.map((cert) => (
               <div
                 key={cert.id}
-                className="flex flex-col gap-2 rounded-lg border bg-card p-4 shadow-sm"
+                className="flex flex-col gap-2 rounded-xl border border-border/80 bg-card p-4 shadow-xs"
               >
                 <div className="flex items-start justify-between gap-3">
-                  <div className="space-y-1">
+                  <div className="min-w-0 space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <h4 className="font-bold">{cert.title}</h4>
+                      <h3 className="break-words font-semibold">{cert.title}</h3>
                       <Badge variant="secondary">{cert.category}</Badge>
                       {cert.isFeatured && <Badge>Featured</Badge>}
                     </div>
@@ -73,8 +80,15 @@ export default async function DashboardCertificatesPage() {
                     )}
                   </div>
 
-                  <form action={deleteCertificateAction.bind(null, cert.id)}>
-                    <Button variant="destructive" size="icon" type="submit">
+                  <form action={deleteCertificateAction.bind(null, cert.id)} className="shrink-0">
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      type="submit"
+                      aria-label={`Delete ${cert.title}`}
+                      title="Delete certificate"
+                      className="h-9 w-9 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                    >
                       <Trash2 className="h-4 w-4" />
                     </Button>
                   </form>

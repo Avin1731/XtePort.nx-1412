@@ -2,139 +2,196 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { cn } from "@/lib/utils"
 import {
-  LayoutDashboard,
+  Award,
   FolderOpen,
-  Layers,
-  MessageSquare,
   Home,
+  Layers,
+  LayoutDashboard,
   LogOut,
-  X,
-  Moon,
-  Sun,
   Mail,
+  MessageSquare,
+  Moon,
   PenTool,
+  Sun,
   UserRound,
-  Award
 } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { signOut } from "next-auth/react"
 import { useTheme } from "next-themes"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import { cn } from "@/lib/utils"
 
-// 👇 UPDATE INTERFACE: Terima object counts
 interface AdminSidebarProps {
-  user?: { name?: string | null; image?: string | null };
-  counts?: { messages: number; guestbook: number };
-  onClose?: () => void;
+  user?: {
+    name?: string | null
+    email?: string | null
+    image?: string | null
+  }
+  counts?: { messages: number; guestbook: number }
+  onNavigate?: () => void
 }
 
-export function AdminSidebar({ user, counts = { messages: 0, guestbook: 0 }, onClose }: AdminSidebarProps) {
-  const pathname = usePathname()
-  const { setTheme, theme } = useTheme()
+const WORKSPACE_ITEMS = [
+  { title: "Overview", href: "/dashboard", icon: LayoutDashboard },
+  { title: "Blog Posts", href: "/dashboard/blog", icon: PenTool },
+  { title: "Profile", href: "/dashboard/profile", icon: UserRound },
+  { title: "Projects", href: "/dashboard/projects", icon: FolderOpen },
+  { title: "Certificates", href: "/dashboard/certificates", icon: Award },
+  { title: "Tech Stack", href: "/dashboard/tech", icon: Layers },
+  { title: "Guestbook", href: "/dashboard/guestbook", icon: MessageSquare },
+  { title: "Inbox", href: "/dashboard/messages", icon: Mail },
+] as const
 
-  const sidebarItems = [
-    { title: "Home Website", href: "/", icon: Home }, 
-    { title: "Overview", href: "/dashboard", icon: LayoutDashboard },
-    { title: "Blog Posts", href: "/dashboard/blog", icon: PenTool }, // 👈 MENU BARU
-    { title: "Profile", href: "/dashboard/profile", icon: UserRound },
-    { title: "Projects", href: "/dashboard/projects", icon: FolderOpen },
-    { title: "Certificates", href: "/dashboard/certificates", icon: Award },
-    { title: "Tech Stack", href: "/dashboard/tech", icon: Layers },
-    { title: "Guestbook", href: "/dashboard/guestbook", icon: MessageSquare },
-    { title: "Inbox", href: "/dashboard/messages", icon: Mail },
-  ]
+export function AdminSidebar({
+  user,
+  counts = { messages: 0, guestbook: 0 },
+  onNavigate,
+}: AdminSidebarProps) {
+  const pathname = usePathname()
+  const { setTheme, resolvedTheme } = useTheme()
+
+  const isItemActive = (href: string) => {
+    if (href === "/dashboard") return pathname === "/dashboard"
+    if (href === "/") return pathname === "/"
+    return pathname === href || pathname.startsWith(`${href}/`)
+  }
 
   return (
-    <div className="flex h-full flex-col bg-card"> 
-      
-      {/* TOP CONTROLS */}
-      <div className="flex items-center justify-between px-6 pt-6">
+    <div className="flex h-full flex-col bg-sidebar text-sidebar-foreground">
+      {/* Brand & Theme Toggle */}
+      <div className="flex h-14 items-center justify-between gap-2 border-b border-sidebar-border pl-4 pr-12 lg:px-4">
+        <Link
+          href="/"
+          onClick={onNavigate}
+          aria-label="A-1412.dev"
+          className="flex min-w-0 items-center gap-2"
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/logo-a1412-light-transparent.svg"
+            alt="A-1412.dev"
+            className="block h-6 w-auto shrink-0 object-contain dark:hidden"
+          />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/logo-a1412-exact-transparent.svg"
+            alt="A-1412.dev"
+            className="hidden h-6 w-auto shrink-0 object-contain dark:block"
+          />
+          <span className="rounded-md bg-sidebar-accent px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+            Admin
+          </span>
+        </Link>
+
         <Button
-            variant="ghost"
-            size="icon"
-            className="rounded-full border-2 border-primary/20 hover:border-primary text-foreground transition-all"
-            onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+          type="button"
+          variant="ghost"
+          size="icon"
+          aria-label="Toggle theme"
+          className="relative h-9 w-9 shrink-0 rounded-lg text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground"
+          onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
         >
-            <Sun className="h-5 w-5 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
-            <Moon className="absolute h-5 w-5 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
-        </Button>
-
-        <Button 
-            variant="ghost" 
-            size="icon" 
-            className="rounded-full border-2 border-red-500 text-red-500 hover:bg-red-500/10 hover:text-red-600 transition-all" 
-            onClick={onClose}
-        >
-            <X className="h-5 w-5" />
+          <Sun className="h-4 w-4 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
+          <Moon className="absolute h-4 w-4 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
         </Button>
       </div>
 
-      {/* PROFILE SECTION */}
-      <div className="flex flex-col items-center text-center mt-4 mb-6">
-        <div className="p-1 rounded-full border-2 border-dashed border-muted-foreground/30 mb-4">
-             <Avatar className="h-24 w-24 border-4 border-card shadow-xl">
-                <AvatarImage src={user?.image || ""} alt="User" />
-                <AvatarFallback className="text-3xl font-bold bg-primary/10 text-primary">
-                    {user?.name?.charAt(0) || "A"}
-                </AvatarFallback>
-            </Avatar>
-        </div>
-       
+      {/* Navigation */}
+      <nav
+        aria-label="Admin navigation"
+        className="flex-1 overflow-y-auto px-3 py-4"
+      >
+        <p className="mb-1.5 px-3 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+          Workspace
+        </p>
         <div className="space-y-1">
-           <h2 className="font-bold text-lg max-w-[220px] truncate">{user?.name || "Admin"}</h2>
-           <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-[0.2em]">Administrator</p>
-        </div>
-      </div>
-      
-      {/* NAVIGATION - Logic Badge Ada Disini 👇 */}
-      <nav className="flex-1 px-6 space-y-2 overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
-        <p className="text-xs font-semibold text-muted-foreground pl-2 mb-2 uppercase tracking-widest">Main Menu</p>
-        {sidebarItems.map((item) => (
-          <Link
-            key={item.href}
-            href={item.href}
-            className={cn(
-              "flex items-center justify-between rounded-xl px-4 py-3 text-sm font-bold transition-all duration-200 group border",
-              pathname.startsWith(item.href) && item.href !== "/" && item.href !== "/dashboard"
-                ? "bg-secondary border-primary/20 text-primary shadow-sm" // Logic active untuk sub-routes (misal /dashboard/blog/new)
-                : pathname === item.href
-                  ? "bg-secondary border-primary/20 text-primary shadow-sm"
-                  : "border-transparent text-muted-foreground hover:bg-accent hover:text-accent-foreground"
-            )}
-          >
-            <div className="flex items-center gap-3">
-                <item.icon className={cn("h-5 w-5", pathname.startsWith(item.href) && item.href !== "/" && item.href !== "/dashboard" ? "text-primary" : pathname === item.href ? "text-primary" : "text-muted-foreground group-hover:text-foreground")} />
-                {item.title}
-            </div>
-            
-            {/* BADGE UNTUK INBOX */}
-            {item.title === "Inbox" && counts.messages > 0 && (
-                <Badge variant="destructive" className="h-5 min-w-5 px-1.5 rounded-full flex items-center justify-center text-[10px]">
-                    {counts.messages}
-                </Badge>
-            )}
+          {WORKSPACE_ITEMS.map((item) => {
+            const active = isItemActive(item.href)
+            const badgeCount =
+              item.title === "Inbox"
+                ? counts.messages
+                : item.title === "Guestbook"
+                  ? counts.guestbook
+                  : 0
 
-            {/* BADGE UNTUK GUESTBOOK */}
-            {item.title === "Guestbook" && counts.guestbook > 0 && (
-                <Badge variant="destructive" className="h-5 min-w-5 px-1.5 rounded-full flex items-center justify-center text-[10px]">
-                    {counts.guestbook}
-                </Badge>
-            )}
-          </Link>
-        ))}
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={onNavigate}
+                className={cn(
+                  "flex min-h-11 items-center justify-between rounded-lg px-3 py-2 text-sm transition-colors lg:min-h-10",
+                  active
+                    ? "bg-sidebar-accent font-semibold text-sidebar-accent-foreground"
+                    : "font-medium text-muted-foreground hover:bg-sidebar-accent/60 hover:text-sidebar-foreground"
+                )}
+              >
+                <span className="flex items-center gap-3 truncate">
+                  <item.icon
+                    className={cn(
+                      "h-4 w-4 shrink-0",
+                      active
+                        ? "text-sidebar-accent-foreground"
+                        : "text-muted-foreground"
+                    )}
+                  />
+                  <span className="truncate">{item.title}</span>
+                </span>
+
+                {badgeCount > 0 && (
+                  <Badge
+                    variant="secondary"
+                    className="h-5 min-w-5 justify-center rounded-full bg-primary px-1.5 text-[11px] font-semibold tabular-nums text-primary-foreground"
+                  >
+                    {badgeCount}
+                  </Badge>
+                )}
+              </Link>
+            )
+          })}
+        </div>
+
+        <div className="my-4 border-t border-sidebar-border" />
+
+        <Link
+          href="/"
+          onClick={onNavigate}
+          className="flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-sidebar-accent/60 hover:text-sidebar-foreground lg:min-h-10"
+        >
+          <Home className="h-4 w-4 shrink-0" />
+          <span className="truncate">Home Website</span>
+        </Link>
       </nav>
 
-      {/* FOOTER LOGOUT */}
-      <div className="p-6 mt-auto">
-        <Button 
-            className="w-full justify-center gap-2 rounded-xl py-6 text-md font-bold shadow-lg shadow-red-900/20 bg-red-600 hover:bg-red-700 text-white border-2 border-red-700"
-            onClick={() => signOut()}
+      {/* Account & Sign Out */}
+      <div className="mt-auto space-y-2 border-t border-sidebar-border p-3">
+        <div className="flex items-center gap-3 rounded-lg px-2 py-1.5">
+          <Avatar className="h-9 w-9 shrink-0 border border-sidebar-border">
+            <AvatarImage src={user?.image || ""} alt={user?.name || "Admin"} />
+            <AvatarFallback className="bg-sidebar-accent text-xs font-semibold text-sidebar-accent-foreground">
+              {user?.name?.charAt(0) || "A"}
+            </AvatarFallback>
+          </Avatar>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-medium leading-tight">
+              {user?.name || "Admin"}
+            </p>
+            <p className="truncate text-xs leading-tight text-muted-foreground">
+              {user?.email || "Administrator"}
+            </p>
+          </div>
+        </div>
+
+        <Button
+          type="button"
+          variant="ghost"
+          className="h-10 w-full justify-start gap-2.5 px-3 text-sm font-medium text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+          onClick={() => signOut({ callbackUrl: "/" })}
         >
-          <LogOut className="h-5 w-5" />
-          Logout Session
+          <LogOut className="h-4 w-4 shrink-0" />
+          Sign Out
         </Button>
       </div>
     </div>

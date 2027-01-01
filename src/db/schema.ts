@@ -180,11 +180,20 @@ export const experience = pgTable("experience", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 })
 
+export const techDomains = pgTable("tech_domains", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  name: text("name").notNull().unique(),
+  sortOrder: integer("sort_order").default(0).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+})
+
 export const techStack = pgTable("tech_stack", {
   id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
   name: text("name").notNull(),
   category: text("category"),
   iconName: text("icon_name"),
+  domainOrder: integer("domain_order").default(0).notNull(),
+  sortOrder: integer("sort_order").default(0).notNull(),
   createdAt: timestamp("created_at").defaultNow(),
 })
 

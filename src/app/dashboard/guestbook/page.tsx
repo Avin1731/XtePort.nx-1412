@@ -76,114 +76,124 @@ export default async function GuestbookDashboard({ searchParams }: Props) {
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-4">
-        <div className="flex items-center justify-between">
-            <h2 className="text-3xl font-bold tracking-tight">Guestbook Manager</h2>
-            {/* Tampilkan Unread Count */}
-            <div className="text-sm text-muted-foreground bg-secondary px-3 py-1 rounded-full">
-                Unread: <span className="font-bold text-foreground">{unreadCount}</span>
-            </div>
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="space-y-1">
+            <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+              Guestbook Manager
+            </h1>
+            <p className="text-sm text-muted-foreground">
+              Review visitor comments and moderate threaded discussions.
+            </p>
+          </div>
+          <div className="w-fit rounded-full border border-border/80 bg-card px-3 py-1.5 text-xs tabular-nums text-muted-foreground">
+            Unread: <span className="font-semibold text-foreground">{unreadCount}</span>
+          </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 pb-2 border-b border-border/40">
-            <div className="flex items-center gap-2 mr-2 text-sm text-muted-foreground">
-                <ListFilter className="w-4 h-4" />
-                <span>Filter:</span>
-            </div>
+        <div className="flex flex-wrap items-center gap-2 border-b border-border/60 pb-3">
+          <div className="mr-1 flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+            <ListFilter className="h-3.5 w-3.5" />
+            <span>Filter:</span>
+          </div>
 
-            <Link
-                href="/dashboard/guestbook"
+          <Link
+            href="/dashboard/guestbook"
+            className={cn(
+              "inline-flex min-h-9 items-center gap-1 rounded-full border px-3 py-1.5 text-xs transition-colors",
+              !currentTopic
+                ? "border-foreground bg-foreground font-medium text-background"
+                : "border-border bg-background text-muted-foreground hover:border-foreground/40 hover:text-foreground"
+            )}
+          >
+            All {currentTopic && <X className="ml-0.5 h-3 w-3" />}
+          </Link>
+
+          {TOPICS.map((item) => {
+            const isActive = currentTopic === item.slug;
+            return (
+              <Link
+                key={item.name}
+                href={`/dashboard/guestbook?topic=${encodeURIComponent(item.slug)}`}
                 className={cn(
-                    "text-xs px-3 py-1.5 rounded-full border transition-all flex items-center gap-1",
-                    !currentTopic 
-                        ? "bg-foreground text-background font-medium border-foreground" 
-                        : "bg-background text-muted-foreground border-border hover:border-foreground/50"
+                  "inline-flex min-h-9 items-center rounded-full border px-3 py-1.5 text-xs transition-colors",
+                  isActive
+                    ? cn(getTopicColor(item.name), "border-current font-medium")
+                    : "border-border bg-background text-muted-foreground hover:border-foreground/40 hover:text-foreground"
                 )}
-            >
-                All {currentTopic && <X className="w-3 h-3 ml-1" />} 
-            </Link>
-
-            {TOPICS.map((item) => {
-                const isActive = currentTopic === item.slug;
-                return (
-                    <Link
-                        key={item.name}
-                        href={`/dashboard/guestbook?topic=${item.slug}`}
-                        className={cn(
-                            "text-xs px-3 py-1.5 rounded-full border transition-all",
-                            isActive 
-                                ? cn(getTopicColor(item.name), "border-current font-medium shadow-sm")
-                                : "bg-background text-muted-foreground border-border hover:border-primary/50"
-                        )}
-                    >
-                        {item.name}
-                    </Link>
-                );
-            })}
+              >
+                {item.name}
+              </Link>
+            );
+          })}
         </div>
       </div>
 
-      <div className="grid gap-4">
+      <div className="grid gap-3">
         {entries.length === 0 ? (
-            <div className="text-center py-16 text-muted-foreground border border-dashed rounded-xl flex flex-col items-center bg-muted/5">
-                <Mail className="h-10 w-10 mb-3 opacity-20" />
-                <p>No messages found {currentTopic && `in "${currentTopic}"`}.</p>
+            <div className="flex flex-col items-center rounded-xl border border-dashed bg-muted/20 px-4 py-16 text-center text-muted-foreground">
+                <Mail className="mb-3 h-9 w-9 opacity-25" />
+                <p className="text-sm font-medium text-foreground">
+                    No messages found {currentTopic && `in "${currentTopic}"`}.
+                </p>
                 {currentTopic && (
-                    <Link href="/dashboard/guestbook" className="text-xs text-primary hover:underline mt-2">
+                    <Link href="/dashboard/guestbook" className="mt-2 text-xs text-primary hover:underline">
                         Clear filter
                     </Link>
                 )}
             </div>
         ) : (
             entries.map((entry) => (
-            <div 
-                key={entry.id} 
+            <div
+                key={entry.id}
                 className={cn(
-                    "flex flex-col sm:flex-row gap-4 p-4 border rounded-xl transition-all duration-200 group",
-                    !entry.isRead 
-                        ? "bg-blue-50/50 dark:bg-blue-950/10 border-blue-200 dark:border-blue-900 shadow-sm" 
-                        : "bg-card border-border/50 hover:border-primary/20"
+                    "flex flex-col gap-4 rounded-xl border p-4 transition-colors sm:flex-row",
+                    !entry.isRead
+                        ? "border-primary/30 bg-primary/[0.04]"
+                        : "border-border/80 bg-card hover:border-border"
                 )}
             >
-                <div className="flex items-start gap-4 flex-1 min-w-0">
-                    <Avatar className="h-10 w-10 border shadow-sm shrink-0">
-                        <AvatarImage src={entry.user?.image || ""} />
-                        <AvatarFallback className="bg-primary/10 text-primary font-bold">
+                <div className="flex min-w-0 flex-1 items-start gap-3">
+                    <Avatar className="h-10 w-10 shrink-0 border border-border">
+                        <AvatarImage src={entry.user?.image || ""} alt={entry.user?.name || "Guest"} />
+                        <AvatarFallback className="bg-muted text-xs font-semibold">
                             {entry.user?.name?.[0] || "?"}
                         </AvatarFallback>
                     </Avatar>
 
-                    <div className="flex-1 min-w-0 space-y-1">
-                        <div className="flex items-center justify-between gap-2">
-                            <div className="flex items-center gap-2 flex-wrap">
-                                <h4 className="font-bold text-sm truncate">
-                                    {entry.user?.name || "Guest"}
-                                </h4>
-                                <span className="text-xs text-muted-foreground hidden sm:inline truncate max-w-[120px]">
-                                    ({entry.user?.email || "No Email"})
-                                </span>
-                                <Badge variant="outline" className={cn("text-[10px] h-5 px-1.5 font-medium border", getTopicColor(entry.topic))}>
-                                    {entry.topic}
-                                </Badge>
-                                {!entry.isRead && (
-                                    <Badge variant="default" className="h-5 px-1.5 text-[10px] bg-blue-600 hover:bg-blue-700 border-none shadow-none">
-                                        New
+                    <div className="min-w-0 flex-1 space-y-1.5">
+                        <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
+                            <div className="min-w-0 space-y-0.5">
+                                <div className="flex flex-wrap items-center gap-2">
+                                    <h2 className="truncate text-sm font-semibold">
+                                        {entry.user?.name || "Guest"}
+                                    </h2>
+                                    <Badge variant="outline" className={cn("h-5 border px-1.5 text-[10px] font-medium", getTopicColor(entry.topic))}>
+                                        {entry.topic}
                                     </Badge>
-                                )}
+                                    {!entry.isRead && (
+                                        <Badge variant="default" className="h-5 px-1.5 text-[10px]">
+                                            New
+                                        </Badge>
+                                    )}
+                                </div>
+                                <p className="break-all text-xs text-muted-foreground sm:truncate">
+                                    {entry.user?.email || "No email provided"}
+                                </p>
                             </div>
-                            <span className="text-xs text-muted-foreground whitespace-nowrap shrink-0">
+                            <span className="shrink-0 whitespace-nowrap text-xs tabular-nums text-muted-foreground">
                                 {formatDistanceToNow(new Date(entry.createdAt), { addSuffix: true })}
                             </span>
                         </div>
                         <p className={cn(
-                            "text-sm leading-relaxed break-words",
-                            !entry.isRead ? "text-foreground font-medium" : "text-foreground/90"
+                            "break-words text-sm leading-relaxed",
+                            !entry.isRead ? "font-medium text-foreground" : "text-foreground/90"
                         )}>
                             {entry.message}
                         </p>
                     </div>
                 </div>
 
-                <div className="flex items-center gap-1 sm:self-center justify-end border-t sm:border-t-0 pt-3 sm:pt-0 mt-2 sm:mt-0 shrink-0">
+                <div className="flex shrink-0 items-center justify-end gap-1 border-t border-border/60 pt-3 sm:self-center sm:border-t-0 sm:pt-0">
                     <ThreadSheet 
                         guestbookId={entry.id} 
                         triggerCount={entry.replyCount} 

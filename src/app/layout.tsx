@@ -64,8 +64,8 @@ export default async function RootLayout({
         <VisitorTracker />
         <ThemeProvider
           attribute="class"
-          defaultTheme="system"
-          enableSystem
+          defaultTheme="light"
+          enableSystem={false}
           disableTransitionOnChange
         >
           <LanguageProvider initialLocale={locale}>

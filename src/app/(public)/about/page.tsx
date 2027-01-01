@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { unstable_cache } from "next/cache";
 import Link from "next/link";
 import { BriefcaseBusiness, ExternalLink, MapPin, UserRound } from "lucide-react";
 
@@ -16,6 +17,12 @@ import { getServerLocale } from "@/lib/i18n-server";
 import { translateBatch } from "@/lib/translate";
 
 export const dynamic = "force-dynamic";
+
+const getCachedGitHubActivity = unstable_cache(
+  async () => getGitHubActivity(6),
+  ["about-github-activity-6"],
+  { revalidate: 300 }
+);
 
 function formatMonthYear(dateValue: Date | null, locale: "en" | "id") {
   if (!dateValue) return getDictionary(locale).about.present;
@@ -53,7 +60,7 @@ export default async function AboutPage({
   const [data, rawCertificates, rawGithubActivity, params, locale] = await Promise.all([
     getPublicProfileData(),
     getCertificates(),
-    getGitHubActivity(6),
+    getCachedGitHubActivity(),
     searchParams,
     getServerLocale(),
   ]);

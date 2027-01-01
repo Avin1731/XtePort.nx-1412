@@ -41,10 +41,12 @@ export function DeletePostButton({ postId }: DeletePostButtonProps) {
   return (
     <AlertDialog open={open} onOpenChange={setOpen}>
       <AlertDialogTrigger asChild>
-        <Button 
-            variant="ghost" 
-            size="icon" 
-            className="text-red-500 hover:text-red-600 hover:bg-red-50"
+        <Button
+            variant="ghost"
+            size="icon"
+            aria-label="Delete post"
+            title="Delete post"
+            className="h-9 w-9 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
         >
             <Trash2 className="h-4 w-4" />
         </Button>

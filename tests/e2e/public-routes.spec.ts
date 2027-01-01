@@ -33,7 +33,7 @@ test.describe("Public portfolio routes", () => {
     await expect(page.getByText("A-1412 Automated Portfolio")).toBeVisible();
     await expect(page.getByText("CLI Starter Kit")).toBeVisible();
 
-    const searchInput = page.getByPlaceholder(/Search by project name/i);
+    const searchInput = page.getByPlaceholder(/Search projects/i);
     await searchInput.fill("CLI");
     await searchInput.press("Enter");
 
@@ -113,5 +113,30 @@ test.describe("Public portfolio routes", () => {
       );
       expect(hasOverflow, `Horizontal overflow detected on ${route}`).toBe(false);
     }
+
+    await page.goto("/");
+    const openMenuButton = page.getByRole("button", { name: "Open navigation menu" });
+    await expect(openMenuButton).toBeVisible();
+    await openMenuButton.click();
+
+    const mobileNav = page.getByRole("navigation", {
+      name: "Navigation",
+      exact: true,
+    });
+    await expect(mobileNav.getByRole("link", { name: "Projects" })).toBeVisible();
+    await expect(mobileNav.getByRole("link", { name: "About" })).toBeVisible();
+    await expect(mobileNav.getByRole("link", { name: "Blog" })).toBeVisible();
+    await expect(mobileNav.getByRole("link", { name: "Guestbook" })).toBeVisible();
+
+    await page.keyboard.press("Escape");
+    await expect(mobileNav).toBeHidden();
+
+    await openMenuButton.click();
+    await mobileNav.getByRole("link", { name: "Projects" }).click();
+    await expect(page).toHaveURL(/\/projects$/);
+    const hasProjectsOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth
+    );
+    expect(hasProjectsOverflow).toBe(false);
   });
 });
