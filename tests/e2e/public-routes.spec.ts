@@ -119,7 +119,10 @@ test.describe("Public portfolio routes", () => {
     await expect(openMenuButton).toBeVisible();
     await openMenuButton.click();
 
-    const mobileNav = page.getByRole("navigation", { name: "Navigation" });
+    const mobileNav = page.getByRole("navigation", {
+      name: "Navigation",
+      exact: true,
+    });
     await expect(mobileNav.getByRole("link", { name: "Projects" })).toBeVisible();
     await expect(mobileNav.getByRole("link", { name: "About" })).toBeVisible();
     await expect(mobileNav.getByRole("link", { name: "Blog" })).toBeVisible();
