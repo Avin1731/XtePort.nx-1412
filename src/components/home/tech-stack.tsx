@@ -1,5 +1,6 @@
 import { asc } from "drizzle-orm"
 import { FadeIn } from "@/components/animation/fade-in"
+import { SectionHeading } from "@/components/ui/section-heading"
 import { techStack } from "@/db/schema"
 import { db } from "@/lib/db"
 import { getDictionary } from "@/lib/i18n"
@@ -32,19 +33,19 @@ export async function TechStack() {
 
   return (
     <section className="container mx-auto px-4 py-16 md:py-20">
-      <FadeIn>
-        <div className="mb-8 text-center">
-          <h2 className="text-3xl font-bold tracking-tight">{t.home.techTitle}</h2>
-          <p className="mt-2 text-muted-foreground">{t.home.techSubtitle}</p>
-        </div>
-      </FadeIn>
+      <SectionHeading
+        title={t.home.techTitle}
+        subtitle={t.home.techSubtitle}
+        centered
+        className="mb-10"
+      />
 
       <FadeIn delay={0.06}>
         <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-center gap-2.5">
           {items.map((tech) => (
             <div
               key={tech.id}
-              className="inline-flex items-center gap-2 rounded-xl border border-border/80 bg-card px-4 py-2.5 text-sm shadow-xs transition-colors duration-200 hover:border-primary/40 hover:bg-muted/50"
+              className="inline-flex items-center gap-2 rounded-xl border border-border/90 bg-card px-4 py-2.5 text-sm shadow-xs transition-colors duration-200 hover:border-primary/40 hover:bg-muted/50"
             >
               <span className="font-medium text-foreground">{tech.name}</span>
               {tech.category && (

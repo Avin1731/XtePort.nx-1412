@@ -36,7 +36,7 @@ export async function AboutSection() {
   const roleLabel = translatedRole || latestExperience?.role
 
   return (
-    <section className="overflow-x-hidden bg-muted/30 py-20">
+    <section className="overflow-x-hidden border-y border-border/70 bg-muted/45 py-20">
       <div className="container mx-auto px-4">
         <div className="flex flex-col gap-10 md:flex-row md:items-center">
           <div className="min-w-0 flex-1">
@@ -66,7 +66,7 @@ export async function AboutSection() {
                   />
                 </div>
               ) : (
-                <div className="space-y-4 rounded-xl border border-border/80 bg-card p-6 shadow-xs">
+                <div className="space-y-4 rounded-xl border border-border/90 bg-card p-6 shadow-xs">
                   <div className="inline-flex items-center gap-2 text-sm font-medium text-foreground">
                     <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-500" />
                     <span>{t.home.heroBadge}</span>

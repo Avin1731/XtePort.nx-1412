@@ -52,14 +52,14 @@ export function ProjectCard({
       .filter(Boolean) ?? [];
 
   return (
-    <article className="flex flex-col overflow-hidden rounded-xl border bg-card shadow-sm transition hover:shadow-md">
-      <div className="relative aspect-video w-full overflow-hidden border-b bg-muted/30">
+    <article className="group flex flex-col overflow-hidden rounded-xl border border-border/90 bg-card shadow-xs transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/35 hover:shadow-md">
+      <div className="relative aspect-video w-full overflow-hidden border-b border-border/70 bg-muted/40">
         {project.imageUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={project.imageUrl}
             alt={`${project.title} preview`}
-            className="h-full w-full object-cover"
+            className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
             loading="lazy"
           />
         ) : (

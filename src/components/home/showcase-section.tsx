@@ -6,6 +6,7 @@ import { FadeIn } from "@/components/animation/fade-in";
 import { ProjectCard } from "@/components/projects/project-card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { SectionHeading } from "@/components/ui/section-heading";
 import { getDictionary, translateCertificateCategory } from "@/lib/i18n";
 import { getServerLocale } from "@/lib/i18n-server";
 import { translateBatch } from "@/lib/translate";
@@ -18,8 +19,9 @@ function formatShortDate(date: Date, locale: "en" | "id") {
 }
 
 export async function ShowcaseSection() {
-  const [rawProjects, rawCerts, rawComps, locale] = await Promise.all([
+  const [rawProjects, allProjects, rawCerts, rawComps, locale] = await Promise.all([
     getPublicProjects({ featuredOnly: true, limit: 3 }),
+    getPublicProjects(),
     getCertificates({
       category: "Sertifikasi",
       featuredOnly: true,
@@ -32,6 +34,7 @@ export async function ShowcaseSection() {
     }),
     getServerLocale(),
   ]);
+  const totalProjectsCount = allProjects.length;
   const t = getDictionary(locale);
 
   const textsToTranslate = [
@@ -86,31 +89,28 @@ export async function ShowcaseSection() {
   return (
     <div className="container mx-auto space-y-16 px-4 py-16">
       {featuredProjects.length > 0 && (
-        <FadeIn>
-          <section className="space-y-6">
-            <div className="flex flex-wrap items-center justify-between gap-4">
-              <div>
-                <h2 className="text-3xl font-bold tracking-tight">
-                  {t.home.showcaseProjectsTitle}
-                </h2>
-                <p className="mt-1 text-muted-foreground">
-                  {t.home.showcaseSubtitle}
-                </p>
-              </div>
-              <Button asChild variant="outline" size="sm">
+        <section className="space-y-8">
+          <SectionHeading
+            title={t.home.showcaseProjectsTitle}
+            subtitle={t.home.showcaseSubtitle}
+            action={
+              <Button asChild variant="outline" size="sm" className="group">
                 <Link href="/projects">
-                  {t.home.showcaseViewAllProjects} <ArrowRight className="ml-1.5 h-4 w-4" />
+                  {t.home.showcaseViewAllProjects} ({totalProjectsCount})
+                  <ArrowRight className="ml-1.5 h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
                 </Link>
               </Button>
-            </div>
+            }
+          />
 
+          <FadeIn>
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
               {featuredProjects.map((project) => (
                 <ProjectCard key={project.id} project={project} featured />
               ))}
             </div>
-          </section>
-        </FadeIn>
+          </FadeIn>
+        </section>
       )}
 
       {(certifications.length > 0 || competitions.length > 0) && (
@@ -125,9 +125,9 @@ export async function ShowcaseSection() {
                     {t.home.showcaseCertsHeading}
                   </h2>
                 </div>
-                <Button asChild variant="ghost" size="sm">
+                <Button asChild variant="ghost" size="sm" className="group">
                   <Link href="/about?certCategory=Sertifikasi#certificates">
-                    {t.home.showcaseViewAll} <ArrowRight className="ml-1 h-3.5 w-3.5" />
+                    {t.home.showcaseViewAll} <ArrowRight className="ml-1 h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
                   </Link>
                 </Button>
               </div>
@@ -163,9 +163,9 @@ export async function ShowcaseSection() {
                     {t.home.showcaseCompsHeading}
                   </h2>
                 </div>
-                <Button asChild variant="ghost" size="sm">
+                <Button asChild variant="ghost" size="sm" className="group">
                   <Link href="/about?certCategory=Lomba#certificates">
-                    {t.home.showcaseViewAll} <ArrowRight className="ml-1 h-3.5 w-3.5" />
+                    {t.home.showcaseViewAll} <ArrowRight className="ml-1 h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
                   </Link>
                 </Button>
               </div>

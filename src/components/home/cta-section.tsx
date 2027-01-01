@@ -31,14 +31,14 @@ export async function CtaSection() {
           </p>
 
           <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
-            <Button asChild size="lg" variant="secondary" className="h-14 min-w-[160px] text-base font-semibold">
+            <Button asChild size="lg" variant="secondary" className="group h-14 min-w-[160px] text-base font-semibold">
               <Link href="/resume.pdf" target="_blank" rel="noopener noreferrer">
-                <FileDown className="mr-2 h-5 w-5" />
+                <FileDown className="mr-2 h-5 w-5 transition-transform duration-200 group-hover:translate-y-0.5" />
                 Download CV
               </Link>
             </Button>
-            
-            <Button asChild size="lg" variant="outline" className="h-14 min-w-[160px] bg-transparent text-primary-foreground border-primary-foreground/20 hover:bg-primary-foreground/10 text-base">
+
+            <Button asChild size="lg" variant="outline" className="h-14 min-w-[160px] border-primary-foreground/25 bg-transparent text-base text-primary-foreground transition-colors duration-200 hover:bg-primary-foreground/10">
               <Link href={`mailto:${PUBLIC_EMAIL}`}>
                 <Mail className="mr-2 h-5 w-5" />
                 {t.home.ctaEmailButton}
