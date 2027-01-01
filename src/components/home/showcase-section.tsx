@@ -122,12 +122,12 @@ export async function ShowcaseSection() {
                 <div className="flex items-center gap-2">
                   <Award className="h-5 w-5 text-primary" />
                   <h2 className="text-2xl font-bold tracking-tight">
-                    Certifications
+                    {t.home.showcaseCertsHeading}
                   </h2>
                 </div>
                 <Button asChild variant="ghost" size="sm">
                   <Link href="/about?certCategory=Sertifikasi#certificates">
-                    View All <ArrowRight className="ml-1 h-3.5 w-3.5" />
+                    {t.home.showcaseViewAll} <ArrowRight className="ml-1 h-3.5 w-3.5" />
                   </Link>
                 </Button>
               </div>
@@ -160,12 +160,12 @@ export async function ShowcaseSection() {
                 <div className="flex items-center gap-2">
                   <Trophy className="h-5 w-5 text-primary" />
                   <h2 className="text-2xl font-bold tracking-tight">
-                    Competitions
+                    {t.home.showcaseCompsHeading}
                   </h2>
                 </div>
                 <Button asChild variant="ghost" size="sm">
                   <Link href="/about?certCategory=Lomba#certificates">
-                    View All <ArrowRight className="ml-1 h-3.5 w-3.5" />
+                    {t.home.showcaseViewAll} <ArrowRight className="ml-1 h-3.5 w-3.5" />
                   </Link>
                 </Button>
               </div>

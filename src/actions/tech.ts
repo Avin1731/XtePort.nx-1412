@@ -19,9 +19,11 @@ export async function createTech(formData: FormData) {
   });
 
   revalidatePath("/dashboard/tech");
+  revalidatePath("/");
 }
 
 export async function deleteTech(id: string) {
   await db.delete(techStack).where(eq(techStack.id, id));
   revalidatePath("/dashboard/tech");
+  revalidatePath("/");
 }
