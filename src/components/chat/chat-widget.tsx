@@ -56,6 +56,7 @@ export function ChatWidget() {
     },
   ]);
 
+  const widgetRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const chipsContainerRef = useRef<HTMLDivElement>(null);
 
@@ -68,14 +69,38 @@ export function ChatWidget() {
   useEffect(() => {
     if (!isOpen) return;
 
+    const initialScrollY = window.scrollY;
+
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setIsOpen(false);
       }
     };
 
+    const handlePointerDown = (e: PointerEvent) => {
+      if (
+        widgetRef.current &&
+        !widgetRef.current.contains(e.target as Node)
+      ) {
+        setIsOpen(false);
+      }
+    };
+
+    const handleScroll = () => {
+      if (Math.abs(window.scrollY - initialScrollY) > 12) {
+        setIsOpen(false);
+      }
+    };
+
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    document.addEventListener("pointerdown", handlePointerDown);
+    window.addEventListener("scroll", handleScroll, { passive: true });
+
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener("pointerdown", handlePointerDown);
+      window.removeEventListener("scroll", handleScroll);
+    };
   }, [isOpen]);
 
   const faqs: readonly FaqPreset[] = t.chat.faqs;
@@ -225,7 +250,10 @@ export function ChatWidget() {
   };
 
   return (
-    <div className="fixed bottom-4 right-4 z-50 flex flex-col items-end gap-3 sm:bottom-6 sm:right-6">
+    <div
+      ref={widgetRef}
+      className="fixed bottom-4 right-4 z-50 flex flex-col items-end gap-3 sm:bottom-6 sm:right-6"
+    >
       <AnimatePresence>
         {isOpen && (
           <motion.div
