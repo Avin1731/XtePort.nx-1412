@@ -53,7 +53,11 @@ export function ProjectCard({
 
   return (
     <article className="group flex flex-col overflow-hidden rounded-xl border border-border/90 bg-card shadow-xs transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/35 hover:shadow-md">
-      <div className="relative aspect-video w-full overflow-hidden border-b border-border/70 bg-muted/40">
+      <Link
+        href={`/projects/${project.id}`}
+        aria-label={`View ${project.title} details`}
+        className="relative block aspect-video w-full overflow-hidden border-b border-border/70 bg-muted/40"
+      >
         {project.imageUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
@@ -76,12 +80,17 @@ export function ProjectCard({
             {translateProjectCategory(project.category, locale)}
           </Badge>
         </div>
-      </div>
+      </Link>
 
       <div className="flex flex-1 flex-col justify-between space-y-4 p-5">
         <div className="space-y-3">
           <div className="space-y-1.5">
-            <h3 className="text-xl font-bold leading-tight">{project.title}</h3>
+            <Link
+              href={`/projects/${project.id}`}
+              className="block transition-colors hover:text-primary"
+            >
+              <h3 className="text-xl font-bold leading-tight">{project.title}</h3>
+            </Link>
             <p className="line-clamp-3 text-sm text-muted-foreground">
               {project.description}
             </p>
@@ -131,6 +140,12 @@ export function ProjectCard({
         </div>
 
         <div className="flex flex-wrap gap-2 pt-1">
+          <Button asChild variant="secondary" size="sm">
+            <Link href={`/projects/${project.id}`}>
+              {t.projects.viewDetails}
+            </Link>
+          </Button>
+
           {project.demoUrl && (
             <Button asChild size="sm">
               <Link

@@ -1,4 +1,5 @@
-import { Trash2, ExternalLink } from "lucide-react";
+import Link from "next/link";
+import { ExternalLink, Eye, Trash2 } from "lucide-react";
 import { deleteProject, getPublicProjects } from "@/actions/projects";
 import { getSemesters } from "@/actions/semesters";
 import { ProjectEditButton } from "@/components/dashboard/project-edit-button";
@@ -65,6 +66,22 @@ export default async function ProjectsPage() {
                     </p>
                   </div>
                   <div className="flex shrink-0 items-center gap-1">
+                    <Button
+                      asChild
+                      variant="ghost"
+                      size="icon"
+                      className="h-9 w-9 text-muted-foreground hover:text-foreground"
+                    >
+                      <Link
+                        href={`/projects/${project.id}`}
+                        target="_blank"
+                        rel="noreferrer noopener"
+                        aria-label={`Preview ${project.title}`}
+                        title="Preview detail page"
+                      >
+                        <Eye className="h-4 w-4" />
+                      </Link>
+                    </Button>
                     <ProjectEditButton
                       project={project}
                       semesters={allSemesters}
