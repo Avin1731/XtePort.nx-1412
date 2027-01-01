@@ -103,26 +103,31 @@ export default async function BlogListPage({
           {t.blog.subtitle}
         </p>
 
-        <div className="flex w-full max-w-3xl flex-col gap-3 pt-2 md:flex-row md:items-center">
-          <div className="min-w-0 flex-1">
-            <ContentSearchForm
-              actionPath="/blog"
-              query={currentQuery}
-              placeholder={t.blog.searchPlaceholder}
-              hiddenParams={{ tag: currentTag }}
-              clearHref={buildBlogHref({ tag: currentTag })}
-            />
-          </div>
+        <div className="flex w-full max-w-3xl flex-col gap-2.5 rounded-xl border border-border/90 bg-card p-3 shadow-xs md:flex-row md:items-center">
+          <ContentSearchForm
+            actionPath="/blog"
+            query={currentQuery}
+            placeholder={t.blog.searchPlaceholder}
+            hiddenParams={{ tag: currentTag }}
+            clearHref={buildBlogHref({ tag: currentTag })}
+            embedded
+          />
           {allTags.length > 0 && (
-            <div className="shrink-0">
-              <BlogTagSelect
-                tags={allTags}
-                currentTag={currentTag}
-                currentQuery={currentQuery || undefined}
-                allLabel={t.blog.allTags}
-                ariaLabel={t.blog.filterByTag}
+            <>
+              <div
+                aria-hidden="true"
+                className="hidden h-6 w-px shrink-0 bg-border md:block"
               />
-            </div>
+              <div className="shrink-0">
+                <BlogTagSelect
+                  tags={allTags}
+                  currentTag={currentTag}
+                  currentQuery={currentQuery || undefined}
+                  allLabel={t.blog.allTags}
+                  ariaLabel={t.blog.filterByTag}
+                />
+              </div>
+            </>
           )}
         </div>
         

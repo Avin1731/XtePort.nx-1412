@@ -10,6 +10,7 @@ type ContentSearchFormProps = {
   placeholder: string;
   clearHref: string;
   hiddenParams?: Record<string, string | undefined>;
+  embedded?: boolean;
 };
 
 export function ContentSearchForm({
@@ -18,13 +19,22 @@ export function ContentSearchForm({
   placeholder,
   clearHref,
   hiddenParams,
+  embedded = false,
 }: ContentSearchFormProps) {
   const hiddenFields = Object.entries(hiddenParams ?? {}).filter(([, value]) => {
     return typeof value === "string" && value.trim().length > 0;
   });
 
   return (
-    <form action={actionPath} method="get" className="w-full rounded-xl border bg-card p-3 shadow-sm">
+    <form
+      action={actionPath}
+      method="get"
+      className={
+        embedded
+          ? "min-w-0 flex-1"
+          : "w-full rounded-xl border bg-card p-3 shadow-sm"
+      }
+    >
       {hiddenFields.map(([key, value]) => (
         <input key={key} type="hidden" name={key} value={value} />
       ))}

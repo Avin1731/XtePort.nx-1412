@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { Tag } from "lucide-react";
 import {
   Select,
   SelectContent,
@@ -49,11 +50,18 @@ export function BlogTagSelect({
     <Select value={selectedValue} onValueChange={handleChange}>
       <SelectTrigger
         aria-label={ariaLabel}
-        className="h-11 w-full bg-card md:w-52"
+        className="!h-10 w-full cursor-pointer bg-background md:w-52"
       >
-        <SelectValue placeholder={allLabel} />
+        <div className="flex min-w-0 items-center gap-2 truncate">
+          <Tag className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+          <SelectValue placeholder={allLabel} />
+        </div>
       </SelectTrigger>
-      <SelectContent>
+      <SelectContent
+        position="popper"
+        align="end"
+        className="max-h-[180px]"
+      >
         <SelectItem value={ALL_VALUE}>{allLabel}</SelectItem>
         {tags.map((tag) => (
           <SelectItem key={tag} value={tag}>
