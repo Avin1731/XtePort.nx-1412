@@ -1,5 +1,37 @@
 # Changelog
 
+## [0.10.0](https://github.com/Avin1731/XtePort.nx-1412/compare/a-1412-v0.9.1...a-1412-v0.10.0) (2027-01-01)
+
+
+### Features
+
+* **blog:** add category tag dropdown filter next to blog search ([fb145be](https://github.com/Avin1731/XtePort.nx-1412/commit/fb145bee5d9447fdd2c7319373eeed281620cbcb))
+* polish UX, project detail preview, and domain-ordered tech stack ([49477bc](https://github.com/Avin1731/XtePort.nx-1412/commit/49477bcf9a4fe6e0a2752c95bd2d0e0a6110fb90))
+* **projects:** add project detail page layout with sticky sidebar and placeholders ([a5b6a95](https://github.com/Avin1731/XtePort.nx-1412/commit/a5b6a9560137497458ae03eec7687b5a83d04642))
+* **projects:** link project cards and admin preview to detail page ([4933720](https://github.com/Avin1731/XtePort.nx-1412/commit/49337209d36457c60b1fbb7d3bfe09a6f48cec73))
+* **tech:** add drag-and-drop domain and item ordering with DB persistence ([fc14d38](https://github.com/Avin1731/XtePort.nx-1412/commit/fc14d38210df83e7287e8c5aa01e9fbfa6644265))
+* **tech:** add searchable preset tech catalog with 1-click domain add ([c4f6c21](https://github.com/Avin1731/XtePort.nx-1412/commit/c4f6c21e7baedbbc625e3573336dd11fb8e123f9))
+* **tech:** group tech stack by domain with automatic SVG logos ([c056c19](https://github.com/Avin1731/XtePort.nx-1412/commit/c056c19b59fc173e69a6f1e3893f39007aabccb3))
+* **tech:** support creating empty domains and deleting unused domains ([f6ed209](https://github.com/Avin1731/XtePort.nx-1412/commit/f6ed20975b5db6f703ab297a81a7ac648c2f1a65))
+* **ui:** add mobile navbar drawer and refine user nav and notifications ([2790c42](https://github.com/Avin1731/XtePort.nx-1412/commit/2790c4257d49e76b47ba022b24c4e5a3675033fa))
+* **ui:** add TextReveal and SectionHeading editorial components ([160c7e4](https://github.com/Avin1731/XtePort.nx-1412/commit/160c7e49b34b0722ba1c993d560f3723aa5886d2))
+* **ui:** polish UX, responsive shells, tech domains, and project detail preview ([21dc3cd](https://github.com/Avin1731/XtePort.nx-1412/commit/21dc3cd23dcdfd91c615f6766d6984d1f97b7207))
+* **ux:** hide page scrollbar and auto-close chat on scroll or outside click ([0dd2080](https://github.com/Avin1731/XtePort.nx-1412/commit/0dd208080fbab5531d96387008febc3eafa9e808))
+
+
+### Bug Fixes
+
+* **dashboard:** guard nullable post viewCount formatting ([4aa0790](https://github.com/Avin1731/XtePort.nx-1412/commit/4aa0790a0621a0ebe17bec6ff8a4e9b0e656d4fa))
+* **e2e:** use exact navigation label for mobile drawer assertion ([c708063](https://github.com/Avin1731/XtePort.nx-1412/commit/c7080638786018b4e098c58d094d1feb0b6a34d8))
+* **motion:** prevent SSR hydration mismatch in FadeIn reduced-motion path ([24f5b31](https://github.com/Avin1731/XtePort.nx-1412/commit/24f5b31d416a381ee10404c8a828d4d02231725b))
+* **ui:** polish footer spacing, github repo truncation, and e2e search selector ([67a0e5e](https://github.com/Avin1731/XtePort.nx-1412/commit/67a0e5e2586f40289f228ffdb3571c48795e0938))
+* **ui:** show +N tag overflow indicator and use raw tag for blog filter link ([17c43e6](https://github.com/Avin1731/XtePort.nx-1412/commit/17c43e6cf5f966096b86b79199a79fb4b6be5400))
+
+
+### Performance Improvements
+
+* **ssr:** add Data Cache for translations and GitHub SSR plus dashboard skeleton ([ea885e2](https://github.com/Avin1731/XtePort.nx-1412/commit/ea885e231ca82ec3c13a12e0d983a3800e5cd4e1))
+
 ## [0.9.1](https://github.com/Avin1731/XtePort.nx-1412/compare/a-1412-v0.9.0...a-1412-v0.9.1) (2026-12-31)
 
 
