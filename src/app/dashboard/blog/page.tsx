@@ -80,7 +80,7 @@ export default async function BlogDashboardPage() {
                   <TableCell>
                     <div className="flex items-center gap-1.5 tabular-nums text-muted-foreground">
                       <Eye className="h-3.5 w-3.5" />
-                      {post.viewCount.toLocaleString()}
+                      {(post.viewCount ?? 0).toLocaleString()}
                     </div>
                   </TableCell>
                   <TableCell className="text-sm tabular-nums text-muted-foreground">
