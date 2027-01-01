@@ -66,7 +66,7 @@ test.describe("AI RAG Portfolio Chatbot", () => {
       page.getByRole("button", { name: "Featured projects?" })
     ).toBeVisible();
     await expect(
-      page.getByRole("button", { name: "Lomba & sertifikat?" })
+      page.getByRole("button", { name: "Awards & certificates?" })
     ).toBeVisible();
 
     await page.getByRole("button", { name: "Featured projects?" }).click();

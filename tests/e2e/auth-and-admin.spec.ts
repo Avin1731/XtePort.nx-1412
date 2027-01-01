@@ -67,4 +67,50 @@ test.describe("Auth middleware & protected routes", () => {
       await expect(page).toHaveURL(new RegExp(`${route.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`));
     }
   });
+
+  test("admin dashboard shell is responsive on tablet and mobile", async ({ page }) => {
+    await signInAsTestUser(page, process.env.ADMIN_EMAIL || "admin@example.com");
+
+    const viewports = [
+      { label: "tablet", width: 768, height: 1024 },
+      { label: "mobile", width: 390, height: 844 },
+    ];
+    const routes = [
+      "/dashboard",
+      "/dashboard/messages",
+      "/dashboard/blog",
+      "/dashboard/projects",
+      "/dashboard/guestbook",
+    ];
+
+    for (const viewport of viewports) {
+      await page.setViewportSize({ width: viewport.width, height: viewport.height });
+
+      for (const route of routes) {
+        await page.goto(route);
+        const hasOverflow = await page.evaluate(
+          () => document.documentElement.scrollWidth > window.innerWidth
+        );
+        expect(
+          hasOverflow,
+          `Horizontal overflow on ${route} at ${viewport.label}`
+        ).toBe(false);
+
+        const openAdminMenu = page.getByRole("button", { name: "Open admin menu" });
+        await expect(
+          openAdminMenu,
+          `Admin drawer trigger should be visible on ${route} at ${viewport.label}`
+        ).toBeVisible();
+      }
+
+      const openAdminMenu = page.getByRole("button", { name: "Open admin menu" });
+      await openAdminMenu.click();
+      const adminNav = page.getByRole("navigation", { name: "Admin navigation" });
+      await expect(adminNav.getByRole("link", { name: "Overview" })).toBeVisible();
+      await expect(adminNav.getByRole("link", { name: "Inbox" })).toBeVisible();
+
+      await page.keyboard.press("Escape");
+      await expect(adminNav).toBeHidden();
+    }
+  });
 });

@@ -18,13 +18,17 @@ export default async function BlogDashboardPage() {
   const posts = await getAllPosts();
 
   return (
-    <div className="p-6 space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">Blog Posts</h1>
-          <p className="text-muted-foreground">Manage your articles and tutorials.</p>
+    <div className="space-y-6">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="space-y-1">
+          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+            Blog Posts
+          </h1>
+          <p className="text-sm text-muted-foreground">
+            Manage your articles and tutorials.
+          </p>
         </div>
-        <Link href="/dashboard/blog/new">
+        <Link href="/dashboard/blog/new" className="w-fit">
           <Button className="gap-2">
             <Plus className="h-4 w-4" />
             Create New Post
@@ -32,11 +36,11 @@ export default async function BlogDashboardPage() {
         </Link>
       </div>
 
-      <div className="rounded-xl border bg-card shadow-sm">
+      <div className="overflow-hidden rounded-xl border border-border/80 bg-card shadow-xs">
         <Table>
           <TableHeader>
             <TableRow className="bg-muted/50">
-              <TableHead className="w-[400px]">Title</TableHead>
+              <TableHead className="min-w-[220px]">Title</TableHead>
               <TableHead>Status</TableHead>
               <TableHead>Views</TableHead>
               <TableHead>Date</TableHead>
@@ -55,43 +59,49 @@ export default async function BlogDashboardPage() {
                 <TableRow key={post.id}>
                   <TableCell>
                     <div className="font-semibold">{post.title}</div>
-                    <div className="text-xs text-muted-foreground truncate max-w-[300px]">
+                    <div className="max-w-[280px] truncate text-xs text-muted-foreground">
                       {post.slug}
                     </div>
                   </TableCell>
                   <TableCell>
                     {post.isPublished ? (
-                      <Badge className="bg-green-500/10 text-green-500 hover:bg-green-500/20 border-green-500/20">
+                      <Badge className="border-emerald-500/20 bg-emerald-500/10 text-emerald-700 hover:bg-emerald-500/20 dark:text-emerald-400">
                         Published
                       </Badge>
                     ) : (
-                      <Badge variant="outline" className="text-yellow-500 border-yellow-500/20 bg-yellow-500/10">
+                      <Badge
+                        variant="outline"
+                        className="border-amber-500/20 bg-amber-500/10 text-amber-700 dark:text-amber-400"
+                      >
                         Draft
                       </Badge>
                     )}
                   </TableCell>
                   <TableCell>
-                    <div className="flex items-center gap-1 text-muted-foreground">
-                      <Eye className="h-3 w-3" />
-                      {post.viewCount}
+                    <div className="flex items-center gap-1.5 tabular-nums text-muted-foreground">
+                      <Eye className="h-3.5 w-3.5" />
+                      {(post.viewCount ?? 0).toLocaleString()}
                     </div>
                   </TableCell>
-                  <TableCell className="text-muted-foreground text-sm">
+                  <TableCell className="text-sm tabular-nums text-muted-foreground">
                     {new Date(post.createdAt).toLocaleDateString()}
                   </TableCell>
-                  
-                  {/* 👇 BAGIAN ACTION SUDAH BERSIH DARI FORM */}
+
                   <TableCell className="text-right">
-                    <div className="flex items-center justify-end gap-2">
+                    <div className="flex items-center justify-end gap-1">
                       <Link href={`/dashboard/blog/${post.id}`}>
-                        <Button variant="ghost" size="icon">
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          aria-label={`Edit ${post.title}`}
+                          title="Edit post"
+                          className="h-9 w-9 text-muted-foreground hover:text-foreground"
+                        >
                           <Edit className="h-4 w-4" />
                         </Button>
                       </Link>
-                      
-                      {/* Langsung panggil komponen dengan postId */}
+
                       <DeletePostButton postId={post.id} />
-                      
                     </div>
                   </TableCell>
                 </TableRow>

@@ -64,7 +64,7 @@ export async function Footer() {
         </div>
 
         {/* Bottom Bar: Copyright & Tech Credit */}
-        <div className="flex flex-col items-start justify-between gap-2 border-t pt-6 text-xs text-muted-foreground sm:flex-row sm:items-center md:pr-16">
+        <div className="flex flex-col items-start justify-between gap-2 border-t pt-6 text-xs text-muted-foreground sm:flex-row sm:items-center md:pr-20">
           <p>
             &copy; {year} HC. Avin Paliling (A-1412). {t.footer.rights}
           </p>

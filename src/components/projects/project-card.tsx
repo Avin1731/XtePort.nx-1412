@@ -52,14 +52,18 @@ export function ProjectCard({
       .filter(Boolean) ?? [];
 
   return (
-    <article className="flex flex-col overflow-hidden rounded-xl border bg-card shadow-sm transition hover:shadow-md">
-      <div className="relative aspect-video w-full overflow-hidden border-b bg-muted/30">
+    <article className="group flex flex-col overflow-hidden rounded-xl border border-border/90 bg-card shadow-xs transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/35 hover:shadow-md">
+      <Link
+        href={`/projects/${project.id}`}
+        aria-label={`View ${project.title} details`}
+        className="relative block aspect-video w-full overflow-hidden border-b border-border/70 bg-muted/40"
+      >
         {project.imageUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={project.imageUrl}
             alt={`${project.title} preview`}
-            className="h-full w-full object-cover"
+            className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
             loading="lazy"
           />
         ) : (
@@ -76,12 +80,17 @@ export function ProjectCard({
             {translateProjectCategory(project.category, locale)}
           </Badge>
         </div>
-      </div>
+      </Link>
 
       <div className="flex flex-1 flex-col justify-between space-y-4 p-5">
         <div className="space-y-3">
           <div className="space-y-1.5">
-            <h3 className="text-xl font-bold leading-tight">{project.title}</h3>
+            <Link
+              href={`/projects/${project.id}`}
+              className="block transition-colors hover:text-primary"
+            >
+              <h3 className="text-xl font-bold leading-tight">{project.title}</h3>
+            </Link>
             <p className="line-clamp-3 text-sm text-muted-foreground">
               {project.description}
             </p>
@@ -117,11 +126,26 @@ export function ProjectCard({
                   {tech}
                 </Badge>
               ))}
+              {techItems.length > 5 && (
+                <Badge
+                  variant="outline"
+                  className="text-xs tabular-nums"
+                  title={techItems.slice(5).join(", ")}
+                >
+                  +{techItems.length - 5}
+                </Badge>
+              )}
             </div>
           )}
         </div>
 
         <div className="flex flex-wrap gap-2 pt-1">
+          <Button asChild variant="secondary" size="sm">
+            <Link href={`/projects/${project.id}`}>
+              {t.projects.viewDetails}
+            </Link>
+          </Button>
+
           {project.demoUrl && (
             <Button asChild size="sm">
               <Link

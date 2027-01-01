@@ -1,4 +1,5 @@
-import { Trash2, ExternalLink } from "lucide-react";
+import Link from "next/link";
+import { ExternalLink, Eye, Trash2 } from "lucide-react";
 import { deleteProject, getPublicProjects } from "@/actions/projects";
 import { getSemesters } from "@/actions/semesters";
 import { ProjectEditButton } from "@/components/dashboard/project-edit-button";
@@ -15,32 +16,39 @@ export default async function ProjectsPage() {
 
   return (
     <div className="space-y-6">
-      <h2 className="text-3xl font-bold tracking-tight">Projects Manager</h2>
+      <div className="space-y-1">
+        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+          Projects Manager
+        </h1>
+        <p className="text-sm text-muted-foreground">
+          Manage portfolio builds, categories, and semester timelines.
+        </p>
+      </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        {/* Kolom Kiri: Project Form & Master Semesters */}
-        <div className="space-y-6">
+        <div className="min-w-0 space-y-6">
           <ProjectForm semesters={allSemesters} />
           <SemesterManager semesters={allSemesters} />
         </div>
 
-        {/* Kolom Kanan: List Project */}
-        <div className="space-y-4">
-          <h3 className="text-xl font-semibold">
+        <div className="min-w-0 space-y-4">
+          <h2 className="text-lg font-semibold tabular-nums">
             Existing Projects ({allProjects.length})
-          </h3>
+          </h2>
           {allProjects.length === 0 ? (
-            <p className="text-muted-foreground">No projects yet.</p>
+            <p className="rounded-xl border border-dashed bg-muted/20 p-6 text-center text-sm text-muted-foreground">
+              No projects yet.
+            </p>
           ) : (
             allProjects.map((project) => (
               <div
                 key={project.id}
-                className="flex flex-col gap-2 rounded-lg border bg-card p-4 shadow-sm"
+                className="flex flex-col gap-2 rounded-xl border border-border/80 bg-card p-4 shadow-xs"
               >
                 <div className="flex items-start justify-between gap-3">
-                  <div className="space-y-1">
+                  <div className="min-w-0 space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <h4 className="font-bold">{project.title}</h4>
+                      <h3 className="break-words font-semibold">{project.title}</h3>
                       <Badge variant="secondary">{project.category}</Badge>
                       {project.isFeatured && (
                         <Badge variant="default">
@@ -57,13 +65,36 @@ export default async function ProjectsPage() {
                       {project.description}
                     </p>
                   </div>
-                  <div className="flex items-center gap-1.5">
+                  <div className="flex shrink-0 items-center gap-1">
+                    <Button
+                      asChild
+                      variant="ghost"
+                      size="icon"
+                      className="h-9 w-9 text-muted-foreground hover:text-foreground"
+                    >
+                      <Link
+                        href={`/projects/${project.id}`}
+                        target="_blank"
+                        rel="noreferrer noopener"
+                        aria-label={`Preview ${project.title}`}
+                        title="Preview detail page"
+                      >
+                        <Eye className="h-4 w-4" />
+                      </Link>
+                    </Button>
                     <ProjectEditButton
                       project={project}
                       semesters={allSemesters}
                     />
                     <form action={deleteProject.bind(null, project.id)}>
-                      <Button variant="destructive" size="icon" type="submit">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        type="submit"
+                        aria-label={`Delete ${project.title}`}
+                        title="Delete project"
+                        className="h-9 w-9 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                      >
                         <Trash2 className="h-4 w-4" />
                       </Button>
                     </form>

@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 
 interface FadeInProps {
@@ -19,61 +19,53 @@ export function FadeIn({
   immediate = false,
 }: FadeInProps) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const prefersReducedMotion = useReducedMotion();
   const [visible, setVisible] = useState(immediate);
-  // Tracks vertical resting offset when hidden: +24 below viewport, -24 above viewport
-  const [hiddenY, setHiddenY] = useState(direction === "down" ? -24 : 24);
 
   useEffect(() => {
-    if (immediate) return;
+    if (immediate) {
+      return;
+    }
+
+    if (prefersReducedMotion || typeof IntersectionObserver === "undefined") {
+      const raf = window.requestAnimationFrame(() => setVisible(true));
+      return () => window.cancelAnimationFrame(raf);
+    }
 
     const node = containerRef.current;
-    if (!node || typeof IntersectionObserver === "undefined") {
+    if (!node) {
       return;
     }
 
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          const rect = entry.boundingClientRect;
-          const isTallElement = rect.height > window.innerHeight * 0.75;
-
-          if (
-            entry.isIntersecting &&
-            (entry.intersectionRatio >= 0.06 || isTallElement)
-          ) {
-            // If entering from top edge (scrolling up), ensure it starts from -24
-            if (rect.top < 0 && rect.bottom < window.innerHeight * 0.85) {
-              setHiddenY(-24);
-            }
+          if (entry.isIntersecting) {
             setVisible(true);
-          } else if (!entry.isIntersecting) {
-            // Exited off the top (scrolling down) -> rest at -24
-            // Exited off the bottom (scrolling up) -> rest at +24
-            if (rect.bottom <= 0) {
-              setHiddenY(-24);
-            } else {
-              setHiddenY(24);
-            }
-            setVisible(false);
+            observer.disconnect();
+            break;
           }
         }
       },
-      { threshold: [0, 0.06, 0.15] }
+      { threshold: 0.08, rootMargin: "0px 0px -32px 0px" }
     );
 
     observer.observe(node);
     return () => observer.disconnect();
-  }, [immediate]);
+  }, [immediate, prefersReducedMotion]);
 
+  const offset = 14;
   const hiddenX =
-    direction === "left" ? 24 : direction === "right" ? -24 : 0;
+    direction === "left" ? offset : direction === "right" ? -offset : 0;
+  const hiddenY =
+    direction === "down" ? -offset : direction === "up" ? offset : 0;
 
   return (
     <div ref={containerRef} className={className}>
       <motion.div
         initial={
           immediate
-            ? { opacity: 0, x: hiddenX, y: direction === "down" ? -20 : 20 }
+            ? { opacity: 0, x: hiddenX, y: hiddenY }
             : false
         }
         animate={
@@ -82,9 +74,9 @@ export function FadeIn({
             : { opacity: 0, x: hiddenX, y: hiddenY }
         }
         transition={{
-          duration: visible ? 0.75 : 0.55,
-          delay: visible ? delay : 0,
-          ease: [0.22, 1, 0.36, 1],
+          duration: prefersReducedMotion ? 0 : 0.48,
+          delay: visible && !prefersReducedMotion ? delay : 0,
+          ease: [0.16, 1, 0.3, 1],
         }}
       >
         {children}
