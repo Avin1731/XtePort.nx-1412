@@ -34,7 +34,14 @@ test.describe("Internationalization (EN/ID) & Language Toggle", () => {
     );
     expect(hasOverflow).toBe(false);
 
-    await page.getByRole("button", { name: /Switch language|Ganti bahasa/i }).click();
+    await page
+      .getByRole("button", { name: /Open navigation menu|Buka menu navigasi/i })
+      .click();
+    await page
+      .getByRole("dialog")
+      .getByRole("button", { name: /Switch language|Ganti bahasa/i })
+      .click();
+    await page.keyboard.press("Escape");
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
     await expect(
       page.getByRole("heading", { name: /GitHub Activity/i })
