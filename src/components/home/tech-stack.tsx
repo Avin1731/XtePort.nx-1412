@@ -26,7 +26,11 @@ export async function TechStack() {
         iconName: techStack.iconName,
       })
       .from(techStack)
-      .orderBy(asc(techStack.createdAt))
+      .orderBy(
+        asc(techStack.domainOrder),
+        asc(techStack.sortOrder),
+        asc(techStack.createdAt)
+      )
       .catch(() => []),
     getServerLocale(),
   ])

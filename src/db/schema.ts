@@ -185,6 +185,8 @@ export const techStack = pgTable("tech_stack", {
   name: text("name").notNull(),
   category: text("category"),
   iconName: text("icon_name"),
+  domainOrder: integer("domain_order").default(0).notNull(),
+  sortOrder: integer("sort_order").default(0).notNull(),
   createdAt: timestamp("created_at").defaultNow(),
 })
 
