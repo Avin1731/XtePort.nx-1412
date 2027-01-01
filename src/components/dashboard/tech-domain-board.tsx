@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { ArrowDown, ArrowUp, GripVertical, Trash2 } from "lucide-react";
 import { toast } from "sonner";
-import { deleteTech, reorderTechStack } from "@/actions/tech";
+import { deleteTech, deleteTechDomain, reorderTechStack } from "@/actions/tech";
 import { TechLogo } from "@/components/tech/tech-logo";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -99,23 +99,21 @@ export function TechDomainBoard({
       const movingItem = fromGroup?.items.find((i) => i.id === dragState.id);
       if (!movingItem) return;
 
-      const next = groups
-        .map((g) => {
-          if (g.domain === dragState.fromDomain) {
-            return {
-              ...g,
-              items: g.items.filter((i) => i.id !== dragState.id),
-            };
-          }
-          if (g.domain === targetDomain) {
-            return {
-              ...g,
-              items: [...g.items, { ...movingItem, category: targetDomain }],
-            };
-          }
-          return g;
-        })
-        .filter((g) => g.items.length > 0);
+      const next = groups.map((g) => {
+        if (g.domain === dragState.fromDomain) {
+          return {
+            ...g,
+            items: g.items.filter((i) => i.id !== dragState.id),
+          };
+        }
+        if (g.domain === targetDomain) {
+          return {
+            ...g,
+            items: [...g.items, { ...movingItem, category: targetDomain }],
+          };
+        }
+        return g;
+      });
 
       persistOrder(next);
     }
@@ -133,40 +131,38 @@ export function TechDomainBoard({
     const movingItem = fromGroup?.items.find((i) => i.id === dragState.id);
     if (!movingItem) return;
 
-    const next = groups
-      .map((g) => {
-        if (
-          g.domain === dragState.fromDomain &&
-          g.domain === targetDomain
-        ) {
-          const without = g.items.filter((i) => i.id !== dragState.id);
-          const targetIdx = without.findIndex((i) => i.id === targetId);
-          if (targetIdx === -1) return g;
-          without.splice(targetIdx, 0, movingItem);
-          return { ...g, items: without };
-        }
+    const next = groups.map((g) => {
+      if (
+        g.domain === dragState.fromDomain &&
+        g.domain === targetDomain
+      ) {
+        const without = g.items.filter((i) => i.id !== dragState.id);
+        const targetIdx = without.findIndex((i) => i.id === targetId);
+        if (targetIdx === -1) return g;
+        without.splice(targetIdx, 0, movingItem);
+        return { ...g, items: without };
+      }
 
-        if (g.domain === dragState.fromDomain) {
-          return {
-            ...g,
-            items: g.items.filter((i) => i.id !== dragState.id),
-          };
-        }
+      if (g.domain === dragState.fromDomain) {
+        return {
+          ...g,
+          items: g.items.filter((i) => i.id !== dragState.id),
+        };
+      }
 
-        if (g.domain === targetDomain) {
-          const without = g.items.filter((i) => i.id !== dragState.id);
-          const targetIdx = without.findIndex((i) => i.id === targetId);
-          const insertIdx = targetIdx === -1 ? without.length : targetIdx;
-          without.splice(insertIdx, 0, {
-            ...movingItem,
-            category: targetDomain,
-          });
-          return { ...g, items: without };
-        }
+      if (g.domain === targetDomain) {
+        const without = g.items.filter((i) => i.id !== dragState.id);
+        const targetIdx = without.findIndex((i) => i.id === targetId);
+        const insertIdx = targetIdx === -1 ? without.length : targetIdx;
+        without.splice(insertIdx, 0, {
+          ...movingItem,
+          category: targetDomain,
+        });
+        return { ...g, items: without };
+      }
 
-        return g;
-      })
-      .filter((g) => g.items.length > 0);
+      return g;
+    });
 
     persistOrder(next);
     setDragState(null);
@@ -174,13 +170,31 @@ export function TechDomainBoard({
     setHoverItemId(null);
   };
 
-  const handleDelete = (id: string, name: string) => {
+  const handleDeleteItem = (id: string, name: string) => {
     startTransition(async () => {
       try {
         await deleteTech(id);
         toast.success(`Deleted ${name}`);
       } catch {
         toast.error(`Failed to delete ${name}`);
+      }
+    });
+  };
+
+  const handleDeleteDomain = (group: TechDomainGroup) => {
+    if (group.items.length > 0) {
+      const confirmed = window.confirm(
+        `Delete domain "${group.domain}" and all ${group.items.length} tech item(s) inside it?`
+      );
+      if (!confirmed) return;
+    }
+
+    startTransition(async () => {
+      try {
+        await deleteTechDomain(group.domain);
+        toast.success(`Deleted domain ${group.domain}`);
+      } catch {
+        toast.error(`Failed to delete domain ${group.domain}`);
       }
     });
   };
@@ -260,107 +274,129 @@ export function TechDomainBoard({
               >
                 <ArrowDown className="h-3.5 w-3.5" />
               </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                disabled={isPending}
+                onClick={() => handleDeleteDomain(group)}
+                aria-label={`Delete domain ${group.domain}`}
+                title={
+                  group.items.length > 0
+                    ? `Delete ${group.domain} and its items`
+                    : `Delete empty domain ${group.domain}`
+                }
+                className="h-8 w-8 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+              </Button>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-            {group.items.map((item, itemIdx) => (
-              <div
-                key={item.id}
-                draggable
-                onDragStart={(e) => {
-                  e.stopPropagation();
-                  setDragState({
-                    type: "item",
-                    id: item.id,
-                    fromDomain: group.domain,
-                  });
-                }}
-                onDragOver={(e) => {
-                  if (dragState?.type === "item") {
-                    e.preventDefault();
+          {group.items.length === 0 ? (
+            <div className="rounded-lg border border-dashed border-border/80 bg-muted/20 px-4 py-5 text-center text-xs text-muted-foreground">
+              Empty domain. Drag a tech item here or add one from the form.
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+              {group.items.map((item, itemIdx) => (
+                <div
+                  key={item.id}
+                  draggable
+                  onDragStart={(e) => {
                     e.stopPropagation();
-                    setHoverItemId(item.id);
-                  }
-                }}
-                onDrop={(e) => {
-                  if (dragState?.type === "item") {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    handleDropOnItem(item.id, group.domain);
-                  }
-                }}
-                onDragEnd={() => {
-                  setDragState(null);
-                  setHoverDomain(null);
-                  setHoverItemId(null);
-                }}
-                className={cn(
-                  "flex items-center justify-between gap-2 rounded-lg border border-border/80 bg-background px-3 py-2 transition-colors",
-                  hoverItemId === item.id && "border-primary bg-primary/[0.04]"
-                )}
-              >
-                <div className="flex min-w-0 items-center gap-2">
-                  <GripVertical
-                    aria-hidden="true"
-                    className="h-3.5 w-3.5 shrink-0 cursor-grab text-muted-foreground/70"
-                  />
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-border/70 bg-muted/40">
-                    <TechLogo name={item.name} iconName={item.iconName} />
-                  </div>
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-medium text-foreground">
-                      {item.name}
-                    </p>
-                    {item.iconName && (
-                      <p className="truncate text-[11px] text-muted-foreground">
-                        {item.iconName}
+                    setDragState({
+                      type: "item",
+                      id: item.id,
+                      fromDomain: group.domain,
+                    });
+                  }}
+                  onDragOver={(e) => {
+                    if (dragState?.type === "item") {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      setHoverItemId(item.id);
+                    }
+                  }}
+                  onDrop={(e) => {
+                    if (dragState?.type === "item") {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      handleDropOnItem(item.id, group.domain);
+                    }
+                  }}
+                  onDragEnd={() => {
+                    setDragState(null);
+                    setHoverDomain(null);
+                    setHoverItemId(null);
+                  }}
+                  className={cn(
+                    "flex items-center justify-between gap-2 rounded-lg border border-border/80 bg-background px-3 py-2 transition-colors",
+                    hoverItemId === item.id && "border-primary bg-primary/[0.04]"
+                  )}
+                >
+                  <div className="flex min-w-0 items-center gap-2">
+                    <GripVertical
+                      aria-hidden="true"
+                      className="h-3.5 w-3.5 shrink-0 cursor-grab text-muted-foreground/70"
+                    />
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-border/70 bg-muted/40">
+                      <TechLogo name={item.name} iconName={item.iconName} />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-medium text-foreground">
+                        {item.name}
                       </p>
-                    )}
+                      {item.iconName && (
+                        <p className="truncate text-[11px] text-muted-foreground">
+                          {item.iconName}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="flex shrink-0 items-center gap-0.5">
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      disabled={itemIdx === 0 || isPending}
+                      onClick={() => moveItem(domainIdx, itemIdx, -1)}
+                      aria-label={`Move ${item.name} up`}
+                      title="Move up"
+                      className="h-7 w-7 text-muted-foreground"
+                    >
+                      <ArrowUp className="h-3 w-3" />
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      disabled={itemIdx === group.items.length - 1 || isPending}
+                      onClick={() => moveItem(domainIdx, itemIdx, 1)}
+                      aria-label={`Move ${item.name} down`}
+                      title="Move down"
+                      className="h-7 w-7 text-muted-foreground"
+                    >
+                      <ArrowDown className="h-3 w-3" />
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      disabled={isPending}
+                      onClick={() => handleDeleteItem(item.id, item.name)}
+                      aria-label={`Delete ${item.name}`}
+                      title={`Delete ${item.name}`}
+                      className="h-7 w-7 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </Button>
                   </div>
                 </div>
-
-                <div className="flex shrink-0 items-center gap-0.5">
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    disabled={itemIdx === 0 || isPending}
-                    onClick={() => moveItem(domainIdx, itemIdx, -1)}
-                    aria-label={`Move ${item.name} up`}
-                    title="Move up"
-                    className="h-7 w-7 text-muted-foreground"
-                  >
-                    <ArrowUp className="h-3 w-3" />
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    disabled={itemIdx === group.items.length - 1 || isPending}
-                    onClick={() => moveItem(domainIdx, itemIdx, 1)}
-                    aria-label={`Move ${item.name} down`}
-                    title="Move down"
-                    className="h-7 w-7 text-muted-foreground"
-                  >
-                    <ArrowDown className="h-3 w-3" />
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    disabled={isPending}
-                    onClick={() => handleDelete(item.id, item.name)}
-                    aria-label={`Delete ${item.name}`}
-                    title={`Delete ${item.name}`}
-                    className="h-7 w-7 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </Button>
-                </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
         </section>
       ))}
     </div>

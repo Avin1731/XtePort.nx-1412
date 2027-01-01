@@ -4,20 +4,31 @@ import {
   type TechDomainGroup,
 } from "@/components/dashboard/tech-domain-board";
 import { TechForm } from "@/components/dashboard/tech-form";
-import { techStack } from "@/db/schema";
+import { techDomains, techStack } from "@/db/schema";
 import { db } from "@/lib/db";
 
 export default async function TechPage() {
-  const techs = await db
-    .select()
-    .from(techStack)
-    .orderBy(
-      asc(techStack.domainOrder),
-      asc(techStack.sortOrder),
-      asc(techStack.createdAt)
-    );
+  const [domains, techs] = await Promise.all([
+    db
+      .select()
+      .from(techDomains)
+      .orderBy(asc(techDomains.sortOrder), asc(techDomains.createdAt)),
+    db
+      .select()
+      .from(techStack)
+      .orderBy(
+        asc(techStack.domainOrder),
+        asc(techStack.sortOrder),
+        asc(techStack.createdAt)
+      ),
+  ]);
 
   const groupedMap = new Map<string, TechDomainGroup>();
+
+  for (const domain of domains) {
+    groupedMap.set(domain.name, { domain: domain.name, items: [] });
+  }
+
   for (const item of techs) {
     const domain = item.category?.trim() || "General";
     const existing = groupedMap.get(domain);
@@ -44,7 +55,7 @@ export default async function TechPage() {
           Tech Stack Manager
         </h1>
         <p className="text-sm text-muted-foreground">
-          Organize technologies by domain, reorder with drag and drop, and preview SVG logos.
+          Create domains, organize technologies, reorder with drag and drop, and preview SVG logos.
         </p>
       </div>
 
@@ -55,18 +66,18 @@ export default async function TechPage() {
 
         <div className="min-w-0 space-y-4">
           <h2 className="text-lg font-semibold tabular-nums">
-            Domains &amp; Stack ({techs.length})
+            Domains ({initialGroups.length}) &amp; Stack ({techs.length})
           </h2>
 
-          {techs.length === 0 ? (
+          {initialGroups.length === 0 ? (
             <p className="rounded-xl border border-dashed bg-muted/20 p-6 text-center text-sm text-muted-foreground">
-              No tech stack added yet. Choose or type a domain on the left to add your first item.
+              No domains yet. Create an empty domain or add a tech stack on the left.
             </p>
           ) : (
             <TechDomainBoard
-              key={techs
+              key={`${domainNames.join("|")}::${techs
                 .map((t) => `${t.id}:${t.domainOrder}:${t.sortOrder}:${t.category ?? ""}`)
-                .join("|")}
+                .join("|")}`}
               initialGroups={initialGroups}
             />
           )}
