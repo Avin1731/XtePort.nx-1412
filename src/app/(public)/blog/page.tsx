@@ -84,7 +84,7 @@ export default async function BlogListPage({
     const title = translated[cursor++] || p.title;
     const excerpt = translated[cursor++] || p.excerpt;
     const tags = translated[cursor++] || p.tags;
-    return { ...p, title, excerpt, tags };
+    return { ...p, title, excerpt, tags, rawTags: p.tags };
   });
 
   const activeFilters = [
@@ -193,8 +193,15 @@ export default async function BlogListPage({
                 ? post.likes.some((like: { userId: string }) => like.userId === session.user.id)
                 : false;
             
-            // Ambil tag pertama & bersihkan spasi
-            const firstTag = post.tags ? post.tags.split(',')[0].trim() : null;
+            const tagList = post.tags
+              ? post.tags.split(",").map((tag) => tag.trim()).filter(Boolean)
+              : [];
+            const rawTagList = post.rawTags
+              ? post.rawTags.split(",").map((tag) => tag.trim()).filter(Boolean)
+              : [];
+            const firstTag = tagList[0] ?? null;
+            const rawFirstTag = rawTagList[0] ?? firstTag;
+            const extraTagCount = tagList.length > 1 ? tagList.length - 1 : 0;
 
             return (
               <div 
@@ -214,14 +221,22 @@ export default async function BlogListPage({
 
                 {/* 2. CONTENT AREA */}
                 <div className="flex flex-col flex-1 p-6 relative">
-                  {/* 👇 TAGS JADI LINK */}
-                  {firstTag && (
-                     <div className="-mt-9 mb-3 flex justify-between items-end">
-                       <Link href={buildBlogHref({ tag: firstTag, q: currentQuery || undefined })}>
+                  {firstTag && rawFirstTag && (
+                     <div className="-mt-9 mb-3 flex flex-wrap items-center gap-1.5">
+                       <Link href={buildBlogHref({ tag: rawFirstTag, q: currentQuery || undefined })}>
                          <Badge className="shadow-sm cursor-pointer hover:bg-primary/90 transition-colors">
                            {firstTag}
                          </Badge>
                        </Link>
+                       {extraTagCount > 0 && (
+                         <Badge
+                           variant="secondary"
+                           className="shadow-sm text-[11px] tabular-nums"
+                           title={tagList.slice(1).join(", ")}
+                         >
+                           +{extraTagCount}
+                         </Badge>
+                       )}
                      </div>
                   )}
 

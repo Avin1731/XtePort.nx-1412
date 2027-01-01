@@ -117,6 +117,15 @@ export function ProjectCard({
                   {tech}
                 </Badge>
               ))}
+              {techItems.length > 5 && (
+                <Badge
+                  variant="outline"
+                  className="text-xs tabular-nums"
+                  title={techItems.slice(5).join(", ")}
+                >
+                  +{techItems.length - 5}
+                </Badge>
+              )}
             </div>
           )}
         </div>
