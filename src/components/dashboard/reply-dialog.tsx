@@ -45,11 +45,17 @@ export function ReplyDialog({ messageId, userName, userEmail }: ReplyDialogProps
     }
   }
 
-  // Jika user tidak punya email (Guest), tombol disable & transparan
   if (!userEmail) {
     return (
-      <Button variant="ghost" size="icon" disabled title="No email available (Guest)">
-        <Reply className="h-4 w-4 opacity-20" />
+      <Button
+        variant="ghost"
+        size="icon"
+        disabled
+        aria-label="No email available for reply"
+        title="No email available (Guest)"
+        className="h-9 w-9"
+      >
+        <Reply className="h-4 w-4 opacity-30" />
       </Button>
     );
   }
@@ -57,7 +63,13 @@ export function ReplyDialog({ messageId, userName, userEmail }: ReplyDialogProps
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant="ghost" size="icon" className="text-blue-500 hover:text-blue-600 hover:bg-blue-500/10">
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label={`Reply to ${userName}`}
+          title={`Reply to ${userName}`}
+          className="h-9 w-9 text-muted-foreground hover:bg-accent hover:text-foreground"
+        >
           <Reply className="h-4 w-4" />
         </Button>
       </DialogTrigger>

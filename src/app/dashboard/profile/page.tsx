@@ -27,14 +27,14 @@ export default async function ProfileDashboardPage() {
   const data = await getProfileForAdmin();
 
   return (
-    <div className="space-y-6 p-6">
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight">Profile Manager</h1>
-        <p className="text-muted-foreground">Manage About profile and experience timeline.</p>
+    <div className="space-y-6">
+      <div className="space-y-1">
+        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Profile Manager</h1>
+        <p className="text-sm text-muted-foreground">Manage About profile and experience timeline.</p>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[1fr_1.3fr]">
-        <section className="rounded-xl border bg-card p-6 shadow-sm">
+        <section className="min-w-0 rounded-xl border border-border/80 bg-card p-5 shadow-xs sm:p-6">
           <div className="mb-5 flex items-center gap-2">
             <UserRound className="h-5 w-5 text-primary" />
             <h2 className="text-xl font-semibold">Profile Details</h2>
@@ -95,8 +95,8 @@ export default async function ProfileDashboardPage() {
           </form>
         </section>
 
-        <section className="space-y-4">
-          <div className="rounded-xl border bg-card p-6 shadow-sm">
+        <section className="min-w-0 space-y-4">
+          <div className="rounded-xl border border-border/80 bg-card p-5 shadow-xs sm:p-6">
             <h2 className="mb-4 text-xl font-semibold">Add Experience</h2>
 
             <form action={createExperience} className="grid gap-4 md:grid-cols-2">
@@ -163,7 +163,14 @@ export default async function ProfileDashboardPage() {
                     </div>
 
                     <form action={deleteExperience.bind(null, item.id)}>
-                      <Button type="submit" variant="destructive" size="icon" className="h-8 w-8">
+                      <Button
+                        type="submit"
+                        variant="ghost"
+                        size="icon"
+                        aria-label={`Delete ${item.role} experience`}
+                        title={`Delete ${item.role} experience`}
+                        className="h-9 w-9 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                      >
                         <Trash2 className="h-4 w-4" />
                       </Button>
                     </form>
