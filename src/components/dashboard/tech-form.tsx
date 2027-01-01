@@ -10,11 +10,14 @@ import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 
 const SUGGESTED_DOMAINS = [
+  "Language",
   "Frontend",
-  "Backend & Database",
+  "Backend",
+  "Database",
   "Mobile",
-  "AI & Automation",
-  "DevOps & Tools",
+  "AI/ML & Automation",
+  "DevOps",
+  "Tools",
 ];
 
 export function TechForm({
@@ -29,9 +32,7 @@ export function TechForm({
   );
   const [iconName, setIconName] = useState("");
 
-  const allDomains = Array.from(
-    new Set([...existingDomains, ...SUGGESTED_DOMAINS])
-  );
+  const allDomains = SUGGESTED_DOMAINS;
   const resolved = resolveTechIconSource(name || "Next.js", iconName);
 
   return (
