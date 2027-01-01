@@ -23,8 +23,13 @@ export function FadeIn({
   const [visible, setVisible] = useState(immediate);
 
   useEffect(() => {
-    if (immediate || prefersReducedMotion || typeof IntersectionObserver === "undefined") {
+    if (immediate) {
       return;
+    }
+
+    if (prefersReducedMotion || typeof IntersectionObserver === "undefined") {
+      const raf = window.requestAnimationFrame(() => setVisible(true));
+      return () => window.cancelAnimationFrame(raf);
     }
 
     const node = containerRef.current;
@@ -49,13 +54,6 @@ export function FadeIn({
     return () => observer.disconnect();
   }, [immediate, prefersReducedMotion]);
 
-  if (prefersReducedMotion) {
-    return <div className={className}>{children}</div>;
-  }
-
-  const isShown =
-    immediate || typeof IntersectionObserver === "undefined" || visible;
-
   const offset = 14;
   const hiddenX =
     direction === "left" ? offset : direction === "right" ? -offset : 0;
@@ -71,13 +69,13 @@ export function FadeIn({
             : false
         }
         animate={
-          isShown
+          visible
             ? { opacity: 1, x: 0, y: 0 }
             : { opacity: 0, x: hiddenX, y: hiddenY }
         }
         transition={{
-          duration: 0.48,
-          delay: isShown ? delay : 0,
+          duration: prefersReducedMotion ? 0 : 0.48,
+          delay: visible && !prefersReducedMotion ? delay : 0,
           ease: [0.16, 1, 0.3, 1],
         }}
       >
