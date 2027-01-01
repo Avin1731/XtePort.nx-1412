@@ -60,6 +60,15 @@ const DARK_MONOCHROME_SLUGS = new Set([
   "shadcnui",
   "express",
   "prisma",
+  "rust",
+  "flask",
+  "expo",
+  "openai",
+  "langchain",
+  "socketdotio",
+  "radixui",
+  "linux",
+  "openjdk",
 ]);
 
 export function resolveTechIconSource(

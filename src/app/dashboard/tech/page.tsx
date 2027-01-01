@@ -61,7 +61,10 @@ export default async function TechPage() {
 
       <div className="grid gap-6 lg:grid-cols-[380px_minmax(0,1fr)]">
         <div className="min-w-0">
-          <TechForm existingDomains={domainNames} />
+          <TechForm
+            existingDomains={domainNames}
+            existingTechNames={techs.map((t) => t.name)}
+          />
         </div>
 
         <div className="min-w-0 space-y-4">
