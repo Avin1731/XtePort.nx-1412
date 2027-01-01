@@ -59,27 +59,26 @@ export async function TechStack() {
       />
 
       <FadeIn delay={0.06}>
-        <div
-          className={
-            domainNames.length > 1
-              ? "mx-auto grid max-w-5xl gap-6 md:grid-cols-2"
-              : "mx-auto max-w-3xl"
-          }
-        >
+        <div className="mx-auto max-w-5xl divide-y divide-border/70 overflow-hidden rounded-2xl border border-border/90 bg-card shadow-xs">
           {domainNames.map((domain) => (
             <div
               key={domain}
-              className="space-y-3 rounded-2xl border border-border/90 bg-card p-5 shadow-xs"
+              className="flex flex-col gap-3 p-4 transition-colors hover:bg-muted/20 sm:px-6 sm:py-5 md:flex-row md:items-start md:gap-6"
             >
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                {domain}
-              </h3>
+              <div className="flex shrink-0 items-center justify-between gap-2 md:w-48 md:pt-1.5">
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  {domain}
+                </h3>
+                <span className="text-[11px] tabular-nums text-muted-foreground/70 md:hidden">
+                  {groupedByDomain[domain].length}
+                </span>
+              </div>
 
-              <div className="flex flex-wrap gap-2">
+              <div className="flex min-w-0 flex-1 flex-wrap gap-2">
                 {groupedByDomain[domain].map((tech) => (
                   <div
                     key={tech.id}
-                    className="inline-flex items-center gap-2 rounded-xl border border-border/80 bg-background px-3.5 py-2 text-sm font-medium text-foreground transition-colors duration-200 hover:border-primary/40 hover:bg-muted/50"
+                    className="inline-flex items-center gap-2 rounded-lg border border-border/80 bg-background px-3 py-1.5 text-sm font-medium text-foreground transition-colors duration-200 hover:border-primary/40 hover:bg-muted/50"
                   >
                     <TechLogo name={tech.name} iconName={tech.iconName} />
                     <span>{tech.name}</span>

@@ -98,6 +98,41 @@ export function resolveTechIconSource(
   };
 }
 
+const INLINE_TECH_SVGS: Record<string, React.ReactNode> = {
+  openai: (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className="h-4 w-4 shrink-0 text-foreground"
+    >
+      <path d="M12 3a4.5 4.5 0 0 0-3.9 2.25L5.2 10.3a4.5 4.5 0 0 0 0 4.5l2.9 5.05A4.5 4.5 0 0 0 12 22a4.5 4.5 0 0 0 3.9-2.15l2.9-5.05a4.5 4.5 0 0 0 0-4.5l-2.9-5.05A4.5 4.5 0 0 0 12 3Z" />
+      <circle cx="12" cy="12" r="2.25" />
+    </svg>
+  ),
+  playwright: (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400"
+    >
+      <path d="M4 5.5C4 4.7 4.7 4 5.5 4h13c.8 0 1.5.7 1.5 1.5v5.8c0 4.4-3.6 8.2-8 8.7-4.4-.5-8-4.3-8-8.7V5.5Z" />
+      <path d="M8.5 10h.01" />
+      <path d="M15.5 10h.01" />
+      <path d="M9.5 14a3.5 3.5 0 0 0 5 0" />
+    </svg>
+  ),
+};
+
 export function TechLogo({
   name,
   iconName,
@@ -108,7 +143,11 @@ export function TechLogo({
   className?: string;
 }) {
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
-  const { src, invertInDark } = resolveTechIconSource(name, iconName);
+  const { src, slug, invertInDark } = resolveTechIconSource(name, iconName);
+
+  if (slug && INLINE_TECH_SVGS[slug]) {
+    return <span className={cn("inline-flex items-center justify-center", className)}>{INLINE_TECH_SVGS[slug]}</span>;
+  }
 
   if (!src || failedSrc === src) {
     return (
