@@ -7,11 +7,11 @@ import {
   BookOpen,
   Calendar,
   ExternalLink,
-  Layers,
 } from "lucide-react";
 import { getProjectById, getPublicProjects } from "@/actions/projects";
 import { FadeIn } from "@/components/animation/fade-in";
 import { GithubIcon } from "@/components/icons/brand-icons";
+import { TechLogo } from "@/components/tech/tech-logo";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { SectionHeading } from "@/components/ui/section-heading";
@@ -288,8 +288,8 @@ export default async function ProjectDetailPage({
                     key={tech}
                     className="flex items-center gap-3 rounded-xl border border-border/90 bg-card p-4 shadow-xs"
                   >
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
-                      <Layers className="h-4 w-4" />
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-muted">
+                      <TechLogo name={tech} className="h-4 w-4" />
                     </div>
                     <span className="truncate text-sm font-semibold text-foreground">
                       {tech}
