@@ -11,11 +11,11 @@ import {
   Mail,
   MessageCircle,
   Send,
-  Sparkles,
   X,
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { sendMessage } from "@/actions/message";
+import { useLanguage } from "@/components/i18n/language-provider";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
@@ -29,7 +29,7 @@ type Message = {
   id: string;
   text: string;
   sender: "bot" | "user";
-  references?: ReferenceLink[];
+  references?: readonly ReferenceLink[];
   forwardText?: string;
   forwarded?: boolean;
 };
@@ -38,52 +38,12 @@ interface FaqPreset {
   id: number;
   question: string;
   answer: string;
-  references?: ReferenceLink[];
+  references?: readonly ReferenceLink[];
   suggestContact?: boolean;
 }
 
-const FAQ_DATA: FaqPreset[] = [
-  {
-    id: 1,
-    question: "Who are you?",
-    answer:
-      "I'm Avin, a Fullstack Developer specializing in Next.js, TypeScript, PostgreSQL, and Kotlin.",
-    references: [{ label: "About Avin", href: "/about" }],
-  },
-  {
-    id: 2,
-    question: "Featured projects?",
-    answer:
-      "You can explore Avin's curated builds by category (Kampus, Lomba, Eksperimen, Fork), semester timeline, and multi-repository links on the Projects page.",
-    references: [{ label: "Explore Projects", href: "/projects" }],
-  },
-  {
-    id: 3,
-    question: "Lomba & sertifikat?",
-    answer:
-      "Avin's competition achievements, certifications, and related project stories are showcased in the Certificates & Awards gallery.",
-    references: [
-      { label: "Certificates & Awards", href: "/about#certificates" },
-      { label: "Blog Stories", href: "/blog" },
-    ],
-  },
-  {
-    id: 4,
-    question: "Tech stack?",
-    answer:
-      "Core stack: Next.js 16, React 19, TypeScript, Tailwind CSS v4, Drizzle ORM, PostgreSQL (Neon), Auth.js, and Resend.",
-    references: [{ label: "Projects", href: "/projects" }],
-  },
-  {
-    id: 5,
-    question: "Open for work?",
-    answer:
-      "Yes! Avin is open to freelance collaborations, internships, and fullstack opportunities. You can forward a message directly below.",
-    suggestContact: true,
-  },
-];
-
 export function ChatWidget() {
+  const { t } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
   const [isTyping, setIsTyping] = useState(false);
   const [forwardingId, setForwardingId] = useState<string | null>(null);
@@ -91,7 +51,7 @@ export function ChatWidget() {
   const [messages, setMessages] = useState<Message[]>([
     {
       id: "init",
-      text: "Hi there! I'm A-1412's AI assistant. Ask anything about Avin's projects, semesters, certificates, or blog posts.",
+      text: "",
       sender: "bot",
     },
   ]);
@@ -104,6 +64,21 @@ export function ChatWidget() {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
   }, [messages, isTyping, isOpen]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setIsOpen(false);
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen]);
+
+  const faqs: readonly FaqPreset[] = t.chat.faqs;
 
   const handleQuestionClick = async (preset: FaqPreset) => {
     const userMsg: Message = {
@@ -136,7 +111,7 @@ export function ChatWidget() {
           ...prev.map((m) => (m.id === msgId ? { ...m, forwarded: true } : m)),
           {
             id: crypto.randomUUID(),
-            text: "Your message has been forwarded directly to Avin! He will receive an alert and follow up soon.",
+            text: t.chat.forwardedReply,
             sender: "bot",
           },
         ]);
@@ -145,7 +120,7 @@ export function ChatWidget() {
           ...prev,
           {
             id: crypto.randomUUID(),
-            text: "Could not forward message right now. Please try again shortly.",
+            text: t.chat.forwardError,
             sender: "bot",
           },
         ]);
@@ -155,7 +130,7 @@ export function ChatWidget() {
         ...prev,
         {
           id: crypto.randomUUID(),
-          text: "Connection error while forwarding message.",
+          text: t.chat.forwardConnectionError,
           sender: "bot",
         },
       ]);
@@ -219,9 +194,7 @@ export function ChatWidget() {
           ...prev,
           {
             id: crypto.randomUUID(),
-            text:
-              payload.error ||
-              "AI assistant is currently unavailable. Would you like to send this message directly to Avin?",
+            text: payload.error || t.chat.unavailableError,
             sender: "bot",
             forwardText: trimmed,
           },
@@ -232,7 +205,7 @@ export function ChatWidget() {
         ...prev,
         {
           id: crypto.randomUUID(),
-          text: "Connection error. You can still send your message directly to Avin.",
+          text: t.chat.connectionError,
           sender: "bot",
           forwardText: trimmed,
         },
@@ -252,80 +225,83 @@ export function ChatWidget() {
   };
 
   return (
-    <div
-      className="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-4"
-      style={{ position: "fixed", bottom: "24px", right: "24px", zIndex: 9999 }}
-    >
+    <div className="fixed bottom-4 right-4 z-50 flex flex-col items-end gap-3 sm:bottom-6 sm:right-6">
       <AnimatePresence>
         {isOpen && (
           <motion.div
-            initial={{ opacity: 0, scale: 0.8, y: 20 }}
+            initial={{ opacity: 0, scale: 0.96, y: 12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.8, y: 20 }}
-            transition={{ type: "spring", stiffness: 300, damping: 25 }}
+            exit={{ opacity: 0, scale: 0.96, y: 12 }}
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
             className="origin-bottom-right"
           >
-            <div className="flex h-[500px] w-[min(360px,calc(100vw-2rem))] flex-col overflow-hidden rounded-3xl border border-border/50 bg-card/95 shadow-2xl ring-1 ring-white/10 backdrop-blur-xl">
-              {/* HEADER */}
-              <div className="flex items-center justify-between border-b border-border/50 bg-primary/10 p-4">
-                <div className="flex items-center gap-3">
-                  <div className="relative">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-full border border-primary/20 bg-background shadow-sm">
-                      <Bot className="h-6 w-6 text-primary" />
+            <div
+              role="dialog"
+              aria-label={t.chat.title}
+              className="flex h-[min(500px,calc(100dvh-6.5rem))] w-[min(360px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-border/80 bg-card shadow-2xl"
+            >
+              {/* Header */}
+              <div className="flex items-center justify-between border-b border-border/70 bg-muted/40 px-4 py-3">
+                <div className="flex min-w-0 items-center gap-3">
+                  <div className="relative shrink-0">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-full border border-border bg-background">
+                      <Bot className="h-5 w-5 text-primary" />
                     </div>
-                    <span className="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-background bg-green-500" />
+                    <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-2 border-background bg-emerald-500" />
                   </div>
-                  <div>
-                    <h3 className="text-sm font-bold text-foreground">
-                      A-1412 Assistant
+                  <div className="min-w-0">
+                    <h3 className="truncate text-sm font-semibold text-foreground">
+                      {t.chat.title}
                     </h3>
-                    <p className="flex items-center gap-1 text-[11px] text-muted-foreground">
-                      <Sparkles className="h-3 w-3 fill-yellow-500 text-yellow-500" />
-                      Portfolio RAG • Free Tier Safe
+                    <p className="truncate text-xs text-muted-foreground">
+                      {t.chat.subtitle}
                     </p>
                   </div>
                 </div>
                 <Button
+                  type="button"
                   variant="ghost"
                   size="icon"
-                  className="h-8 w-8 rounded-full text-muted-foreground hover:bg-background/50"
+                  aria-label={t.chat.closeLabel}
+                  className="h-10 w-10 shrink-0 rounded-full text-muted-foreground hover:bg-background hover:text-foreground"
                   onClick={() => setIsOpen(false)}
                 >
-                  <X className="h-5 w-5" />
+                  <X className="h-4 w-4" />
                 </Button>
               </div>
 
-              {/* CHAT AREA */}
+              {/* Message List */}
               <div
                 ref={scrollRef}
-                className="flex-1 space-y-4 overflow-y-auto scroll-smooth bg-gradient-to-b from-transparent to-background/5 p-4"
+                className="flex-1 space-y-4 overflow-y-auto scroll-smooth bg-card p-4"
               >
                 {messages.map((msg) => (
                   <motion.div
-                    initial={{ opacity: 0, y: 10 }}
+                    initial={{ opacity: 0, y: 6 }}
                     animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.16 }}
                     key={msg.id}
                     className={cn(
-                      "flex gap-3",
+                      "flex gap-2.5",
                       msg.sender === "user" ? "justify-end" : "justify-start"
                     )}
                   >
                     {msg.sender === "bot" && (
-                      <div className="mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-border bg-secondary">
+                      <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-border bg-muted">
                         <Bot className="h-4 w-4 text-muted-foreground" />
                       </div>
                     )}
 
-                    <div className="max-w-[85%] space-y-2">
+                    <div className="min-w-0 max-w-[85%] space-y-2">
                       <div
                         className={cn(
-                          "p-3.5 text-sm leading-relaxed shadow-sm",
+                          "break-words p-3 text-sm leading-relaxed",
                           msg.sender === "user"
                             ? "rounded-2xl rounded-br-sm bg-primary text-primary-foreground"
-                            : "rounded-2xl rounded-tl-sm border border-border/50 bg-secondary/80 text-secondary-foreground backdrop-blur-sm"
+                            : "rounded-2xl rounded-tl-sm border border-border/60 bg-secondary text-secondary-foreground"
                         )}
                       >
-                        {msg.text}
+                        {msg.id === "init" ? t.chat.greeting : msg.text}
                       </div>
 
                       {msg.references && msg.references.length > 0 && (
@@ -334,10 +310,10 @@ export function ChatWidget() {
                             <Link
                               key={ref.href}
                               href={ref.href}
-                              className="inline-flex items-center gap-1 rounded-full border bg-background px-2.5 py-1 text-[11px] font-medium text-primary transition hover:bg-primary hover:text-primary-foreground"
+                              className="inline-flex min-h-8 items-center gap-1 rounded-full border border-border bg-background px-2.5 py-1 text-xs font-medium text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
                             >
                               {ref.label}
-                              <ExternalLink className="h-2.5 w-2.5" />
+                              <ExternalLink className="h-3 w-3" />
                             </Link>
                           ))}
                         </div>
@@ -352,19 +328,19 @@ export function ChatWidget() {
                           onClick={() =>
                             handleForwardToAdmin(msg.id, msg.forwardText!)
                           }
-                          className="h-7 gap-1.5 rounded-full text-[11px]"
+                          className="h-8 gap-1.5 rounded-full text-xs"
                         >
-                          <Mail className="h-3 w-3" />
+                          <Mail className="h-3.5 w-3.5" />
                           {forwardingId === msg.id
-                            ? "Forwarding..."
-                            : "Send directly to Avin"}
+                            ? t.chat.forwarding
+                            : t.chat.forwardButton}
                         </Button>
                       )}
 
                       {msg.forwarded && (
-                        <span className="inline-flex items-center gap-1 text-[11px] text-green-600 dark:text-green-400">
-                          <CheckCircle2 className="h-3 w-3" />
-                          Forwarded
+                        <span className="inline-flex items-center gap-1 text-xs text-emerald-600 dark:text-emerald-400">
+                          <CheckCircle2 className="h-3.5 w-3.5" />
+                          {t.chat.forwarded}
                         </span>
                       )}
                     </div>
@@ -375,12 +351,12 @@ export function ChatWidget() {
                   <motion.div
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
-                    className="flex gap-3"
+                    className="flex gap-2.5"
                   >
-                    <div className="mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-secondary">
+                    <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-border bg-muted">
                       <Bot className="h-4 w-4 text-muted-foreground" />
                     </div>
-                    <div className="flex h-9 items-center gap-1 rounded-2xl rounded-tl-sm border border-border bg-secondary/50 p-3">
+                    <div className="flex h-9 items-center gap-1 rounded-2xl rounded-tl-sm border border-border/60 bg-secondary px-3">
                       <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-foreground/40 [animation-delay:-0.3s]" />
                       <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-foreground/40 [animation-delay:-0.15s]" />
                       <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-foreground/40" />
@@ -389,62 +365,54 @@ export function ChatWidget() {
                 )}
               </div>
 
-              {/* FOOTER */}
-              <div className="border-t border-border/50 bg-background/40 p-4 pt-2 backdrop-blur-md">
-                <div className="group relative mb-3 flex w-full items-center">
+              {/* Footer */}
+              <div className="border-t border-border/70 bg-muted/30 p-3">
+                <div className="relative mb-2.5 flex w-full items-center">
                   <button
                     type="button"
-                    aria-label="Scroll quick questions left"
+                    aria-label={t.chat.scrollLeftLabel}
                     onClick={() => scrollChips("left")}
-                    className="absolute left-0 z-10 rounded-full border border-border bg-background/90 p-1.5 shadow-md transition-all hover:bg-primary hover:text-primary-foreground active:scale-95"
+                    className="absolute left-0 z-10 hidden h-8 w-8 items-center justify-center rounded-full border border-border bg-background text-muted-foreground shadow-sm transition-colors hover:bg-accent hover:text-foreground sm:inline-flex"
                   >
-                    <ChevronLeft className="h-3 w-3" />
+                    <ChevronLeft className="h-4 w-4" />
                   </button>
 
                   <div
                     ref={chipsContainerRef}
-                    className="no-scrollbar flex w-full gap-2 overflow-x-auto px-8"
-                    style={{
-                      scrollbarWidth: "none",
-                      maskImage:
-                        "linear-gradient(to right, transparent, black 10%, black 90%, transparent)",
-                      WebkitMaskImage:
-                        "linear-gradient(to right, transparent, black 10%, black 90%, transparent)",
-                    }}
+                    className="no-scrollbar flex w-full touch-pan-x gap-2 overflow-x-auto px-1 sm:px-9"
+                    style={{ scrollbarWidth: "none" }}
                   >
-                    {FAQ_DATA.map((item) => (
-                      <motion.button
+                    {faqs.map((item) => (
+                      <button
                         type="button"
-                        whileHover={{ scale: 1.05 }}
-                        whileTap={{ scale: 0.95 }}
                         key={item.id}
                         disabled={isTyping}
                         onClick={() => handleQuestionClick(item)}
-                        className="shrink-0 cursor-pointer whitespace-nowrap rounded-full border border-border bg-secondary px-3 py-1.5 text-[11px] font-medium text-secondary-foreground shadow-sm transition-colors hover:bg-primary hover:text-primary-foreground"
+                        className="min-h-9 shrink-0 cursor-pointer whitespace-nowrap rounded-full border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-primary hover:text-primary-foreground disabled:opacity-50"
                       >
                         {item.question}
-                      </motion.button>
+                      </button>
                     ))}
                   </div>
 
                   <button
                     type="button"
-                    aria-label="Scroll quick questions right"
+                    aria-label={t.chat.scrollRightLabel}
                     onClick={() => scrollChips("right")}
-                    className="absolute right-0 z-10 rounded-full border border-border bg-background/90 p-1.5 shadow-md transition-all hover:bg-primary hover:text-primary-foreground active:scale-95"
+                    className="absolute right-0 z-10 hidden h-8 w-8 items-center justify-center rounded-full border border-border bg-background text-muted-foreground shadow-sm transition-colors hover:bg-accent hover:text-foreground sm:inline-flex"
                   >
-                    <ChevronRight className="h-3 w-3" />
+                    <ChevronRight className="h-4 w-4" />
                   </button>
                 </div>
 
                 <form
-                  className="relative flex items-center gap-2"
+                  className="relative flex items-center"
                   onSubmit={handleSendMessage}
                 >
                   <Input
-                    placeholder="Ask about Avin's work..."
+                    placeholder={t.chat.inputPlaceholder}
                     maxLength={350}
-                    className="h-11 flex-1 rounded-full border-transparent bg-secondary/50 pl-4 pr-10 text-sm transition-all focus:border-primary/30 focus:bg-background"
+                    className="h-11 flex-1 rounded-full border border-input bg-background pl-4 pr-12 text-sm"
                     disabled={isTyping}
                     value={inputValue}
                     onChange={(e) => setInputValue(e.target.value)}
@@ -452,11 +420,11 @@ export function ChatWidget() {
                   <Button
                     size="icon"
                     type="submit"
-                    aria-label="Send chat message"
+                    aria-label={t.chat.sendLabel}
                     disabled={isTyping || !inputValue.trim()}
-                    className="absolute right-1.5 top-1.5 h-8 w-8 rounded-full bg-primary text-primary-foreground shadow-md transition-all hover:bg-primary/90"
+                    className="absolute right-1 top-1 h-9 w-9 rounded-full bg-primary text-primary-foreground transition-colors hover:bg-primary/90"
                   >
-                    <Send className="h-3.5 w-3.5" />
+                    <Send className="h-4 w-4" />
                   </Button>
                 </form>
               </div>
@@ -465,14 +433,15 @@ export function ChatWidget() {
         )}
       </AnimatePresence>
 
-      {/* FAB ICON */}
+      {/* Floating Toggle Button */}
       <motion.button
         type="button"
-        aria-label="Toggle AI assistant chat"
+        aria-label={t.chat.toggleLabel}
+        aria-expanded={isOpen}
         onClick={() => setIsOpen(!isOpen)}
-        whileHover={{ scale: 1.05 }}
-        whileTap={{ scale: 0.95 }}
-        className="group relative flex h-14 w-14 items-center justify-center overflow-visible rounded-full bg-primary text-primary-foreground shadow-xl"
+        whileHover={{ scale: 1.04 }}
+        whileTap={{ scale: 0.96 }}
+        className="relative flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg"
       >
         <AnimatePresence mode="wait">
           {isOpen ? (
@@ -481,26 +450,25 @@ export function ChatWidget() {
               initial={{ rotate: -90, opacity: 0 }}
               animate={{ rotate: 0, opacity: 1 }}
               exit={{ rotate: 90, opacity: 0 }}
+              transition={{ duration: 0.15 }}
             >
-              <X className="h-7 w-7" />
+              <X className="h-6 w-6" />
             </motion.div>
           ) : (
             <motion.div
               key="chat"
-              initial={{ scale: 0, opacity: 0 }}
+              initial={{ scale: 0.8, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0, opacity: 0 }}
+              exit={{ scale: 0.8, opacity: 0 }}
+              transition={{ duration: 0.15 }}
             >
-              <MessageCircle className="h-7 w-7" />
+              <MessageCircle className="h-6 w-6" />
             </motion.div>
           )}
         </AnimatePresence>
 
         {!isOpen && (
-          <span className="absolute right-0 top-0 flex h-3.5 w-3.5 translate-x-[-2px] translate-y-[2px]">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-400 opacity-75" />
-            <span className="relative inline-flex h-3.5 w-3.5 rounded-full border-2 border-background bg-green-500" />
-          </span>
+          <span className="absolute right-0.5 top-0.5 h-3 w-3 rounded-full border-2 border-background bg-emerald-500" />
         )}
       </motion.button>
     </div>

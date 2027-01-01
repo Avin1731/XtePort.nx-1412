@@ -116,6 +116,70 @@ export const DICTIONARY = {
       emptyTitle: "No messages found yet.",
       emptySubtitle: "Be the first to start the conversation!",
     },
+    chat: {
+      title: "A-1412 Assistant",
+      subtitle: "Ask about projects, stack, or blog",
+      greeting:
+        "Hi there! I'm A-1412's AI assistant. Ask anything about Avin's projects, semesters, certificates, or blog posts.",
+      toggleLabel: "Toggle AI assistant chat",
+      closeLabel: "Close AI assistant chat",
+      scrollLeftLabel: "Scroll quick questions left",
+      scrollRightLabel: "Scroll quick questions right",
+      inputPlaceholder: "Ask about Avin's work...",
+      sendLabel: "Send chat message",
+      forwardButton: "Send directly to Avin",
+      forwarding: "Forwarding...",
+      forwarded: "Forwarded",
+      forwardedReply:
+        "Your message has been forwarded directly to Avin! He will receive an alert and follow up soon.",
+      forwardError:
+        "Could not forward message right now. Please try again shortly.",
+      forwardConnectionError: "Connection error while forwarding message.",
+      unavailableError:
+        "AI assistant is currently unavailable. Would you like to send this message directly to Avin?",
+      connectionError:
+        "Connection error. You can still send your message directly to Avin.",
+      faqs: [
+        {
+          id: 1,
+          question: "Who are you?",
+          answer:
+            "I'm Avin, a Fullstack Developer specializing in Next.js, TypeScript, PostgreSQL, and Kotlin.",
+          references: [{ label: "About Avin", href: "/about" }],
+        },
+        {
+          id: 2,
+          question: "Featured projects?",
+          answer:
+            "You can explore Avin's curated builds by category (Kampus, Lomba, Eksperimen, Fork), semester timeline, and multi-repository links on the Projects page.",
+          references: [{ label: "Explore Projects", href: "/projects" }],
+        },
+        {
+          id: 3,
+          question: "Awards & certificates?",
+          answer:
+            "Avin's competition achievements, certifications, and related project stories are showcased in the Certificates & Awards gallery.",
+          references: [
+            { label: "Certificates & Awards", href: "/about#certificates" },
+            { label: "Blog Stories", href: "/blog" },
+          ],
+        },
+        {
+          id: 4,
+          question: "Tech stack?",
+          answer:
+            "Core stack: Next.js 16, React 19, TypeScript, Tailwind CSS v4, Drizzle ORM, PostgreSQL (Neon), Auth.js, and Resend.",
+          references: [{ label: "Projects", href: "/projects" }],
+        },
+        {
+          id: 5,
+          question: "Open for work?",
+          answer:
+            "Yes! Avin is open to freelance collaborations, internships, and fullstack opportunities. You can forward a message directly below.",
+          suggestContact: true,
+        },
+      ],
+    },
   },
   id: {
     nav: {
@@ -224,6 +288,70 @@ export const DICTIONARY = {
       topicsTitle: "Topik",
       emptyTitle: "Belum ada pesan.",
       emptySubtitle: "Jadilah yang pertama memulai percakapan!",
+    },
+    chat: {
+      title: "Asisten A-1412",
+      subtitle: "Tanya proyek, tech stack, atau blog",
+      greeting:
+        "Halo! Saya asisten AI A-1412. Silakan tanya apa saja tentang proyek, riwayat semester, sertifikat, atau artikel blog Avin.",
+      toggleLabel: "Toggle AI assistant chat",
+      closeLabel: "Tutup chat asisten AI",
+      scrollLeftLabel: "Geser pertanyaan cepat ke kiri",
+      scrollRightLabel: "Geser pertanyaan cepat ke kanan",
+      inputPlaceholder: "Tanya seputar karya Avin...",
+      sendLabel: "Kirim pesan chat",
+      forwardButton: "Kirim langsung ke Avin",
+      forwarding: "Mengirim...",
+      forwarded: "Terkirim",
+      forwardedReply:
+        "Pesan Anda sudah diteruskan langsung ke Avin! Ia akan menerima notifikasi dan segera menindaklanjuti.",
+      forwardError:
+        "Belum bisa meneruskan pesan saat ini. Silakan coba lagi sebentar lagi.",
+      forwardConnectionError: "Gangguan koneksi saat meneruskan pesan.",
+      unavailableError:
+        "Asisten AI sedang tidak tersedia. Ingin mengirim pesan ini langsung ke Avin?",
+      connectionError:
+        "Gangguan koneksi. Anda tetap bisa mengirim pesan ini langsung ke Avin.",
+      faqs: [
+        {
+          id: 1,
+          question: "Siapa kamu?",
+          answer:
+            "Saya Avin, Fullstack Developer yang berfokus pada Next.js, TypeScript, PostgreSQL, dan Kotlin.",
+          references: [{ label: "Tentang Avin", href: "/about" }],
+        },
+        {
+          id: 2,
+          question: "Proyek unggulan?",
+          answer:
+            "Anda dapat menjelajahi karya Avin berdasarkan kategori (Kampus, Lomba, Eksperimen, Fork), linimasa semester, dan tautan multi-repositori di halaman Proyek.",
+          references: [{ label: "Jelajahi Proyek", href: "/projects" }],
+        },
+        {
+          id: 3,
+          question: "Lomba & sertifikat?",
+          answer:
+            "Pencapaian kompetisi, sertifikasi, serta cerita proyek terkait ditampilkan di galeri Sertifikat & Penghargaan.",
+          references: [
+            { label: "Sertifikat & Penghargaan", href: "/about#certificates" },
+            { label: "Cerita Blog", href: "/blog" },
+          ],
+        },
+        {
+          id: 4,
+          question: "Tech stack?",
+          answer:
+            "Stack utama: Next.js 16, React 19, TypeScript, Tailwind CSS v4, Drizzle ORM, PostgreSQL (Neon), Auth.js, dan Resend.",
+          references: [{ label: "Proyek", href: "/projects" }],
+        },
+        {
+          id: 5,
+          question: "Terbuka untuk kolaborasi?",
+          answer:
+            "Ya! Avin terbuka untuk kolaborasi freelance, magang, maupun peluang fullstack. Anda bisa meneruskan pesan langsung di bawah.",
+          suggestContact: true,
+        },
+      ],
     },
   },
 } as const;
