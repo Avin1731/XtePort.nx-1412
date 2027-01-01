@@ -113,5 +113,27 @@ test.describe("Public portfolio routes", () => {
       );
       expect(hasOverflow, `Horizontal overflow detected on ${route}`).toBe(false);
     }
+
+    await page.goto("/");
+    const openMenuButton = page.getByRole("button", { name: "Open navigation menu" });
+    await expect(openMenuButton).toBeVisible();
+    await openMenuButton.click();
+
+    const mobileNav = page.getByRole("navigation", { name: "Navigation" });
+    await expect(mobileNav.getByRole("link", { name: "Projects" })).toBeVisible();
+    await expect(mobileNav.getByRole("link", { name: "About" })).toBeVisible();
+    await expect(mobileNav.getByRole("link", { name: "Blog" })).toBeVisible();
+    await expect(mobileNav.getByRole("link", { name: "Guestbook" })).toBeVisible();
+
+    await page.keyboard.press("Escape");
+    await expect(mobileNav).toBeHidden();
+
+    await openMenuButton.click();
+    await mobileNav.getByRole("link", { name: "Projects" }).click();
+    await expect(page).toHaveURL(/\/projects$/);
+    const hasProjectsOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth
+    );
+    expect(hasProjectsOverflow).toBe(false);
   });
 });
