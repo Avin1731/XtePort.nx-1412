@@ -265,7 +265,7 @@ export function GitHubActivityWidget({
               {t.about.githubOnGithub}
             </div>
           ) : (
-            <div className="grid min-w-0 gap-3 md:grid-cols-2">
+            <div className="grid min-w-0 grid-cols-1 gap-3 md:grid-cols-2">
               {displayedRepos.map((repo) => (
                 <Link
                   key={repo.fullName}

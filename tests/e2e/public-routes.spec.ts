@@ -33,7 +33,7 @@ test.describe("Public portfolio routes", () => {
     await expect(page.getByText("A-1412 Automated Portfolio")).toBeVisible();
     await expect(page.getByText("CLI Starter Kit")).toBeVisible();
 
-    const searchInput = page.getByPlaceholder(/Search by project name/i);
+    const searchInput = page.getByPlaceholder(/Search projects/i);
     await searchInput.fill("CLI");
     await searchInput.press("Enter");
 
