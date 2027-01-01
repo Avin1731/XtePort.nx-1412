@@ -224,6 +224,30 @@ export async function getPublishedPosts(
     };
 }
 
+export async function getPublishedPostTags(): Promise<string[]> {
+    const rows = await db
+        .select({ tags: posts.tags })
+        .from(posts)
+        .where(eq(posts.isPublished, true));
+
+    const uniqueTags = new Map<string, string>();
+    for (const row of rows) {
+        if (!row.tags) continue;
+        for (const raw of row.tags.split(",")) {
+            const cleaned = raw.trim();
+            if (!cleaned) continue;
+            const key = cleaned.toLowerCase();
+            if (!uniqueTags.has(key)) {
+                uniqueTags.set(key, cleaned);
+            }
+        }
+    }
+
+    return Array.from(uniqueTags.values()).sort((a, b) =>
+        a.localeCompare(b)
+    );
+}
+
 export async function getPostBySlug(slug: string) {
     const post = await db.query.posts.findFirst({
         where: eq(posts.slug, slug),

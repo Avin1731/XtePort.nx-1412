@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getPublishedPosts } from "@/actions/blog";
+import { getPublishedPosts, getPublishedPostTags } from "@/actions/blog";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Calendar, Eye, ArrowRight, ChevronLeft, ChevronRight, X } from "lucide-react";
@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { auth } from "@/auth"; 
 import { LikeButton } from "@/components/dashboard/like-button"; 
 import { FadeIn } from "@/components/animation/fade-in";
+import { BlogTagSelect } from "@/components/blog/blog-tag-select";
 import { ContentSearchForm } from "@/components/search/content-search-form";
 import { getDictionary } from "@/lib/i18n";
 import { getServerLocale } from "@/lib/i18n-server";
@@ -62,7 +63,11 @@ export default async function BlogListPage({
   const currentQuery = params.q?.trim() ?? "";
   const limit = 6; 
 
-  const [session, locale] = await Promise.all([auth(), getServerLocale()]);
+  const [session, locale, allTags] = await Promise.all([
+    auth(),
+    getServerLocale(),
+    getPublishedPostTags(),
+  ]);
   const t = getDictionary(locale);
 
   const {
@@ -98,14 +103,27 @@ export default async function BlogListPage({
           {t.blog.subtitle}
         </p>
 
-        <div className="w-full max-w-2xl pt-2">
-          <ContentSearchForm
-            actionPath="/blog"
-            query={currentQuery}
-            placeholder={t.blog.searchPlaceholder}
-            hiddenParams={{ tag: currentTag }}
-            clearHref={buildBlogHref({ tag: currentTag })}
-          />
+        <div className="flex w-full max-w-3xl flex-col gap-3 pt-2 md:flex-row md:items-center">
+          <div className="min-w-0 flex-1">
+            <ContentSearchForm
+              actionPath="/blog"
+              query={currentQuery}
+              placeholder={t.blog.searchPlaceholder}
+              hiddenParams={{ tag: currentTag }}
+              clearHref={buildBlogHref({ tag: currentTag })}
+            />
+          </div>
+          {allTags.length > 0 && (
+            <div className="shrink-0">
+              <BlogTagSelect
+                tags={allTags}
+                currentTag={currentTag}
+                currentQuery={currentQuery || undefined}
+                allLabel={t.blog.allTags}
+                ariaLabel={t.blog.filterByTag}
+              />
+            </div>
+          )}
         </div>
         
         {isFiltered && (
